@@ -1,0 +1,445 @@
+import { one, query, transaction, type Db } from "../config/db";
+import { env } from "../config/env";
+import { AppError, conflict, forbidden, invalid, notFoundError } from "../utils/errors";
+import { listDriveFolder } from "./drive.service";
+import { resolvePlace } from "./location.service";
+import { notify, type NotificationType } from "./notification.service";
+import { MAX_FILES, readFile, removeFiles, saveFileRow, uploadFiles } from "./storage.service";
+import type { Auth } from "./session.service";
+
+const MAX_DOCUMENTS_PER_CASE = 20;
+
+export type AppStatus = "submitted" | "under_review" | "advocate_appointed" | "closed";
+
+/** The phone app knows four states; the database keeps the detailed ones. */
+export function appStatus(status: string): AppStatus {
+  if (status === "New") return "submitted";
+  if (status === "Under review") return "under_review";
+  if (status === "Closed" || status === "Declined") return "closed";
+  return "advocate_appointed";
+}
+
+const TODAY = "(now() at time zone 'Asia/Kolkata')::date";
+
+/** Splits "BNS 318(4) (IPC 420), 115(2)" into one row per section. */
+export function parseSections(text: string) {
+  const result = new Map<string, { act: string; section: string }>();
+  let act = "BNS";
+  for (const part of text.split(/[,;\n]+/)) {
+    const clean = part.replace(/\((?:IPC|CrPC)[^)]*\)/gi, "").trim();
+    const match = clean.match(/^([A-Za-z][A-Za-z./ ]*?)?\s*(\d[\dA-Za-z()/]*)$/);
+    if (!match) continue;
+    act = match[1]?.trim() || act;
+    result.set(`${act}|${match[2]}`, { act, section: match[2]! });
+  }
+  return [...result.values()];
+}
+
+const firYear = (fir: string) => {
+  const year = Number(fir.match(/^\s*\d+\s*\/\s*((?:19|20)\d\d)\s*$/)?.[1]);
+  return Number.isInteger(year) && year >= 1950 ? year : null;
+};
+
+export type NewCase = {
+  caseType: string;
+  personInCustody: string;
+  relation?: string;
+  state: string;
+  district: string;
+  policeStation: string;
+  firNumber?: string;
+  sections?: string;
+  description: string;
+  inCustody?: "yes" | "no" | "not_sure";
+  jailName?: string;
+  guardianName?: string;
+  alternatePhone?: string;
+  source?: string;
+};
+
+export async function createCase(clientAccountId: string, input: NewCase, files: Express.Multer.File[], actor: string) {
+  const type = await one<{ code: string }>("select code from case_types where lower(code) = lower($1)", [input.caseType]);
+  if (!type) throw invalid("Choose the type of matter from the list");
+  const place = await resolvePlace(input.state, input.district);
+  if (!place.districtId) throw invalid("Choose a district from the list");
+  const client = await one<{ full_name: string; phone: string }>(
+    "select p.full_name, p.phone from accounts a join people p on p.id = a.person_id where a.id = $1",
+    [clientAccountId]
+  );
+  if (!client) throw notFoundError("Account not found");
+
+  // A double tap on Submit must not create two cases.
+  const duplicate = () =>
+    one<{ id: string; case_code: string }>(
+      `select id, case_code from cases where client_account_id = $1 and case_type = $2 and person_concerned = $3
+         and description = $4 and deleted_at is null and created_at > now() - interval '2 minutes'`,
+      [clientAccountId, type.code, input.personInCustody, input.description]
+    );
+  const earlier = await duplicate();
+  if (earlier) return { id: earlier.id, caseId: earlier.case_code };
+
+  const stored = await uploadFiles(files, "case-documents");
+  try {
+    return await transaction(actor, async (db) => {
+      await db.query("select pg_advisory_xact_lock(hashtext($1))", [`case:${clientAccountId}`]);
+      const again = await db.query<{ id: string; case_code: string }>(
+        `select id, case_code from cases where client_account_id = $1 and case_type = $2 and person_concerned = $3
+           and description = $4 and deleted_at is null and created_at > now() - interval '2 minutes'`,
+        [clientAccountId, type.code, input.personInCustody, input.description]
+      );
+      if (again.rows[0]) {
+        await removeFiles(stored);
+        return { id: again.rows[0].id, caseId: again.rows[0].case_code };
+      }
+      const fir = input.firNumber?.trim() || null;
+      const { rows } = await db.query<{ id: string; case_code: string }>(
+        `insert into cases (client_account_id, contact_name, contact_phone, district_id, police_station_id, police_station_text,
+           case_type, person_concerned, relation, in_custody, jail_name, fir_number, fir_year, sections_text, description,
+           source, guardian_name, alt_phone)
+         values ($1,$2,$3,$4,
+           (select id from police_stations where district_id = $4 and lower(name) = lower($5::text) limit 1), $5,
+           $6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+         returning id, case_code`,
+        [
+          clientAccountId, client.full_name, client.phone, place.districtId, input.policeStation,
+          type.code, input.personInCustody, input.relation || null,
+          input.inCustody === "yes" ? true : input.inCustody === "no" ? false : null,
+          input.jailName || null, fir, fir ? firYear(fir) : null, input.sections || null, input.description,
+          input.source || "direct", input.guardianName || null, input.alternatePhone || null,
+        ]
+      );
+      const created = rows[0]!;
+      for (const s of parseSections(input.sections ?? "")) {
+        await db.query("insert into case_sections (case_id, act, section) values ($1,$2,$3) on conflict do nothing", [
+          created.id, s.act, s.section,
+        ]);
+      }
+      for (const item of stored) {
+        const fileId = await saveFileRow(db, item, clientAccountId);
+        await db.query("insert into case_documents (case_id, file_id) values ($1, $2)", [created.id, fileId]);
+      }
+      await notify(db, {
+        accountId: clientAccountId,
+        caseId: created.id,
+        type: "general",
+        title: "Matter registered",
+        message: `Your matter is registered. Case number: ${created.case_code}. आपका मामला दर्ज हो गया है।`,
+      });
+      return { id: created.id, caseId: created.case_code };
+    });
+  } catch (error) {
+    await removeFiles(stored);
+    throw error;
+  }
+}
+
+/** A family's own matters. The first six fields are what the phone app reads. */
+export async function listClientCases(accountId: string) {
+  const rows = await query(
+    `select c.id, c.case_code, c.case_type, t.name_en, t.name_hi, c.person_concerned, c.contact_name, c.created_at, c.status,
+            d.name as district, s.name as state, c.police_station_text, c.fir_number, c.sections_text, c.description,
+            u.note as latest_note, u.created_at as last_update_at, h.next_hearing, adv.full_name as advocate_name,
+            case when adv.share_contact then adv.phone end as advocate_phone
+     from cases c
+     join case_types t on t.code = c.case_type
+     join districts d on d.id = c.district_id join states s on s.code = d.state_code
+     left join lateral (select note, created_at from case_updates where case_id = c.id and visible_to_family
+                        order by created_at desc limit 1) u on true
+     left join lateral (select min(hearing_date) as next_hearing from case_updates
+                        where case_id = c.id and visible_to_family and hearing_date >= ${TODAY}) h on true
+     left join lateral (select p.full_name, p.phone, a.share_contact from case_assignments a
+                        join accounts x on x.id = a.account_id join people p on p.id = x.person_id
+                        where a.case_id = c.id and a.role = 'advocate' and a.status in ('offered','accepted')) adv on true
+     where c.client_account_id = $1 and c.deleted_at is null
+     order by c.created_at desc`,
+    [accountId]
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    reference: r.case_code,
+    title: r.name_en,
+    beneficiaryName: r.person_concerned || r.contact_name,
+    submittedAt: r.created_at,
+    status: appStatus(r.status),
+    statusLabel: r.status,
+    caseType: r.case_type,
+    titleHi: r.name_hi,
+    district: r.district,
+    state: r.state,
+    policeStation: r.police_station_text,
+    firNumber: r.fir_number,
+    sections: r.sections_text,
+    description: r.description,
+    latestNote: r.latest_note,
+    lastUpdateAt: r.last_update_at,
+    nextHearing: r.next_hearing,
+    advocate: r.advocate_name ? { name: r.advocate_name, phone: r.advocate_phone } : null,
+  }));
+}
+
+/** Matters given to an advocate, Seva Sathi or trainee. What each may see differs. */
+export async function listMemberCases(auth: Auth) {
+  if (auth.approval !== "approved") return { pending: true, cases: [] };
+  const rows = await query(
+    `select m.case_id as id, m.case_code, m.case_type, m.is_sensitive, m.district, s.name as state, m.status, m.description,
+            m.police_station, m.fir_number, m.sections_text, m.contact_name, m.contact_phone, c.created_at,
+            h.next_hearing
+     from member_cases m
+     join cases c on c.id = m.case_id join districts d on d.id = c.district_id join states s on s.code = d.state_code
+     left join lateral (select min(hearing_date) as next_hearing from case_updates
+                        where case_id = c.id and hearing_date >= ${TODAY}) h on true
+     where m.account_id = $1 order by c.created_at desc`,
+    [auth.accountId]
+  );
+  return {
+    pending: false,
+    cases: rows.map((r) => ({
+      id: r.id,
+      caseId: r.case_code,
+      caseType: r.case_type,
+      sensitive: r.is_sensitive,
+      district: r.district,
+      state: r.state,
+      status: r.status,
+      description: r.description,
+      policeStation: r.police_station,
+      firNumber: r.fir_number,
+      sections: r.sections_text,
+      clientName: r.contact_name,
+      clientPhone: r.contact_phone,
+      created: r.created_at,
+      nextHearing: r.next_hearing,
+    })),
+  };
+}
+
+export type Viewer = "staff" | "family" | "advocate" | "volunteer" | "trainee";
+
+/** Finds a case by its id or case number and decides what this person may do with it. */
+export async function openCase(auth: Auth, ref: string): Promise<{ row: any; viewer: Viewer; shareContact: boolean }> {
+  const row = await one(
+    `select c.*, d.name as district, s.name as state from cases c
+     join districts d on d.id = c.district_id join states s on s.code = d.state_code
+     where (c.id::text = $1 or upper(c.case_code) = upper($1) or upper(c.old_case_code) = upper($1)) and c.deleted_at is null`,
+    [ref]
+  );
+  const missing = () => notFoundError("Case not found");
+  if (!row) throw missing();
+  if (auth.role === "staff") return { row, viewer: "staff", shareContact: true };
+  if (auth.role === "client" && row.client_account_id === auth.accountId) return { row, viewer: "family", shareContact: true };
+  if (auth.accountId && auth.role && auth.role !== "client" && auth.approval === "approved") {
+    const held = await one<{ share_contact: boolean }>(
+      "select share_contact from case_assignments where case_id = $1 and account_id = $2 and status in ('offered','accepted')",
+      [row.id, auth.accountId]
+    );
+    if (held) return { row, viewer: auth.role as Viewer, shareContact: held.share_contact };
+  }
+  throw missing(); // same answer as a case that does not exist
+}
+
+const seesDocuments = (viewer: Viewer) => viewer === "staff" || viewer === "family" || viewer === "advocate";
+
+async function caseDocuments(row: any, viewer: Viewer) {
+  if (!seesDocuments(viewer)) return [];
+  const rows = await query(
+    `select f.id, f.file_name as name, f.mime_type as type, f.created_at as time, cd.category,
+            coalesce(a.role = 'advocate', false) as "fromAdvocate"
+     from case_documents cd join files f on f.id = cd.file_id left join accounts a on a.id = f.uploaded_by
+     where cd.case_id = $1 and f.deleted_at is null order by f.created_at`,
+    [row.id]
+  );
+  // Cases registered before this backend keep their documents in one Google Drive folder.
+  if (row.docs_folder_key && env.drive) {
+    try {
+      for (const f of await listDriveFolder(row.docs_folder_key)) {
+        rows.push({ id: `drive_${f.id}`, name: f.name, type: f.mimeType, time: f.createdTime, category: "unsorted", fromAdvocate: false });
+      }
+    } catch (error) {
+      console.error("Could not list the Drive folder:", (error as Error).message);
+    }
+  }
+  return rows;
+}
+
+async function caseUpdates(caseId: string, viewer: Viewer) {
+  if (viewer === "volunteer" || viewer === "trainee") return [];
+  const rows = await query(
+    `select u.id, u.type, u.hearing_date as "hearingDate", u.note, u.status_after as "statusAfter", u.created_at as time,
+            u.visible_to_family as "visibleToFamily",
+            coalesce((select json_agg(json_build_object('id', f.id, 'name', f.file_name, 'type', f.mime_type) order by f.file_name)
+                      from case_update_files x join files f on f.id = x.file_id where x.update_id = u.id and f.deleted_at is null), '[]') as files
+     from case_updates u where u.case_id = $1 and ($2 or u.visible_to_family) order by u.created_at desc`,
+    [caseId, viewer !== "family"]
+  );
+  return rows;
+}
+
+export async function caseDetail(auth: Auth, ref: string) {
+  const { row, viewer, shareContact } = await openCase(auth, ref);
+  const advocate = await one(
+    `select p.full_name as name, p.phone, a.share_contact from case_assignments a join accounts x on x.id = a.account_id
+     join people p on p.id = x.person_id where a.case_id = $1 and a.role = 'advocate' and a.status in ('offered','accepted')`,
+    [row.id]
+  );
+  const next = await one<{ d: string | null }>(
+    `select min(hearing_date) as d from case_updates where case_id = $1 and ($2 or visible_to_family) and hearing_date >= ${TODAY}`,
+    [row.id, viewer !== "family"]
+  );
+  const sensitive = (await one<{ is_sensitive: boolean }>("select is_sensitive from case_types where code = $1", [row.case_type]))!.is_sensitive;
+  const trainee = viewer === "trainee";
+  const seesName = viewer === "staff" || viewer === "family" || viewer === "advocate" || (viewer === "volunteer" && !sensitive);
+  return {
+    caseInfo: {
+      id: row.id,
+      caseId: row.case_code,
+      status: row.status,
+      appStatus: appStatus(row.status),
+      caseType: row.case_type,
+      state: row.state,
+      district: row.district,
+      policeStation: trainee ? null : row.police_station_text,
+      firNumber: trainee ? null : row.fir_number,
+      sections: row.sections_text,
+      description: trainee ? row.trainee_summary : row.description,
+      personConcerned: seesName ? row.person_concerned : null,
+      clientName: seesName ? row.contact_name : null,
+      clientPhone: !trainee && shareContact ? row.contact_phone : null,
+      created: row.created_at,
+      ...(viewer === "staff" ? { teamNote: row.team_note, traineeSummary: row.trainee_summary, source: row.source } : {}),
+    },
+    advocate: !trainee && advocate ? { name: advocate.name, phone: viewer === "staff" || advocate.share_contact ? advocate.phone : null } : null,
+    nextHearing: next?.d ?? null,
+    updates: await caseUpdates(row.id, viewer),
+    documents: await caseDocuments(row, viewer),
+    hasOlderDocumentsInDrive: seesDocuments(viewer) && !!row.docs_folder_key && !env.drive,
+  };
+}
+
+export async function addDocuments(auth: Auth, ref: string, files: Express.Multer.File[]) {
+  const { row, viewer } = await openCase(auth, ref);
+  if (!seesDocuments(viewer)) throw forbidden("You cannot add documents to this case");
+  if (!files.length) throw invalid("Choose at least one file");
+  const count = async (db: Db) =>
+    (await db.query<{ n: number }>("select count(*) as n from case_documents where case_id = $1", [row.id])).rows[0]!.n;
+  const stored = await uploadFiles(files, "case-documents");
+  try {
+    await transaction(auth.accountId, async (db) => {
+      await db.query("select 1 from cases where id = $1 for update", [row.id]);
+      if ((await count(db)) + stored.length > MAX_DOCUMENTS_PER_CASE)
+        throw conflict("too_many", `A case can hold ${MAX_DOCUMENTS_PER_CASE} documents`);
+      for (const item of stored) {
+        const fileId = await saveFileRow(db, item, auth.accountId);
+        await db.query("insert into case_documents (case_id, file_id) values ($1, $2)", [row.id, fileId]);
+      }
+    });
+  } catch (error) {
+    await removeFiles(stored);
+    throw error;
+  }
+  return caseDocuments(row, viewer);
+}
+
+export type NewUpdate = {
+  type: "hearing" | "order" | "bail" | "docs" | "general" | "closed";
+  hearingDate?: string;
+  note?: string;
+  visibleToFamily?: boolean;
+};
+
+const UPDATE_TEXT: Record<NewUpdate["type"], { title: string; kind: NotificationType; status: string | null }> = {
+  hearing: { title: "Hearing scheduled", kind: "hearing_scheduled", status: "Hearing scheduled" },
+  order: { title: "Order / judgment", kind: "general", status: "In progress" },
+  bail: { title: "Bail granted", kind: "general", status: "Bail granted" },
+  docs: { title: "Documents needed", kind: "documents_required", status: null },
+  general: { title: "Case update", kind: "general", status: null },
+  closed: { title: "Matter closed", kind: "general", status: "Closed" },
+};
+
+export async function addUpdate(auth: Auth, ref: string, input: NewUpdate, files: Express.Multer.File[]) {
+  const { row, viewer } = await openCase(auth, ref);
+  if (viewer !== "advocate" && viewer !== "staff") throw forbidden("Only the advocate or the team can send updates");
+  if (viewer !== "staff" && (row.status === "Closed" || row.status === "Declined")) throw conflict("closed", "This case is closed");
+  if (input.type === "hearing" && !input.hearingDate) throw invalid("Choose the hearing date");
+  if (input.type !== "hearing" && !input.note && !files.length) throw invalid("Write a short note or attach a document");
+  if (files.length > MAX_FILES) throw invalid(`Up to ${MAX_FILES} files`);
+
+  const text = UPDATE_TEXT[input.type];
+  const visible = viewer === "staff" ? (input.visibleToFamily ?? true) : true;
+  const stored = await uploadFiles(files, "case-updates");
+  try {
+    const id = await transaction(auth.accountId, async (db) => {
+      const { rows } = await db.query<{ id: string }>(
+        `insert into case_updates (case_id, by_account_id, type, hearing_date, note, status_after, visible_to_family)
+         values ($1,$2,$3,$4,$5,$6,$7) returning id`,
+        [row.id, auth.accountId, input.type, input.type === "hearing" ? input.hearingDate : null, input.note || null, text.status, visible]
+      );
+      for (const item of stored) {
+        const fileId = await saveFileRow(db, item, auth.accountId);
+        await db.query("insert into case_update_files (update_id, file_id) values ($1, $2)", [rows[0]!.id, fileId]);
+      }
+      if (text.status) await db.query("update cases set status = $2 where id = $1", [row.id, text.status]);
+      if (visible) {
+        const date = input.type === "hearing" ? ` Hearing date: ${input.hearingDate!.split("-").reverse().join("-")}.` : "";
+        await notify(db, {
+          accountId: row.client_account_id,
+          caseId: row.id,
+          type: text.kind,
+          title: text.title,
+          message: `${row.case_code}: ${text.title}.${date}${input.note ? ` ${input.note}` : ""}`,
+          whatsapp: true,
+        });
+      }
+      return rows[0]!.id;
+    });
+    return { id, status: text.status ?? row.status };
+  } catch (error) {
+    await removeFiles(stored);
+    throw error;
+  }
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** One place that serves every stored file, after checking that this person may see it. */
+export async function openFile(auth: Auth, fileId: string) {
+  const missing = () => notFoundError("File not found");
+  if (!UUID.test(fileId)) throw missing();
+  const file = await one(
+    "select id, storage, storage_key, file_name, mime_type, uploaded_by from files where id = $1 and deleted_at is null",
+    [fileId]
+  );
+  if (!file) throw missing();
+  const own =
+    auth.accountId &&
+    (await one(
+      `select 1 from id_documents where file_id = $1 and account_id = $2`,
+      [fileId, auth.accountId]
+    ));
+  if (auth.role !== "staff" && !own) {
+    const links = await query<{ case_id: string; family: boolean }>(
+      `select case_id, true as family from case_documents where file_id = $1
+       union all select u.case_id, u.visible_to_family from case_update_files x join case_updates u on u.id = x.update_id where x.file_id = $1`,
+      [fileId]
+    );
+    let allowed = false;
+    for (const link of links) {
+      try {
+        const { viewer } = await openCase(auth, link.case_id);
+        if (viewer === "advocate" || (viewer === "family" && link.family)) allowed = true;
+      } catch (error) {
+        if (!(error instanceof AppError)) throw error;
+      }
+    }
+    if (!allowed) throw missing();
+  }
+  return { name: file.file_name, mime: file.mime_type ?? "application/octet-stream", data: await readFile(file.storage, file.storage_key) };
+}
+
+export async function openDriveDocument(auth: Auth, ref: string, driveId: string) {
+  const { row, viewer } = await openCase(auth, ref);
+  if (!seesDocuments(viewer) || !row.docs_folder_key) throw notFoundError("File not found");
+  // The file must really be inside this case's folder.
+  const found = (await listDriveFolder(row.docs_folder_key)).find((f) => f.id === driveId);
+  if (!found) throw notFoundError("File not found");
+  return { name: found.name, mime: found.mimeType, data: await readFile("drive", found.id) };
+}

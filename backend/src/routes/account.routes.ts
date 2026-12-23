@@ -1,0 +1,32 @@
+import { Router } from "express";
+import * as cases from "../controllers/case.controller";
+import * as profile from "../controllers/profile.controller";
+import { requireRole, requireSession } from "../middleware/auth";
+import { manyFiles, oneFile } from "../middleware/upload";
+
+/** Everything a signed-in family, advocate, Seva Sathi or trainee uses. */
+const router = Router();
+const client = [requireSession, requireRole("client")];
+const signedIn = [requireSession, requireRole("client", "advocate", "volunteer", "trainee", "staff")];
+const member = [requireSession, requireRole("advocate", "volunteer", "trainee")];
+
+router.get("/profile", requireSession, profile.get);
+router.post("/profile", requireSession, profile.create);
+router.put("/profile", requireSession, profile.update);
+
+router.get("/cases", client, cases.list);
+router.post("/cases", client, manyFiles("documents"), cases.create);
+router.get("/cases/:ref", signedIn, cases.detail);
+router.post("/cases/:ref/documents", signedIn, manyFiles("files"), cases.addDocuments);
+router.post("/cases/:ref/updates", signedIn, manyFiles("files"), cases.addUpdate);
+router.get("/cases/:ref/drive-documents/:driveId", signedIn, cases.driveFile);
+router.get("/files/:fileId", signedIn, cases.file);
+
+router.get("/member/cases", member, profile.memberCases);
+router.post("/member/id-document", member, oneFile("idCard"), profile.idDocument);
+
+router.get("/notifications", signedIn, cases.listNotifications);
+router.post("/notifications/read-all", signedIn, cases.readAll);
+router.post("/notifications/:id/read", signedIn, cases.readOne);
+
+export default router;

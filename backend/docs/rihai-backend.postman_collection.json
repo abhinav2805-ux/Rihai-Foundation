@@ -1,0 +1,2646 @@
+{
+ "info": {
+  "name": "Rihai Foundation API",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+  "description": "Fill the variables (phones, names, PINs), then run the folders in order. Put each SMS code in the `otp` variable."
+ },
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://localhost:5000/api"
+  },
+  {
+   "key": "otp",
+   "value": ""
+  },
+  {
+   "key": "pin",
+   "value": ""
+  },
+  {
+   "key": "staffPin",
+   "value": ""
+  },
+  {
+   "key": "familyPhone",
+   "value": ""
+  },
+  {
+   "key": "familyName",
+   "value": ""
+  },
+  {
+   "key": "personName",
+   "value": ""
+  },
+  {
+   "key": "caseDescription",
+   "value": ""
+  },
+  {
+   "key": "contactMessage",
+   "value": ""
+  },
+  {
+   "key": "donorName",
+   "value": ""
+  },
+  {
+   "key": "utr",
+   "value": ""
+  },
+  {
+   "key": "advocatePhone",
+   "value": ""
+  },
+  {
+   "key": "advocateName",
+   "value": ""
+  },
+  {
+   "key": "enrollment",
+   "value": ""
+  },
+  {
+   "key": "volunteerPhone",
+   "value": ""
+  },
+  {
+   "key": "volunteerName",
+   "value": ""
+  },
+  {
+   "key": "traineePhone",
+   "value": ""
+  },
+  {
+   "key": "traineeName",
+   "value": ""
+  },
+  {
+   "key": "college",
+   "value": ""
+  },
+  {
+   "key": "staffPhone",
+   "value": ""
+  },
+  {
+   "key": "otherFamilyPhone",
+   "value": ""
+  },
+  {
+   "key": "otherFamilyName",
+   "value": ""
+  },
+  {
+   "key": "hearingDate",
+   "value": ""
+  },
+  {
+   "key": "familyToken",
+   "value": ""
+  },
+  {
+   "key": "advocateToken",
+   "value": ""
+  },
+  {
+   "key": "volunteerToken",
+   "value": ""
+  },
+  {
+   "key": "traineeToken",
+   "value": ""
+  },
+  {
+   "key": "staffToken",
+   "value": ""
+  },
+  {
+   "key": "caseType",
+   "value": ""
+  },
+  {
+   "key": "caseId",
+   "value": ""
+  },
+  {
+   "key": "fileId",
+   "value": ""
+  },
+  {
+   "key": "notificationId",
+   "value": ""
+  },
+  {
+   "key": "advocateId",
+   "value": ""
+  },
+  {
+   "key": "volunteerId",
+   "value": ""
+  },
+  {
+   "key": "traineeId",
+   "value": ""
+  },
+  {
+   "key": "documentId",
+   "value": ""
+  },
+  {
+   "key": "cardNo",
+   "value": ""
+  },
+  {
+   "key": "receiptNo",
+   "value": ""
+  },
+  {
+   "key": "leadId",
+   "value": ""
+  },
+  {
+   "key": "paymentId",
+   "value": ""
+  },
+  {
+   "key": "outboxId",
+   "value": ""
+  },
+  {
+   "key": "driveFileId",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "1. Health and lists",
+   "description": "No login needed. Run these first: `/health/ready` shows what is configured.",
+   "item": [
+    {
+     "name": "Server is up",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/health",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "health"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `{status, service}`",
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    },
+    {
+     "name": "What is configured",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/health/ready",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "health",
+        "ready"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `{database, otp, fileStorage, oldDriveFiles}` (true/false). 503 if the database does not answer",
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    },
+    {
+     "name": "States",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/locations/states",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "locations",
+        "states"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `[{code, name}]`",
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    },
+    {
+     "name": "Districts of a state",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/locations/districts?state=Uttar Pradesh",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "locations",
+        "districts"
+       ],
+       "query": [
+        {
+         "key": "state",
+         "value": "Uttar Pradesh"
+        }
+       ]
+      },
+      "header": [],
+      "description": "`state` (name or code)\n\nReturns: `[\"Agra\", ...]`",
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    },
+    {
+     "name": "Police stations",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/locations/police-stations?state=Uttar Pradesh&district=Mathura",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "locations",
+        "police-stations"
+       ],
+       "query": [
+        {
+         "key": "state",
+         "value": "Uttar Pradesh"
+        },
+        {
+         "key": "district",
+         "value": "Mathura"
+        }
+       ]
+      },
+      "header": [],
+      "description": "`state`, `district`\n\nReturns: `[name]` (empty until stations are added to the database)",
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    },
+    {
+     "name": "Case types",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/case-types",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "case-types"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `[{code, nameEn, nameHi, group, isSensitive}]`. Send `code` as `caseType`",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = (b.find(t => !t.isSensitive) || b[0]).code; if (v) pm.collectionVariables.set('caseType', v); }"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "2. Family: phone app sign-in and profile",
+   "description": "The phone app signs in with OTP only. Set `familyPhone`, send the code, put it in the `otp` variable, then verify.",
+   "item": [
+    {
+     "name": "Send OTP (sign in)",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/auth/otp/send",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "auth",
+        "otp",
+        "send"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`phone`; `purpose` = `login` (default) / `register` / `reset_pin`; `voice` true for a call\n\nReturns: `{message, resendAfterSeconds}`",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"phone\": \"{{familyPhone}}\",\n  \"purpose\": \"login\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Verify OTP",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/auth/otp/verify",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "auth",
+        "otp",
+        "verify"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`phone`, `code`\n\nReturns: `{token, phone, profile}`. `profile` is null until the number is registered",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"phone\": \"{{familyPhone}}\",\n  \"code\": \"{{otp}}\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b.token; if (v) pm.collectionVariables.set('familyToken', v); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Create profile",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/profile",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "profile"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`fullName`, `state`, `district`, `consent{termsVersion, privacyAccepted, whatsappUpdates}`\n\nReturns: `{fullName, state, district}`. The same token keeps working",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"fullName\": \"{{familyName}}\",\n  \"state\": \"Uttar Pradesh\",\n  \"district\": \"Mathura\",\n  \"consent\": {\n    \"termsVersion\": \"1.0\",\n    \"privacyAccepted\": true,\n    \"whatsappUpdates\": true\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Get profile",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/profile",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "profile"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `{fullName, state, district}`; 404 if not registered",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Update profile",
+     "request": {
+      "method": "PUT",
+      "url": {
+       "raw": "{{baseUrl}}/profile",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "profile"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`fullName`, `state`, `district`\n\nReturns: `{fullName, state, district}`",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"fullName\": \"{{familyName}}\",\n  \"state\": \"Uttar Pradesh\",\n  \"district\": \"Mathura\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Who am I",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/auth/me",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "auth",
+        "me"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `{phone, user}`. `user` has role, approval, admin, hasId, card",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "3. Family: matters and notifications",
+   "description": "Uses `familyToken`. In **Register a matter**, choose your own files in the `documents` rows (or switch the rows off).",
+   "item": [
+    {
+     "name": "Register a matter",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/cases",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "cases"
+       ]
+      },
+      "header": [],
+      "description": "Required: `caseType`, `personInCustody`, `state`, `district` (from the list), `policeStation`, `description`. Optional: `relation`, `firNumber`, `sections`, `inCustody` (yes/no/not_sure), `jailName`, `guardianName`, `alternatePhone`, `source`, `documents` (up to 5 JPG/PNG/WEBP/HEIC/PDF, 5 MB each). Form-data, or JSON when there are no files\n\nReturns: `{id, caseId}`. Pressing Submit twice within 2 minutes returns the same case",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "caseType",
+         "type": "text",
+         "value": "{{caseType}}"
+        },
+        {
+         "key": "personInCustody",
+         "type": "text",
+         "value": "{{personName}}"
+        },
+        {
+         "key": "relation",
+         "type": "text",
+         "value": "Brother"
+        },
+        {
+         "key": "state",
+         "type": "text",
+         "value": "Uttar Pradesh"
+        },
+        {
+         "key": "district",
+         "type": "text",
+         "value": "Mathura"
+        },
+        {
+         "key": "policeStation",
+         "type": "text",
+         "value": "Kotwali"
+        },
+        {
+         "key": "firNumber",
+         "type": "text",
+         "value": "12/2025"
+        },
+        {
+         "key": "sections",
+         "type": "text",
+         "value": "BNS 318(4), 115(2)"
+        },
+        {
+         "key": "description",
+         "type": "text",
+         "value": "{{caseDescription}}"
+        },
+        {
+         "key": "inCustody",
+         "type": "text",
+         "value": "yes"
+        },
+        {
+         "key": "documents",
+         "type": "file",
+         "src": []
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b.caseId; if (v) pm.collectionVariables.set('caseId', v); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "My matters",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/cases",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "cases"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `[{id, reference, title, beneficiaryName, submittedAt, status, statusLabel, ..., nextHearing, advocate}]`. `status` = submitted / under_review / advocate_appointed / closed",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "One matter",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/cases/{{caseId}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "cases",
+        "{{caseId}}"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `{caseInfo, advocate, nextHearing, updates[], documents[]}`. `{{caseId}}` may be the case number or the id",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = (b.documents.find(d => !String(d.id).startsWith('drive_')) || {}).id; if (v) pm.collectionVariables.set('fileId', v); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Add documents to a matter",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/cases/{{caseId}}/documents",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "cases",
+        "{{caseId}}",
+        "documents"
+       ]
+      },
+      "header": [],
+      "description": "`files` (up to 5 at a time, 20 per case)\n\nReturns: The case's documents",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "files",
+         "type": "file",
+         "src": []
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Open a document",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/files/{{fileId}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "files",
+        "{{fileId}}"
+       ]
+      },
+      "header": [],
+      "description": "Returns: The file itself. 404 if you may not see it",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Notifications",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/notifications",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "notifications"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `[{id, type, title, message, createdAt, read, caseId}]`",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b[0] && b[0].id; if (v) pm.collectionVariables.set('notificationId', v); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Mark one as read",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/notifications/{{notificationId}}/read",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "notifications",
+        "{{notificationId}}",
+        "read"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `{message}`",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Mark all as read",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/notifications/read-all",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "notifications",
+        "read-all"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `{message}`",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "4. Website: register, log in, forgot PIN",
+   "description": "Website flow: OTP (`purpose: register`) then register with a PIN; later log in with PIN. Each request saves the matching token.",
+   "item": [
+    {
+     "name": "Send OTP (register advocate)",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/auth/otp/send",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "auth",
+        "otp",
+        "send"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "see above\n\nReturns: `{message}`",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"phone\": \"{{advocatePhone}}\",\n  \"purpose\": \"register\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Register advocate",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/auth/register",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "auth",
+        "register"
+       ]
+      },
+      "header": [],
+      "description": "Common fields plus `barState`, `enrollment`, `batchYear`, `idCard` (all optional)\n\nReturns: `{token, user}`. Starts as `pending` until the team approves",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "role",
+         "type": "text",
+         "value": "advocate"
+        },
+        {
+         "key": "name",
+         "type": "text",
+         "value": "{{advocateName}}"
+        },
+        {
+         "key": "phone",
+         "type": "text",
+         "value": "{{advocatePhone}}"
+        },
+        {
+         "key": "state",
+         "type": "text",
+         "value": "Uttar Pradesh"
+        },
+        {
+         "key": "district",
+         "type": "text",
+         "value": "Mathura"
+        },
+        {
+         "key": "pin",
+         "type": "text",
+         "value": "{{pin}}"
+        },
+        {
+         "key": "otp",
+         "type": "text",
+         "value": "{{otp}}"
+        },
+        {
+         "key": "barState",
+         "type": "text",
+         "value": "Uttar Pradesh"
+        },
+        {
+         "key": "enrollment",
+         "type": "text",
+         "value": "{{enrollment}}"
+        },
+        {
+         "key": "batchYear",
+         "type": "text",
+         "value": "2015"
+        },
+        {
+         "key": "idCard",
+         "type": "file",
+         "src": []
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b.token; if (v) pm.collectionVariables.set('advocateToken', v); }",
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b.user.id; if (v) pm.collectionVariables.set('advocateId', v); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Send OTP (register volunteer)",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/auth/otp/send",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "auth",
+        "otp",
+        "send"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "see above\n\nReturns: `{message}`",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"phone\": \"{{volunteerPhone}}\",\n  \"purpose\": \"register\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Register volunteer",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/auth/register",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "auth",
+        "register"
+       ]
+      },
+      "header": [],
+      "description": "Common fields plus `agree` = true and `idCard` (Aadhaar or licence photo), both **required**; `occupation`, `skills` (`a; b`), `hours`\n\nReturns: `{token, user}`. Starts as `pending` until the team approves",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "role",
+         "type": "text",
+         "value": "volunteer"
+        },
+        {
+         "key": "name",
+         "type": "text",
+         "value": "{{volunteerName}}"
+        },
+        {
+         "key": "phone",
+         "type": "text",
+         "value": "{{volunteerPhone}}"
+        },
+        {
+         "key": "state",
+         "type": "text",
+         "value": "Uttar Pradesh"
+        },
+        {
+         "key": "district",
+         "type": "text",
+         "value": "Mathura"
+        },
+        {
+         "key": "pin",
+         "type": "text",
+         "value": "{{pin}}"
+        },
+        {
+         "key": "otp",
+         "type": "text",
+         "value": "{{otp}}"
+        },
+        {
+         "key": "agree",
+         "type": "text",
+         "value": "true"
+        },
+        {
+         "key": "occupation",
+         "type": "text",
+         "value": "Student"
+        },
+        {
+         "key": "skills",
+         "type": "text",
+         "value": "Visits; Calls"
+        },
+        {
+         "key": "hours",
+         "type": "text",
+         "value": "1-2"
+        },
+        {
+         "key": "idCard",
+         "type": "file",
+         "src": []
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b.token; if (v) pm.collectionVariables.set('volunteerToken', v); }",
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b.user.id; if (v) pm.collectionVariables.set('volunteerId', v); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Send OTP (register trainee)",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/auth/otp/send",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "auth",
+        "otp",
+        "send"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "see above\n\nReturns: `{message}`",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"phone\": \"{{traineePhone}}\",\n  \"purpose\": \"register\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Register trainee",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/auth/register",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "auth",
+        "register"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`role`, `name`, `phone`, `state`, `district`, `pin` (4-6 digits), `otp`, `source`; trainee also needs `college`, `course`\n\nReturns: `{token, user}`",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"role\": \"trainee\",\n  \"name\": \"{{traineeName}}\",\n  \"phone\": \"{{traineePhone}}\",\n  \"state\": \"Uttar Pradesh\",\n  \"district\": \"Mathura\",\n  \"pin\": \"{{pin}}\",\n  \"otp\": \"{{otp}}\",\n  \"college\": \"{{college}}\",\n  \"course\": \"LLB\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b.token; if (v) pm.collectionVariables.set('traineeToken', v); }",
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b.user.id; if (v) pm.collectionVariables.set('traineeId', v); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Send OTP (forgot PIN)",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/auth/otp/send",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "auth",
+        "otp",
+        "send"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "Returns: `{message}`; 404 if the number is not registered",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"phone\": \"{{familyPhone}}\",\n  \"purpose\": \"reset_pin\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Set new PIN",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/auth/pin/reset",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "auth",
+        "pin",
+        "reset"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`role`, `phone`, `pin`, `otp`\n\nReturns: `{message}`. Signs the account out everywhere",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"role\": \"client\",\n  \"phone\": \"{{familyPhone}}\",\n  \"pin\": \"{{pin}}\",\n  \"otp\": \"{{otp}}\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Log in with PIN (family)",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/auth/login",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "auth",
+        "login"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`role` (client/advocate/volunteer/trainee/staff), `phone`, `pin`\n\nReturns: `{token, user}`. 5 wrong PINs lock for 15 minutes",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"role\": \"client\",\n  \"phone\": \"{{familyPhone}}\",\n  \"pin\": \"{{pin}}\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b.token; if (v) pm.collectionVariables.set('familyToken', v); }"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "5. Public website",
+   "description": "No login.",
+   "item": [
+    {
+     "name": "Website counters",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/public/stats",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "public",
+        "stats"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `{cases, advocates, volunteers, trainees, families}`",
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    },
+    {
+     "name": "Count a visit or click",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/public/track",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "public",
+        "track"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`event` (small letters, numbers, _), `src`\n\nReturns: nothing (204)",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"event\": \"formopen\",\n  \"src\": \"qr\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Contact form",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/public/leads",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "public",
+        "leads"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`firstName`, `phone`; optional `lastName`, `email`, `message`, `page`\n\nReturns: `{message}`",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"firstName\": \"{{familyName}}\",\n  \"phone\": \"{{familyPhone}}\",\n  \"message\": \"{{contactMessage}}\",\n  \"page\": \"/contact\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Record a donation",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/public/donations",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "public",
+        "donations"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`name`, `phone`, `state`, `amount` (min 251), `utr` (12-22 letters/numbers), optional `email`\n\nReturns: `{receipt}` with `receiptNo` like RF/2026/12/0001, `verified: false` until the team checks the bank. Repeated UTR gives 409 `dup_utr`",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"{{donorName}}\",\n  \"phone\": \"{{familyPhone}}\",\n  \"state\": \"Uttar Pradesh\",\n  \"amount\": 251,\n  \"utr\": \"{{utr}}\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b.receipt.receiptNo; if (v) pm.collectionVariables.set('receiptNo', v); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Find a receipt",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/public/donations/receipt?receiptNo={{receiptNo}}&phone={{familyPhone}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "public",
+        "donations",
+        "receipt"
+       ],
+       "query": [
+        {
+         "key": "receiptNo",
+         "value": "{{receiptNo}}"
+        },
+        {
+         "key": "phone",
+         "value": "{{familyPhone}}"
+        }
+       ]
+      },
+      "header": [],
+      "description": "`receiptNo`, `phone`\n\nReturns: `{receipt}`",
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "6. Team panel (staff)",
+   "description": "First create your staff account once: `npm run make-admin -- <your number> \"Your Name\"`. Then set a 6-digit PIN with the first three requests.",
+   "item": [
+    {
+     "name": "Send OTP (staff PIN)",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/auth/otp/send",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "auth",
+        "otp",
+        "send"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "Returns: `{message}`",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"phone\": \"{{staffPhone}}\",\n  \"purpose\": \"reset_pin\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Set staff PIN (6 digits)",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/auth/pin/reset",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "auth",
+        "pin",
+        "reset"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "Returns: `{message}`",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"role\": \"staff\",\n  \"phone\": \"{{staffPhone}}\",\n  \"pin\": \"{{staffPin}}\",\n  \"otp\": \"{{otp}}\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Staff log in",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/auth/login",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "auth",
+        "login"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "Returns: `{token, user}`",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"role\": \"staff\",\n  \"phone\": \"{{staffPhone}}\",\n  \"pin\": \"{{staffPin}}\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b.token; if (v) pm.collectionVariables.set('staffToken', v); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Dashboard numbers",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/admin/stats",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "stats"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `{totals, byStatus, bySource, districts, months, traffic}`",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "All cases",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/admin/cases?page=1&limit=50",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "cases"
+       ],
+       "query": [
+        {
+         "key": "page",
+         "value": "1"
+        },
+        {
+         "key": "limit",
+         "value": "50"
+        }
+       ]
+      },
+      "header": [],
+      "description": "optional `status`, `districtId`, `unassigned=true`, `q`, `page`, `limit`\n\nReturns: Cases with `assigned` and `totalCount`",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Register a case for a family",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/admin/cases",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "cases"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "Same fields as Register a matter, plus `name`, `phone`. Accepts `documents` as form-data\n\nReturns: `{id, caseId}`. The family can later register on the same number and see it",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"{{otherFamilyName}}\",\n  \"phone\": \"{{otherFamilyPhone}}\",\n  \"caseType\": \"{{caseType}}\",\n  \"personInCustody\": \"{{personName}}\",\n  \"state\": \"Uttar Pradesh\",\n  \"district\": \"Mathura\",\n  \"policeStation\": \"Kotwali\",\n  \"description\": \"{{caseDescription}}\",\n  \"source\": \"phone_call\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Members",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/admin/members?approval=pending",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "members"
+       ],
+       "query": [
+        {
+         "key": "approval",
+         "value": "pending"
+        }
+       ]
+      },
+      "header": [],
+      "description": "optional `role`, `approval`, `districtId`, `q`, `page`, `limit`\n\nReturns: Members with `hasId`, `activeCases`",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "One member",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/admin/members/{{volunteerId}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "members",
+        "{{volunteerId}}"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `{user, profile, documents, consents}`. Open an ID photo with `/files/{fileId}`",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b.documents[0] && b.documents[0].id; if (v) pm.collectionVariables.set('documentId', v); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Check an ID document",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/admin/id-documents/{{documentId}}/review",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "id-documents",
+        "{{documentId}}",
+        "review"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`status` accepted/rejected, optional `last4`\n\nReturns: `{id, status}`",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"status\": \"accepted\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Approve advocate",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/admin/members/{{advocateId}}/approval",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "members",
+        "{{advocateId}}",
+        "approval"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`approval` = approved/pending/rejected/suspended, optional `note`\n\nReturns: `{user}`. A Seva Sathi needs a photo ID and the agreement (else 409). Suspended members are signed out",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"approval\": \"approved\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Approve volunteer",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/admin/members/{{volunteerId}}/approval",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "members",
+        "{{volunteerId}}",
+        "approval"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`approval` = approved/pending/rejected/suspended, optional `note`\n\nReturns: `{user}`. A Seva Sathi needs a photo ID and the agreement (else 409). Suspended members are signed out",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"approval\": \"approved\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Approve trainee",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/admin/members/{{traineeId}}/approval",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "members",
+        "{{traineeId}}",
+        "approval"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`approval` = approved/pending/rejected/suspended, optional `note`\n\nReturns: `{user}`. A Seva Sathi needs a photo ID and the agreement (else 409). Suspended members are signed out",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"approval\": \"approved\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Issue Seva Sathi ID card",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/admin/members/{{volunteerId}}/id-card",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "members",
+        "{{volunteerId}}",
+        "id-card"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `{card: {idNo, issued, validTill}}`",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b.card.idNo; if (v) pm.collectionVariables.set('cardNo', v); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Change case details",
+     "request": {
+      "method": "PATCH",
+      "url": {
+       "raw": "{{baseUrl}}/admin/cases/{{caseId}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "cases",
+        "{{caseId}}"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`status` (New, Under review, Advocate assigned, In progress, Hearing scheduled, Bail granted, Closed, Declined), `teamNote`, `traineeSummary`, `courtLevel`, `courtName`, `courtCaseNo`, `cnrNumber`, `closeReason`, `isTest`\n\nReturns: The changed case",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"status\": \"Under review\",\n  \"teamNote\": \"Papers received\",\n  \"traineeSummary\": \"Summary without names or numbers\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Assign advocate / Seva Sathi / trainee",
+     "request": {
+      "method": "PUT",
+      "url": {
+       "raw": "{{baseUrl}}/admin/cases/{{caseId}}/assignment",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "cases",
+        "{{caseId}}",
+        "assignment"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "Send only what changes; `null` removes. `shareContact` = share phone numbers between family and advocate\n\nReturns: The case with `assigned`",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"advocateId\": \"{{advocateId}}\",\n  \"volunteerId\": \"{{volunteerId}}\",\n  \"traineeId\": \"{{traineeId}}\",\n  \"shareContact\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Website enquiries",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/admin/leads?status=new",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "leads"
+       ],
+       "query": [
+        {
+         "key": "status",
+         "value": "new"
+        }
+       ]
+      },
+      "header": [],
+      "description": "optional `status`, `wants`, `q`\n\nReturns: Enquiries",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b[0] && b[0].id; if (v) pm.collectionVariables.set('leadId', v); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Update an enquiry",
+     "request": {
+      "method": "PATCH",
+      "url": {
+       "raw": "{{baseUrl}}/admin/leads/{{leadId}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "leads",
+        "{{leadId}}"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`status` (new, contacted, waiting_papers, registered, declined, closed), `declineReason`, `nextFollowUp`\n\nReturns: The enquiry",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"status\": \"contacted\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "Donations",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/admin/payments?status=pending",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "payments"
+       ],
+       "query": [
+        {
+         "key": "status",
+         "value": "pending"
+        }
+       ]
+      },
+      "header": [],
+      "description": "optional `status`, `page`, `limit`\n\nReturns: Payments",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b[0] && b[0].id; if (v) pm.collectionVariables.set('paymentId', v); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Verify a donation",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/admin/payments/{{paymentId}}/verify",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "payments",
+        "{{paymentId}}",
+        "verify"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`status` verified/failed/refunded, optional `note`. Check the UTR in the bank statement first\n\nReturns: `{id, receiptNo, status}`",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"status\": \"verified\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "WhatsApp messages to send",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/admin/outbox?status=queued",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "outbox"
+       ],
+       "query": [
+        {
+         "key": "status",
+         "value": "queued"
+        }
+       ]
+      },
+      "header": [],
+      "description": "Returns: `[{id, name, phone, message, whatsappLink}]`. Open the link, send from the foundation's WhatsApp, then mark sent",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b[0] && b[0].id; if (v) pm.collectionVariables.set('outboxId', v); }"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Mark a message sent",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/admin/outbox/{{outboxId}}/sent",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "outbox",
+        "{{outboxId}}",
+        "sent"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `{id, status}`",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "7. Advocate, Seva Sathi, trainee",
+   "description": "Run after the team has approved and assigned them.",
+   "item": [
+    {
+     "name": "My assigned cases",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/member/cases",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "cases"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `{pending, cases[]}`. A trainee gets only the cleaned summary; a Seva Sathi gets no name on sensitive matters",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{advocateToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Open an assigned case",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/cases/{{caseId}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "cases",
+        "{{caseId}}"
+       ]
+      },
+      "header": [],
+      "description": "Returns: Same shape as the family view, limited by role",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{advocateToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Send a case update",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/cases/{{caseId}}/updates",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "cases",
+        "{{caseId}}",
+        "updates"
+       ]
+      },
+      "header": [],
+      "description": "`type` = hearing/order/bail/docs/general/closed; `hearingDate` (YYYY-MM-DD, required for hearing); otherwise a `note` or `files`. Staff may send `visibleToFamily=false`\n\nReturns: `{id, status}`. The family is notified and a WhatsApp message waits in the outbox",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{advocateToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "type",
+         "type": "text",
+         "value": "hearing"
+        },
+        {
+         "key": "hearingDate",
+         "type": "text",
+         "value": "{{hearingDate}}"
+        },
+        {
+         "key": "note",
+         "type": "text",
+         "value": "Next date fixed"
+        },
+        {
+         "key": "files",
+         "type": "file",
+         "src": []
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Upload or replace my ID",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/member/id-document",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "id-document"
+       ]
+      },
+      "header": [],
+      "description": "`idCard`; Seva Sathi `agree`; advocate `enrollment`\n\nReturns: `{user}`",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "agree",
+         "type": "text",
+         "value": "true"
+        },
+        {
+         "key": "idCard",
+         "type": "file",
+         "src": []
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Verify a Seva Sathi card (QR)",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/public/id-cards/verify?cardNo={{cardNo}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "public",
+        "id-cards",
+        "verify"
+       ],
+       "query": [
+        {
+         "key": "cardNo",
+         "value": "{{cardNo}}"
+        }
+       ]
+      },
+      "header": [],
+      "description": "Returns: `{found, card: {name, district, state, valid, validTill}}`",
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    },
+    {
+     "name": "Open an older Google Drive document",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/cases/{{caseId}}/drive-documents/{{driveFileId}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "cases",
+        "{{caseId}}",
+        "drive-documents",
+        "{{driveFileId}}"
+       ]
+      },
+      "header": [],
+      "description": "Returns: The file. Only for cases registered before this backend, with the Google service account set (their ids start with `drive_` in `documents`; use the part after it)",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{advocateToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Log out",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/auth/logout",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "auth",
+        "logout"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `{message}`",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

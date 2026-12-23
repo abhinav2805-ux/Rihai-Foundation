@@ -1,8 +1,16 @@
 import { Router } from "express";
-import healthRoutes from "./health.routes";
+import account from "./account.routes";
+import admin from "./admin.routes";
+import auth from "./auth.routes";
+import health from "./health.routes";
+import publicRoutes from "./public.routes";
 
 const router = Router();
 
-router.use("/health", healthRoutes);
+router.use("/health", health);
+router.use("/auth", auth);
+router.use("/admin", admin);
+router.use(publicRoutes);
+router.use(account);
 
 export default router;
