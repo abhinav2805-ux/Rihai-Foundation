@@ -1,0 +1,684 @@
+# Rihai Foundation backend: setup and API
+
+## Setup (first time)
+
+1. Install Node.js 20 or newer, then in the `backend` folder run `npm install`.
+2. Open `backend/.env` and fill in the blank values (table below). **This file holds passwords: never commit it, send it on chat, or put any of these values in the mobile or web app.**
+3. Run `npm run migrate`. It adds the few columns and tables this API needs. It does not delete or change existing rows. **Use the Neon `test` branch first.**
+4. Run `npm run make-admin -- <your mobile number> "Your Name"` to create the team login.
+5. Run `npm run dev`. The API is at `http://localhost:5000/api`. For a server: `npm run build`, then `npm start`.
+
+| Value in `.env` | Where to get it | Without it |
+| --- | --- | --- |
+| `DATABASE_URL` | Neon console → project `rihai-app` → choose the branch (`test` first) → Connect → copy the connection string | The server does not start |
+| `TWOFACTOR_API_KEY` | Your 2Factor account (same key the live website uses) | No OTP, so no sign-in or registration |
+| `TWOFACTOR_TEMPLATE` | Your approved OTP template name in 2Factor | 2Factor may deliver the code as a voice call instead of SMS |
+| `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET`, `S3_REGION` | Neon console → same branch → Object Storage: create a bucket and an access credential | File uploads and downloads answer 503 |
+| `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY` | Optional. A Google Cloud service account with the Drive API on; share the foundation's upload folder with its email (view only) | Documents uploaded on the old system cannot be opened |
+| `CORS_ORIGINS` | Your website address(es), comma separated, in production | Any website may call the API from a browser |
+| `TRUST_PROXY` | `1` when hosted behind Render, Railway, Nginx and similar | All visitors may share one rate limit |
+
+Check the setup: `GET /api/health/ready` shows true/false for database, OTP, file storage and Drive.
+
+## Testing in Postman
+
+1. Import `docs/rihai-backend.postman_collection.json`.
+2. Open the collection → Variables, and fill in real mobile numbers you control, names, a `pin` (4-6 digits), a `staffPin` (6 digits), a `utr` and a future `hearingDate` (YYYY-MM-DD). Each role needs its number only once; one number can hold several roles.
+3. Run the requests top to bottom. **Real SMS messages are sent** and cost 2Factor credit. After each "Send OTP", type the code into the `otp` variable.
+4. Tokens, case numbers and ids are saved into the variables for you.
+5. Test against the Neon `test` branch, so test entries never reach real records or the website counters.
+
+To test voice OTP, send `"voice": true` to `/auth/otp/send` and check that the spoken code verifies.
+
+## Rules for every endpoint
+
+- JSON in and out. File uploads use `multipart/form-data`.
+- Signed-in requests send `Authorization: Bearer <token>`. A token lasts 90 days.
+- Errors look like `{"message": "...", "code": "..."}`. Show `message`; use `code` in logic.
+
+| Code | Meaning |
+| --- | --- |
+| `req` (422) | A field is missing or wrong (`field` names it) |
+| `auth` (401) | Sign in again |
+| `not_registered`, `wrong_role`, `wrong`, `locked`, `no_pin` | Login problems |
+| `otp_wrong`, `otp_limit` (429), `otp_fail` | OTP problems. 30 s between codes, 3 per 15 minutes, 10 per day, 5 tries per code |
+| `exists`, `dup_utr`, `vol_id`, `closed`, `not_approved`, `too_many` | Rule conflicts |
+| `big`, `bad_file` | File over 5 MB, or not a photo/PDF |
+| `storage_off`, `otp_off`, `drive_off` (503) | That service is not set in `.env` |
+| `rate_limit` (429), `server` (500) | Too many requests / server problem |
+
+## Using it from the apps
+
+- **Phone app:** `EXPO_PUBLIC_API_URL=http://<your computer's IP>:5000/api`. Sign-in, profile, case list, notifications and districts use the paths the app already calls. The app does not yet submit a new matter; wire that screen to `POST /api/cases`.
+- **Live website:** it still talks to Google Apps Script. Nothing changes for current users until the website is pointed at this API.
+
+## Before switching real users
+
+1. Run the migration on the `production` branch and bring a fresh copy of the sheet data (the `test` copy will be out of date).
+2. Host the server with HTTPS, set `CORS_ORIGINS` and `TRUST_PROXY`.
+3. Rate limits are kept in the server's memory, so run one server instance or move them to a shared store.
+
+## 1. Health and lists
+
+No login needed. Run these first: `/health/ready` shows what is configured.
+
+### Server is up
+`GET /api/health` · login: - · success 200
+
+Returns: `{status, service}`
+
+### What is configured
+`GET /api/health/ready` · login: - · success 200
+
+Returns: `{database, otp, fileStorage, oldDriveFiles}` (true/false). 503 if the database does not answer
+
+### States
+`GET /api/locations/states` · login: - · success 200
+
+Returns: `[{code, name}]`
+
+### Districts of a state
+`GET /api/locations/districts?state=Uttar Pradesh` · login: - · success 200
+
+Fields: `state` (name or code)
+
+Returns: `["Agra", ...]`
+
+### Police stations
+`GET /api/locations/police-stations?state=Uttar Pradesh&district=Mathura` · login: - · success 200
+
+Fields: `state`, `district`
+
+Returns: `[name]` (empty until stations are added to the database)
+
+### Case types
+`GET /api/case-types` · login: - · success 200
+
+Returns: `[{code, nameEn, nameHi, group, isSensitive}]`. Send `code` as `caseType`
+
+## 2. Family: phone app sign-in and profile
+
+The phone app signs in with OTP only. Set `familyPhone`, send the code, put it in the `otp` variable, then verify.
+
+### Send OTP (sign in)
+`POST /api/auth/otp/send` · login: - · success 200
+
+```json
+{
+  "phone": "{{familyPhone}}",
+  "purpose": "login"
+}
+```
+
+Fields: `phone`; `purpose` = `login` (default) / `register` / `reset_pin`; `voice` true for a call
+
+Returns: `{message, resendAfterSeconds}`
+
+### Verify OTP
+`POST /api/auth/otp/verify` · login: - · success 200
+
+```json
+{
+  "phone": "{{familyPhone}}",
+  "code": "{{otp}}"
+}
+```
+
+Fields: `phone`, `code`
+
+Returns: `{token, phone, profile}`. `profile` is null until the number is registered
+
+### Create profile
+`POST /api/profile` · login: Family · success 201
+
+```json
+{
+  "fullName": "{{familyName}}",
+  "state": "Uttar Pradesh",
+  "district": "Mathura",
+  "consent": {
+    "termsVersion": "1.0",
+    "privacyAccepted": true,
+    "whatsappUpdates": true
+  }
+}
+```
+
+Fields: `fullName`, `state`, `district`, `consent{termsVersion, privacyAccepted, whatsappUpdates}`
+
+Returns: `{fullName, state, district}`. The same token keeps working
+
+### Get profile
+`GET /api/profile` · login: Family · success 200
+
+Returns: `{fullName, state, district}`; 404 if not registered
+
+### Update profile
+`PUT /api/profile` · login: Family · success 200
+
+```json
+{
+  "fullName": "{{familyName}}",
+  "state": "Uttar Pradesh",
+  "district": "Mathura"
+}
+```
+
+Fields: `fullName`, `state`, `district`
+
+Returns: `{fullName, state, district}`
+
+### Who am I
+`GET /api/auth/me` · login: Family · success 200
+
+Returns: `{phone, user}`. `user` has role, approval, admin, hasId, card
+
+## 3. Family: matters and notifications
+
+Uses `familyToken`. In **Register a matter**, choose your own files in the `documents` rows (or switch the rows off).
+
+### Register a matter
+`POST /api/cases` · login: Family · success 201
+
+Form-data: `caseType`, `personInCustody`, `relation`, `state`, `district`, `policeStation`, `firNumber`, `sections`, `description`, `inCustody`, `documents` (file)
+
+Fields: Required: `caseType`, `personInCustody`, `state`, `district` (from the list), `policeStation`, `description`. Optional: `relation`, `firNumber`, `sections`, `inCustody` (yes/no/not_sure), `jailName`, `guardianName`, `alternatePhone`, `source`, `documents` (up to 5 JPG/PNG/WEBP/HEIC/PDF, 5 MB each). Form-data, or JSON when there are no files
+
+Returns: `{id, caseId}`. Pressing Submit twice within 2 minutes returns the same case
+
+### My matters
+`GET /api/cases` · login: Family · success 200
+
+Returns: `[{id, reference, title, beneficiaryName, submittedAt, status, statusLabel, ..., nextHearing, advocate}]`. `status` = submitted / under_review / advocate_appointed / closed
+
+### One matter
+`GET /api/cases/{{caseId}}` · login: Family · success 200
+
+Returns: `{caseInfo, advocate, nextHearing, updates[], documents[]}`. `{{caseId}}` may be the case number or the id
+
+### Add documents to a matter
+`POST /api/cases/{{caseId}}/documents` · login: Family · success 201
+
+Form-data: `files` (file)
+
+Fields: `files` (up to 5 at a time, 20 per case)
+
+Returns: The case's documents
+
+### Open a document
+`GET /api/files/{{fileId}}` · login: Family · success 200
+
+Returns: The file itself. 404 if you may not see it
+
+### Notifications
+`GET /api/notifications` · login: Family · success 200
+
+Returns: `[{id, type, title, message, createdAt, read, caseId}]`
+
+### Mark one as read
+`POST /api/notifications/{{notificationId}}/read` · login: Family · success 200
+
+Returns: `{message}`
+
+### Mark all as read
+`POST /api/notifications/read-all` · login: Family · success 200
+
+Returns: `{message}`
+
+## 4. Website: register, log in, forgot PIN
+
+Website flow: OTP (`purpose: register`) then register with a PIN; later log in with PIN. Each request saves the matching token.
+
+### Send OTP (register advocate)
+`POST /api/auth/otp/send` · login: - · success 200
+
+```json
+{
+  "phone": "{{advocatePhone}}",
+  "purpose": "register"
+}
+```
+
+Returns: `{message}`
+
+### Register advocate
+`POST /api/auth/register` · login: - · success 201
+
+Form-data: `role`, `name`, `phone`, `state`, `district`, `pin`, `otp`, `barState`, `enrollment`, `batchYear`, `idCard` (file)
+
+Fields: Common fields plus `barState`, `enrollment`, `batchYear`, `idCard` (all optional)
+
+Returns: `{token, user}`. Starts as `pending` until the team approves
+
+### Send OTP (register volunteer)
+`POST /api/auth/otp/send` · login: - · success 200
+
+```json
+{
+  "phone": "{{volunteerPhone}}",
+  "purpose": "register"
+}
+```
+
+Returns: `{message}`
+
+### Register volunteer
+`POST /api/auth/register` · login: - · success 201
+
+Form-data: `role`, `name`, `phone`, `state`, `district`, `pin`, `otp`, `agree`, `occupation`, `skills`, `hours`, `idCard` (file)
+
+Fields: Common fields plus `agree` = true and `idCard` (Aadhaar or licence photo), both **required**; `occupation`, `skills` (`a; b`), `hours`
+
+Returns: `{token, user}`. Starts as `pending` until the team approves
+
+### Send OTP (register trainee)
+`POST /api/auth/otp/send` · login: - · success 200
+
+```json
+{
+  "phone": "{{traineePhone}}",
+  "purpose": "register"
+}
+```
+
+Returns: `{message}`
+
+### Register trainee
+`POST /api/auth/register` · login: - · success 201
+
+```json
+{
+  "role": "trainee",
+  "name": "{{traineeName}}",
+  "phone": "{{traineePhone}}",
+  "state": "Uttar Pradesh",
+  "district": "Mathura",
+  "pin": "{{pin}}",
+  "otp": "{{otp}}",
+  "college": "{{college}}",
+  "course": "LLB"
+}
+```
+
+Fields: `role`, `name`, `phone`, `state`, `district`, `pin` (4-6 digits), `otp`, `source`; trainee also needs `college`, `course`
+
+Returns: `{token, user}`
+
+### Send OTP (forgot PIN)
+`POST /api/auth/otp/send` · login: - · success 200
+
+```json
+{
+  "phone": "{{familyPhone}}",
+  "purpose": "reset_pin"
+}
+```
+
+Returns: `{message}`; 404 if the number is not registered
+
+### Set new PIN
+`POST /api/auth/pin/reset` · login: - · success 200
+
+```json
+{
+  "role": "client",
+  "phone": "{{familyPhone}}",
+  "pin": "{{pin}}",
+  "otp": "{{otp}}"
+}
+```
+
+Fields: `role`, `phone`, `pin`, `otp`
+
+Returns: `{message}`. Signs the account out everywhere
+
+### Log in with PIN (family)
+`POST /api/auth/login` · login: - · success 200
+
+```json
+{
+  "role": "client",
+  "phone": "{{familyPhone}}",
+  "pin": "{{pin}}"
+}
+```
+
+Fields: `role` (client/advocate/volunteer/trainee/staff), `phone`, `pin`
+
+Returns: `{token, user}`. 5 wrong PINs lock for 15 minutes
+
+## 5. Public website
+
+No login.
+
+### Website counters
+`GET /api/public/stats` · login: - · success 200
+
+Returns: `{cases, advocates, volunteers, trainees, families}`
+
+### Count a visit or click
+`POST /api/public/track` · login: - · success 204
+
+```json
+{
+  "event": "formopen",
+  "src": "qr"
+}
+```
+
+Fields: `event` (small letters, numbers, _), `src`
+
+Returns: nothing (204)
+
+### Contact form
+`POST /api/public/leads` · login: - · success 201
+
+```json
+{
+  "firstName": "{{familyName}}",
+  "phone": "{{familyPhone}}",
+  "message": "{{contactMessage}}",
+  "page": "/contact"
+}
+```
+
+Fields: `firstName`, `phone`; optional `lastName`, `email`, `message`, `page`
+
+Returns: `{message}`
+
+### Record a donation
+`POST /api/public/donations` · login: - · success 201
+
+```json
+{
+  "name": "{{donorName}}",
+  "phone": "{{familyPhone}}",
+  "state": "Uttar Pradesh",
+  "amount": 251,
+  "utr": "{{utr}}"
+}
+```
+
+Fields: `name`, `phone`, `state`, `amount` (min 251), `utr` (12-22 letters/numbers), optional `email`
+
+Returns: `{receipt}` with `receiptNo` like RF/2026/12/0001, `verified: false` until the team checks the bank. Repeated UTR gives 409 `dup_utr`
+
+### Find a receipt
+`GET /api/public/donations/receipt?receiptNo={{receiptNo}}&phone={{familyPhone}}` · login: - · success 200
+
+Fields: `receiptNo`, `phone`
+
+Returns: `{receipt}`
+
+## 6. Team panel (staff)
+
+First create your staff account once: `npm run make-admin -- <your number> "Your Name"`. Then set a 6-digit PIN with the first three requests.
+
+### Send OTP (staff PIN)
+`POST /api/auth/otp/send` · login: - · success 200
+
+```json
+{
+  "phone": "{{staffPhone}}",
+  "purpose": "reset_pin"
+}
+```
+
+Returns: `{message}`
+
+### Set staff PIN (6 digits)
+`POST /api/auth/pin/reset` · login: - · success 200
+
+```json
+{
+  "role": "staff",
+  "phone": "{{staffPhone}}",
+  "pin": "{{staffPin}}",
+  "otp": "{{otp}}"
+}
+```
+
+Returns: `{message}`
+
+### Staff log in
+`POST /api/auth/login` · login: - · success 200
+
+```json
+{
+  "role": "staff",
+  "phone": "{{staffPhone}}",
+  "pin": "{{staffPin}}"
+}
+```
+
+Returns: `{token, user}`
+
+### Dashboard numbers
+`GET /api/admin/stats` · login: Staff · success 200
+
+Returns: `{totals, byStatus, bySource, districts, months, traffic}`
+
+### All cases
+`GET /api/admin/cases?page=1&limit=50` · login: Staff · success 200
+
+Fields: optional `status`, `districtId`, `unassigned=true`, `q`, `page`, `limit`
+
+Returns: Cases with `assigned` and `totalCount`
+
+### Register a case for a family
+`POST /api/admin/cases` · login: Staff · success 201
+
+```json
+{
+  "name": "{{otherFamilyName}}",
+  "phone": "{{otherFamilyPhone}}",
+  "caseType": "{{caseType}}",
+  "personInCustody": "{{personName}}",
+  "state": "Uttar Pradesh",
+  "district": "Mathura",
+  "policeStation": "Kotwali",
+  "description": "{{caseDescription}}",
+  "source": "phone_call"
+}
+```
+
+Fields: Same fields as Register a matter, plus `name`, `phone`. Accepts `documents` as form-data
+
+Returns: `{id, caseId}`. The family can later register on the same number and see it
+
+### Members
+`GET /api/admin/members?approval=pending` · login: Staff · success 200
+
+Fields: optional `role`, `approval`, `districtId`, `q`, `page`, `limit`
+
+Returns: Members with `hasId`, `activeCases`
+
+### One member
+`GET /api/admin/members/{{volunteerId}}` · login: Staff · success 200
+
+Returns: `{user, profile, documents, consents}`. Open an ID photo with `/files/{fileId}`
+
+### Check an ID document
+`POST /api/admin/id-documents/{{documentId}}/review` · login: Staff · success 200
+
+```json
+{
+  "status": "accepted"
+}
+```
+
+Fields: `status` accepted/rejected, optional `last4`
+
+Returns: `{id, status}`
+
+### Approve advocate
+`POST /api/admin/members/{{advocateId}}/approval` · login: Staff · success 200
+
+```json
+{
+  "approval": "approved"
+}
+```
+
+Fields: `approval` = approved/pending/rejected/suspended, optional `note`
+
+Returns: `{user}`. A Seva Sathi needs a photo ID and the agreement (else 409). Suspended members are signed out
+
+### Approve volunteer
+`POST /api/admin/members/{{volunteerId}}/approval` · login: Staff · success 200
+
+```json
+{
+  "approval": "approved"
+}
+```
+
+Fields: `approval` = approved/pending/rejected/suspended, optional `note`
+
+Returns: `{user}`. A Seva Sathi needs a photo ID and the agreement (else 409). Suspended members are signed out
+
+### Approve trainee
+`POST /api/admin/members/{{traineeId}}/approval` · login: Staff · success 200
+
+```json
+{
+  "approval": "approved"
+}
+```
+
+Fields: `approval` = approved/pending/rejected/suspended, optional `note`
+
+Returns: `{user}`. A Seva Sathi needs a photo ID and the agreement (else 409). Suspended members are signed out
+
+### Issue Seva Sathi ID card
+`POST /api/admin/members/{{volunteerId}}/id-card` · login: Staff · success 201
+
+Returns: `{card: {idNo, issued, validTill}}`
+
+### Change case details
+`PATCH /api/admin/cases/{{caseId}}` · login: Staff · success 200
+
+```json
+{
+  "status": "Under review",
+  "teamNote": "Papers received",
+  "traineeSummary": "Summary without names or numbers"
+}
+```
+
+Fields: `status` (New, Under review, Advocate assigned, In progress, Hearing scheduled, Bail granted, Closed, Declined), `teamNote`, `traineeSummary`, `courtLevel`, `courtName`, `courtCaseNo`, `cnrNumber`, `closeReason`, `isTest`
+
+Returns: The changed case
+
+### Assign advocate / Seva Sathi / trainee
+`PUT /api/admin/cases/{{caseId}}/assignment` · login: Staff · success 200
+
+```json
+{
+  "advocateId": "{{advocateId}}",
+  "volunteerId": "{{volunteerId}}",
+  "traineeId": "{{traineeId}}",
+  "shareContact": true
+}
+```
+
+Fields: Send only what changes; `null` removes. `shareContact` = share phone numbers between family and advocate
+
+Returns: The case with `assigned`
+
+### Website enquiries
+`GET /api/admin/leads?status=new` · login: Staff · success 200
+
+Fields: optional `status`, `wants`, `q`
+
+Returns: Enquiries
+
+### Update an enquiry
+`PATCH /api/admin/leads/{{leadId}}` · login: Staff · success 200
+
+```json
+{
+  "status": "contacted"
+}
+```
+
+Fields: `status` (new, contacted, waiting_papers, registered, declined, closed), `declineReason`, `nextFollowUp`
+
+Returns: The enquiry
+
+### Donations
+`GET /api/admin/payments?status=pending` · login: Staff · success 200
+
+Fields: optional `status`, `page`, `limit`
+
+Returns: Payments
+
+### Verify a donation
+`POST /api/admin/payments/{{paymentId}}/verify` · login: Staff · success 200
+
+```json
+{
+  "status": "verified"
+}
+```
+
+Fields: `status` verified/failed/refunded, optional `note`. Check the UTR in the bank statement first
+
+Returns: `{id, receiptNo, status}`
+
+### WhatsApp messages to send
+`GET /api/admin/outbox?status=queued` · login: Staff · success 200
+
+Returns: `[{id, name, phone, message, whatsappLink}]`. Open the link, send from the foundation's WhatsApp, then mark sent
+
+### Mark a message sent
+`POST /api/admin/outbox/{{outboxId}}/sent` · login: Staff · success 200
+
+Returns: `{id, status}`
+
+## 7. Advocate, Seva Sathi, trainee
+
+Run after the team has approved and assigned them.
+
+### My assigned cases
+`GET /api/member/cases` · login: Advocate · success 200
+
+Returns: `{pending, cases[]}`. A trainee gets only the cleaned summary; a Seva Sathi gets no name on sensitive matters
+
+### Open an assigned case
+`GET /api/cases/{{caseId}}` · login: Advocate · success 200
+
+Returns: Same shape as the family view, limited by role
+
+### Send a case update
+`POST /api/cases/{{caseId}}/updates` · login: Advocate · success 201
+
+Form-data: `type`, `hearingDate`, `note`, `files` (file)
+
+Fields: `type` = hearing/order/bail/docs/general/closed; `hearingDate` (YYYY-MM-DD, required for hearing); otherwise a `note` or `files`. Staff may send `visibleToFamily=false`
+
+Returns: `{id, status}`. The family is notified and a WhatsApp message waits in the outbox
+
+### Upload or replace my ID
+`POST /api/member/id-document` · login: Seva Sathi · success 201
+
+Form-data: `agree`, `idCard` (file)
+
+Fields: `idCard`; Seva Sathi `agree`; advocate `enrollment`
+
+Returns: `{user}`
+
+### Verify a Seva Sathi card (QR)
+`GET /api/public/id-cards/verify?cardNo={{cardNo}}` · login: - · success 200
+
+Returns: `{found, card: {name, district, state, valid, validTill}}`
+
+### Open an older Google Drive document
+`GET /api/cases/{{caseId}}/drive-documents/{{driveFileId}}` · login: Advocate · success 200
+
+Returns: The file. Only for cases registered before this backend, with the Google service account set (their ids start with `drive_` in `documents`; use the part after it)
+
+### Log out
+`POST /api/auth/logout` · login: Family · success 200
+
+Returns: `{message}`

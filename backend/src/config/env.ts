@@ -1,8 +1,72 @@
 import dotenv from "dotenv";
+import { z } from "zod";
 
-dotenv.config();
+dotenv.config({ quiet: true });
+
+const optional = z.preprocess((v) => (v === "" ? undefined : v), z.string().optional());
+const number = (fallback: number) =>
+  z.preprocess((v) => (v === "" || v === undefined ? fallback : v), z.coerce.number().int().positive());
+
+const schema = z.object({
+  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+  PORT: number(5000),
+  DATABASE_URL: z
+    .string({ error: "DATABASE_URL is missing. Paste your Neon connection string into backend/.env" })
+    .regex(/^postgres(ql)?:\/\//, "DATABASE_URL must start with postgresql:// (paste the Neon connection string into backend/.env)"),
+  DB_POOL_MAX: number(10),
+  CORS_ORIGINS: optional,
+  TRUST_PROXY: optional,
+  SESSION_DAYS: number(90),
+  RATE_LIMIT_FACTOR: number(1),
+
+  TWOFACTOR_API_KEY: optional,
+  TWOFACTOR_TEMPLATE: optional,
+  TWOFACTOR_BASE_URL: z.preprocess((v) => (v === "" ? undefined : v), z.string().default("https://2factor.in")),
+
+  S3_ENDPOINT: optional,
+  S3_REGION: z.preprocess((v) => (v === "" ? undefined : v), z.string().default("ap-southeast-1")),
+  S3_ACCESS_KEY_ID: optional,
+  S3_SECRET_ACCESS_KEY: optional,
+  S3_BUCKET: optional,
+
+  GOOGLE_SERVICE_ACCOUNT_EMAIL: optional,
+  GOOGLE_PRIVATE_KEY: optional,
+});
+
+const parsed = schema.safeParse(process.env);
+if (!parsed.success) {
+  console.error("Configuration problem in backend/.env:");
+  for (const issue of parsed.error.issues) console.error(`  - ${issue.path.join(".")}: ${issue.message}`);
+  process.exit(1);
+}
+const e = parsed.data;
 
 export const env = {
-  port: Number(process.env.PORT) || 5000,
-  nodeEnv: process.env.NODE_ENV || "development",
+  nodeEnv: e.NODE_ENV,
+  port: e.PORT,
+  databaseUrl: e.DATABASE_URL,
+  dbPoolMax: e.DB_POOL_MAX,
+  corsOrigins: e.CORS_ORIGINS?.split(",").map((s) => s.trim()).filter(Boolean) ?? [],
+  trustProxy: e.TRUST_PROXY ? Number(e.TRUST_PROXY) : 0,
+  sessionDays: e.SESSION_DAYS,
+  rateLimitFactor: e.RATE_LIMIT_FACTOR,
+  sms: {
+    apiKey: e.TWOFACTOR_API_KEY,
+    template: e.TWOFACTOR_TEMPLATE,
+    baseUrl: e.TWOFACTOR_BASE_URL.replace(/\/$/, ""),
+  },
+  s3:
+    e.S3_ENDPOINT && e.S3_ACCESS_KEY_ID && e.S3_SECRET_ACCESS_KEY && e.S3_BUCKET
+      ? {
+          endpoint: e.S3_ENDPOINT,
+          region: e.S3_REGION,
+          accessKeyId: e.S3_ACCESS_KEY_ID,
+          secretAccessKey: e.S3_SECRET_ACCESS_KEY,
+          bucket: e.S3_BUCKET,
+        }
+      : null,
+  drive:
+    e.GOOGLE_SERVICE_ACCOUNT_EMAIL && e.GOOGLE_PRIVATE_KEY
+      ? { email: e.GOOGLE_SERVICE_ACCOUNT_EMAIL, privateKey: e.GOOGLE_PRIVATE_KEY.replace(/\\n/g, "\n") }
+      : null,
 };
