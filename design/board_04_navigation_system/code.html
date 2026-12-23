@@ -1,0 +1,660 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<meta content="web_standard" name="shell-type">
+<title>DS-04 — Mobile and Desktop Navigation</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #FAFAFA;
+        color: #171717;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E5E5E5;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D4D4D4;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#000000",
+            "charcoal": "#171717",
+            "background-primary": "#FFFFFF",
+            "background-secondary": "#FAFAFA",
+            "surface-muted": "#F5F5F5",
+            "border-subtle": "#E5E5E5",
+            "text-primary": "#171717",
+            "text-secondary": "#525252",
+            "text-muted": "#737373",
+            "control-disabled": "#D4D4D4"
+          },
+          borderRadius: {
+            DEFAULT: "8px",
+            sm: "6px",
+            md: "8px",
+            lg: "8px",
+            xl: "8px",
+            full: "9999px"
+          },
+          spacing: {
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "space-2xl": "3rem"
+          },
+          fontFamily: {
+            sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#FAFAFA] font-sans text-[#171717] antialiased min-h-screen flex flex-col justify-between">
+<!-- Top Navigation Header -->
+<header class="fixed top-0 w-full z-50 bg-[#FFFFFF]/90 backdrop-blur-md border-b border-[#E5E5E5]">
+<div class="h-16 max-w-7xl mx-auto px-6 flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-[8px] bg-[#000000] text-white flex items-center justify-center font-bold text-xs tracking-wider">
+          R
+        </div>
+<span class="font-semibold text-sm text-[#171717] tracking-tight">RIHAI FOUNDATION</span>
+<span class="text-[#737373] text-sm">/</span>
+<span class="text-xs text-[#525252] font-medium hidden sm:inline">Design System Specification</span>
+</div>
+<div class="flex items-center gap-4">
+<nav class="hidden md:flex items-center gap-1 bg-[#F5F5F5] p-1 rounded-[8px] border border-[#E5E5E5]">
+<a class="bg-[#000000] text-white text-xs font-medium rounded-[6px] px-3 py-1.5 transition-all" href="#">Design System</a>
+<a class="text-[#525252] hover:text-[#171717] text-xs font-medium rounded-[6px] px-3 py-1.5 transition-colors" href="#">Tokens</a>
+<a class="text-[#525252] hover:text-[#171717] text-xs font-medium rounded-[6px] px-3 py-1.5 transition-colors" href="#">Components</a>
+</nav>
+<div class="w-8 h-8 rounded-full bg-[#171717] text-white flex items-center justify-center text-xs font-semibold">
+          AK
+        </div>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="w-full pt-24 pb-16 flex-1">
+<div class="max-w-7xl mx-auto px-6 space-y-12">
+<!-- Section 1: Spec Header -->
+<section class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#E5E5E5]">
+<div class="space-y-2">
+<div class="flex items-center gap-2">
+<span class="text-[11px] font-semibold uppercase tracking-wider text-[#737373] bg-[#F5F5F5] px-2.5 py-1 rounded-[6px] border border-[#E5E5E5]">
+              DS-04 • INSTITUTIONAL ARCHITECTURE
+            </span>
+</div>
+<h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[#171717]">
+            Navigation Systems &amp; Wayfinding Specification
+          </h1>
+<p class="text-sm sm:text-base text-[#525252] max-w-3xl leading-relaxed">
+            Bilingual, high-contrast navigation patterns engineered for mobile client apps, advocate dockets, and administrative chambers. Strictly monochromatic shadcn-inspired components built on high contrast, tactile state changes, and 8px precision grids.
+          </p>
+</div>
+<div class="flex items-center gap-3 bg-[#FFFFFF] border border-[#E5E5E5] px-4 py-3 rounded-[8px] shadow-sm shrink-0">
+<span class="material-symbols-outlined text-[#171717] text-[20px]">grid_4x4</span>
+<div class="flex flex-col">
+<span class="text-xs font-semibold text-[#171717]">8-Point Grid Compliant</span>
+<span class="text-[11px] text-[#737373]">48px Min Touch Targets</span>
+</div>
+</div>
+</section>
+<!-- Section 2: Mobile Navigation Components -->
+<div class="space-y-6">
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold uppercase tracking-wider text-[#737373]">Mobile Wayfinding System</h2>
+<div class="h-px flex-1 bg-[#E5E5E5]"></div>
+</div>
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+<!-- 01 Mobile Top App Bar -->
+<div class="space-y-3">
+<div class="flex items-center gap-2">
+<span class="text-[11px] font-bold bg-[#000000] text-white px-2 py-0.5 rounded-[6px]">01</span>
+<h3 class="text-base font-semibold text-[#171717]">Mobile Top App Bar</h3>
+</div>
+<p class="text-xs text-[#525252] leading-relaxed">
+              64px compact header featuring institutional emblem, instant EN/HI script toggle, alert badge, and profile access.
+            </p>
+<div class="bg-[#FFFFFF] p-4 rounded-[8px] border border-[#E5E5E5] shadow-sm space-y-3">
+<!-- Top bar sample -->
+<div class="bg-[#FFFFFF] rounded-[8px] border border-[#E5E5E5] px-3.5 h-16 flex items-center justify-between gap-2 shadow-xs">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-[8px] bg-[#000000] text-white flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">balance</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="text-xs font-bold text-[#171717] tracking-tight leading-tight truncate">RIHAI</span>
+<span class="text-[10px] text-[#737373] uppercase tracking-wider leading-tight truncate">Legal Aid</span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="h-8 px-2.5 rounded-[6px] bg-[#F5F5F5] border border-[#E5E5E5] text-[#171717] text-xs font-medium flex items-center gap-1.5 hover:bg-[#E5E5E5] transition-colors" id="lang-toggle-btn" type="button">
+<span class="material-symbols-outlined text-[14px]">translate</span>
+<span id="lang-toggle-label">EN / हि</span>
+</button>
+<button aria-label="Notifications" class="relative w-8 h-8 rounded-[6px] bg-[#F5F5F5] border border-[#E5E5E5] flex items-center justify-center text-[#171717] hover:bg-[#E5E5E5] transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#000000]"></span>
+</button>
+<div aria-label="Profile" class="w-8 h-8 rounded-full bg-[#000000] text-white flex items-center justify-center text-[11px] font-bold">
+                    AK
+                  </div>
+</div>
+</div>
+<div class="flex items-center justify-between text-[11px] text-[#737373] px-1 font-mono">
+<span>Height: 64px</span>
+<span>Touch Target: ≥48px</span>
+</div>
+</div>
+</div>
+<!-- 02 Client Bottom Navigation -->
+<div class="space-y-3">
+<div class="flex items-center gap-2">
+<span class="text-[11px] font-bold bg-[#000000] text-white px-2 py-0.5 rounded-[6px]">02</span>
+<h3 class="text-base font-semibold text-[#171717]">Client Bottom Navigation</h3>
+</div>
+<p class="text-xs text-[#525252] leading-relaxed">
+              Bilingual 5-item bar with elevated central filing action for detainees’ families under duress.
+            </p>
+<div class="bg-[#FFFFFF] p-4 rounded-[8px] border border-[#E5E5E5] shadow-sm space-y-3">
+<nav class="bg-[#FFFFFF] rounded-[8px] border border-[#E5E5E5] px-1 py-2 grid grid-cols-5 gap-1 items-end shadow-xs" id="client-bottom-nav">
+<!-- Home (Active) -->
+<button class="flex flex-col items-center justify-center py-1.5 rounded-[6px] text-[#000000] font-bold" type="button">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="text-[10px] leading-tight text-center mt-1">Home<br><span class="font-normal text-[#525252]">होम</span></span>
+</button>
+<!-- My Cases -->
+<button class="flex flex-col items-center justify-center py-1.5 rounded-[6px] text-[#737373] hover:text-[#171717] transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">folder_shared</span>
+<span class="text-[10px] leading-tight text-center mt-1">My Cases<br><span class="text-[#737373]">मेरे मामले</span></span>
+</button>
+<!-- New Case (Elevated) -->
+<button aria-label="New Case" class="flex flex-col items-center justify-center -mt-5 group" type="button">
+<span class="w-12 h-12 rounded-full bg-[#000000] text-white flex items-center justify-center shadow-md group-hover:bg-[#171717] transition-transform active:scale-95 border-2 border-white">
+<span class="material-symbols-outlined text-[22px]">add</span>
+</span>
+<span class="text-[10px] font-medium leading-tight text-center text-[#171717] mt-1">New Case<br><span class="text-[#737373]">नया मामला</span></span>
+</button>
+<!-- Alerts -->
+<button class="flex flex-col items-center justify-center py-1.5 rounded-[6px] text-[#737373] hover:text-[#171717] transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="text-[10px] leading-tight text-center mt-1">Alerts<br><span class="text-[#737373]">सूचनाएँ</span></span>
+</button>
+<!-- Profile -->
+<button class="flex flex-col items-center justify-center py-1.5 rounded-[6px] text-[#737373] hover:text-[#171717] transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">person</span>
+<span class="text-[10px] leading-tight text-center mt-1">Profile<br><span class="text-[#737373]">प्रोफ़ाइल</span></span>
+</button>
+</nav>
+<div class="flex items-center justify-between text-[11px] text-[#737373] px-1 font-mono">
+<span>Bilingual Labels</span>
+<span>Central Quick Action</span>
+</div>
+</div>
+</div>
+<!-- 03 Advocate Bottom Navigation -->
+<div class="space-y-3">
+<div class="flex items-center gap-2">
+<span class="text-[11px] font-bold bg-[#000000] text-white px-2 py-0.5 rounded-[6px]">03</span>
+<h3 class="text-base font-semibold text-[#171717]">Advocate Bottom Navigation</h3>
+</div>
+<p class="text-xs text-[#525252] leading-relaxed">
+              Streamlined 5-item docket navigation tailored for legal aid counsel in fast-paced court sessions.
+            </p>
+<div class="bg-[#FFFFFF] p-4 rounded-[8px] border border-[#E5E5E5] shadow-sm space-y-3">
+<nav class="bg-[#FFFFFF] rounded-[8px] border border-[#E5E5E5] px-1.5 py-1.5 grid grid-cols-5 gap-1 shadow-xs" id="advocate-bottom-nav">
+<!-- Dashboard (Active) -->
+<button class="adv-nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-[6px] text-[#000000] font-semibold bg-[#F5F5F5] transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="text-[10px] tracking-tight mt-1">Dashboard</span>
+<span class="absolute bottom-0 w-5 h-0.5 bg-[#000000] rounded-full"></span>
+</button>
+<!-- Cases -->
+<button class="adv-nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-[6px] text-[#737373] hover:text-[#171717] transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">gavel</span>
+<span class="text-[10px] tracking-tight mt-1">Cases</span>
+</button>
+<!-- Hearings -->
+<button class="adv-nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-[6px] text-[#737373] hover:text-[#171717] transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">event_note</span>
+<span class="text-[10px] tracking-tight mt-1">Hearings</span>
+</button>
+<!-- Alerts -->
+<button class="adv-nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-[6px] text-[#737373] hover:text-[#171717] transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="text-[10px] tracking-tight mt-1">Alerts</span>
+</button>
+<!-- Profile -->
+<button class="adv-nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-[6px] text-[#737373] hover:text-[#171717] transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">person</span>
+<span class="text-[10px] tracking-tight mt-1">Profile</span>
+</button>
+</nav>
+<div class="flex items-center justify-between text-[11px] text-[#737373] px-1 font-mono">
+<span>Single-Handed Reach</span>
+<span>Solid Indicator Line</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Section 3: Enterprise Desktop Navigation Components -->
+<div class="space-y-6">
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold uppercase tracking-wider text-[#737373]">Enterprise Desktop Systems</h2>
+<div class="h-px flex-1 bg-[#E5E5E5]"></div>
+</div>
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- 04 Admin Sidebar -->
+<div class="lg:col-span-4 flex flex-col space-y-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="text-[11px] font-bold bg-[#000000] text-white px-2 py-0.5 rounded-[6px]">04</span>
+<h3 class="text-base font-semibold text-[#171717]">Admin Sidebar (280px)</h3>
+</div>
+<button class="px-2.5 py-1 rounded-[6px] bg-[#FFFFFF] border border-[#E5E5E5] text-[#525252] hover:text-[#171717] text-xs font-medium flex items-center gap-1.5 transition-colors" id="sidebar-collapse-btn" type="button">
+<span class="material-symbols-outlined text-[16px]">dock_to_right</span>
+<span>Toggle</span>
+</button>
+</div>
+<p class="text-xs text-[#525252] leading-relaxed">
+              Pure white surface with 1px #E5E5E5 border, solid black active item (#000000), and crisp #F5F5F5 hover interactions.
+            </p>
+<div class="bg-[#FFFFFF] p-4 rounded-[8px] border border-[#E5E5E5] shadow-sm">
+<aside class="bg-[#FFFFFF] rounded-[8px] border border-[#E5E5E5] p-3 flex flex-col gap-1 transition-all duration-200 w-full max-w-[280px] shadow-xs" id="admin-sidebar">
+<!-- Chamber Admin Header -->
+<div class="flex items-center justify-between px-2 py-2 mb-2 border-b border-[#E5E5E5]">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-7 h-7 rounded-[6px] bg-[#000000] text-white flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[16px]">account_balance</span>
+</div>
+<span class="sidebar-label text-xs font-bold text-[#171717] tracking-tight truncate">Chamber Admin</span>
+</div>
+<span class="sidebar-label text-[10px] font-mono text-[#737373] bg-[#F5F5F5] px-1.5 py-0.5 rounded-[4px] border border-[#E5E5E5]">PRO</span>
+</div>
+<!-- Navigation Links -->
+<div class="flex flex-col gap-1 max-h-[380px] overflow-y-auto pr-1">
+<!-- Active item: Dashboard -->
+<button class="sidebar-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[6px] bg-[#000000] text-white text-xs font-medium transition-colors text-left" type="button">
+<span class="material-symbols-outlined text-[18px] shrink-0">dashboard</span>
+<span class="sidebar-label truncate">Dashboard</span>
+</button>
+<button class="sidebar-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[6px] text-[#525252] hover:bg-[#F5F5F5] hover:text-[#171717] text-xs font-medium transition-colors text-left" type="button">
+<span class="material-symbols-outlined text-[18px] shrink-0">monitoring</span>
+<span class="sidebar-label truncate">Live Operations</span>
+</button>
+<button class="sidebar-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[6px] text-[#525252] hover:bg-[#F5F5F5] hover:text-[#171717] text-xs font-medium transition-colors text-left" type="button">
+<span class="material-symbols-outlined text-[18px] shrink-0">folder_open</span>
+<span class="sidebar-label truncate">Case Management</span>
+</button>
+<button class="sidebar-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[6px] text-[#525252] hover:bg-[#F5F5F5] hover:text-[#171717] text-xs font-medium transition-colors text-left" type="button">
+<span class="material-symbols-outlined text-[18px] shrink-0">assignment_ind</span>
+<span class="sidebar-label truncate">Case Allocation</span>
+</button>
+<button class="sidebar-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[6px] text-[#525252] hover:bg-[#F5F5F5] hover:text-[#171717] text-xs font-medium transition-colors text-left" type="button">
+<span class="material-symbols-outlined text-[18px] shrink-0">gavel</span>
+<span class="sidebar-label truncate">Advocate Management</span>
+</button>
+<button class="sidebar-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[6px] text-[#525252] hover:bg-[#F5F5F5] hover:text-[#171717] text-xs font-medium transition-colors text-left" type="button">
+<span class="material-symbols-outlined text-[18px] shrink-0">groups</span>
+<span class="sidebar-label truncate">Client Management</span>
+</button>
+<button class="sidebar-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[6px] text-[#525252] hover:bg-[#F5F5F5] hover:text-[#171717] text-xs font-medium transition-colors text-left" type="button">
+<span class="material-symbols-outlined text-[18px] shrink-0">map</span>
+<span class="sidebar-label truncate">States and Districts</span>
+</button>
+<button class="sidebar-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[6px] text-[#525252] hover:bg-[#F5F5F5] hover:text-[#171717] text-xs font-medium transition-colors text-left" type="button">
+<span class="material-symbols-outlined text-[18px] shrink-0">event</span>
+<span class="sidebar-label truncate">Hearing Management</span>
+</button>
+<button class="sidebar-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[6px] text-[#525252] hover:bg-[#F5F5F5] hover:text-[#171717] text-xs font-medium transition-colors text-left" type="button">
+<span class="material-symbols-outlined text-[18px] shrink-0">report_problem</span>
+<span class="sidebar-label truncate">Grievances</span>
+</button>
+<button class="sidebar-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[6px] text-[#525252] hover:bg-[#F5F5F5] hover:text-[#171717] text-xs font-medium transition-colors text-left" type="button">
+<span class="material-symbols-outlined text-[18px] shrink-0">payments</span>
+<span class="sidebar-label truncate">Finance</span>
+</button>
+<button class="sidebar-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[6px] text-[#525252] hover:bg-[#F5F5F5] hover:text-[#171717] text-xs font-medium transition-colors text-left" type="button">
+<span class="material-symbols-outlined text-[18px] shrink-0">analytics</span>
+<span class="sidebar-label truncate">Reports and Analytics</span>
+</button>
+<button class="sidebar-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[6px] text-[#525252] hover:bg-[#F5F5F5] hover:text-[#171717] text-xs font-medium transition-colors text-left" type="button">
+<span class="material-symbols-outlined text-[18px] shrink-0">settings</span>
+<span class="sidebar-label truncate">System Settings</span>
+</button>
+</div>
+</aside>
+</div>
+</div>
+<!-- Right Column: 05, 06, 07 -->
+<div class="lg:col-span-8 flex flex-col space-y-6">
+<!-- 05 Admin Top Header -->
+<div class="space-y-3">
+<div class="flex items-center gap-2">
+<span class="text-[11px] font-bold bg-[#000000] text-white px-2 py-0.5 rounded-[6px]">05</span>
+<h3 class="text-base font-semibold text-[#171717]">Admin Top Header</h3>
+</div>
+<p class="text-xs text-[#525252] leading-relaxed">
+                Global CNR/advocate search bar, real-time notification indicator, and state administrator menu.
+              </p>
+<div class="bg-[#FFFFFF] p-4 rounded-[8px] border border-[#E5E5E5] shadow-sm">
+<div class="bg-[#FFFFFF] rounded-[8px] border border-[#E5E5E5] px-4 h-16 flex items-center justify-between gap-4 shadow-xs">
+<!-- Search input with shortcut -->
+<div class="flex items-center gap-2 bg-[#F5F5F5] border border-[#E5E5E5] rounded-[6px] px-3 h-9 flex-1 max-w-md focus-within:border-[#171717] transition-colors focus-within:border-[#000000]">
+<span class="material-symbols-outlined text-[#737373] text-[18px]">search</span>
+<input class="bg-transparent w-full text-xs text-[#171717] placeholder-[#737373] focus:outline-none border-0 p-0" placeholder="Search CNR, Case ID, or Advocate..." type="text">
+<kbd class="text-[10px] font-mono text-[#737373] bg-[#FFFFFF] border border-[#E5E5E5] px-1.5 py-0.5 rounded">⌘K / Ctrl+K</kbd>
+</div>
+<!-- Admin Actions -->
+<div class="flex items-center gap-3 shrink-0">
+<button aria-label="Notifications" class="relative w-9 h-9 rounded-[6px] bg-[#FFFFFF] border border-[#E5E5E5] flex items-center justify-center text-[#171717] hover:bg-[#F5F5F5] transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">notifications</span>
+<span class="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-[#000000]"></span>
+</button>
+<!-- User Profile Trigger -->
+<div class="flex items-center gap-2.5 pl-2 border-l border-[#E5E5E5] cursor-pointer">
+<div class="w-8 h-8 rounded-full bg-[#171717] text-white flex items-center justify-center text-xs font-semibold">
+                        RS
+                      </div>
+<div class="hidden sm:flex flex-col text-left">
+<span class="text-xs font-bold text-[#171717] leading-none">R. Sharma</span>
+<span class="text-[11px] text-[#737373] leading-tight mt-0.5">State Nodal Admin</span>
+</div>
+<span class="material-symbols-outlined text-[#737373] text-[16px]">unfold_more</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 06 Breadcrumbs -->
+<div class="space-y-3">
+<div class="flex items-center gap-2">
+<span class="text-[11px] font-bold bg-[#000000] text-white px-2 py-0.5 rounded-[6px]">06</span>
+<h3 class="text-base font-semibold text-[#171717]">Breadcrumbs</h3>
+</div>
+<p class="text-xs text-[#525252] leading-relaxed">
+                Hierarchical trail grounding administrators in deep case dossiers with clear active anchor.
+              </p>
+<div class="bg-[#FFFFFF] p-4 rounded-[8px] border border-[#E5E5E5] shadow-sm">
+<nav aria-label="Breadcrumb" class="bg-[#FFFFFF] rounded-[8px] border border-[#E5E5E5] px-4 py-3 flex flex-wrap items-center gap-2 text-xs shadow-xs">
+<a class="text-[#525252] hover:text-[#000000] flex items-center gap-1.5 transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px]">home</span>
+<span>Chamber</span>
+</a>
+<span class="text-[#D4D4D4] font-mono">/</span>
+<a class="text-[#525252] hover:text-[#000000] transition-colors" href="#">Case Management</a>
+<span class="text-[#D4D4D4] font-mono">/</span>
+<a class="text-[#525252] hover:text-[#000000] transition-colors" href="#">Uttar Pradesh</a>
+<span class="text-[#D4D4D4] font-mono">/</span>
+<span class="font-bold text-[#171717]">CNR-UPHC-2025-04192</span>
+</nav>
+</div>
+</div>
+<!-- 07 Horizontal Tabs -->
+<div class="space-y-3">
+<div class="flex items-center gap-2">
+<span class="text-[11px] font-bold bg-[#000000] text-white px-2 py-0.5 rounded-[6px]">07</span>
+<h3 class="text-base font-semibold text-[#171717]">Horizontal Tabs</h3>
+</div>
+<p class="text-xs text-[#525252] leading-relaxed">
+                Sectional dossier switcher with solid 2px black bottom border on active selection.
+              </p>
+<div class="bg-[#FFFFFF] p-4 rounded-[8px] border border-[#E5E5E5] shadow-sm">
+<div class="bg-[#FFFFFF] rounded-[8px] border border-[#E5E5E5] px-4 pt-2 flex items-center gap-6 overflow-x-auto shadow-xs border-b border-b-[#E5E5E5]" id="demo-tabs">
+<button class="tab-btn relative pb-3 text-xs font-semibold text-[#000000] whitespace-nowrap" type="button">
+<span>Case Overview</span>
+<span class="tab-indicator absolute bottom-0 left-0 right-0 h-[2px] bg-[#000000]"></span>
+</button>
+<button class="tab-btn relative pb-3 text-xs font-medium text-[#737373] hover:text-[#171717] whitespace-nowrap transition-colors" type="button">
+<span>Hearing Timeline</span>
+<span class="tab-indicator absolute bottom-0 left-0 right-0 h-[2px] bg-[#000000] hidden"></span>
+</button>
+<button class="tab-btn relative pb-3 text-xs font-medium text-[#737373] hover:text-[#171717] whitespace-nowrap transition-colors" type="button">
+<span>Bail Affidavits</span>
+<span class="tab-indicator absolute bottom-0 left-0 right-0 h-[2px] bg-[#000000] hidden"></span>
+</button>
+<button class="tab-btn relative pb-3 text-xs font-medium text-[#737373] hover:text-[#171717] whitespace-nowrap transition-colors" type="button">
+<span>Audit Trail</span>
+<span class="tab-indicator absolute bottom-0 left-0 right-0 h-[2px] bg-[#000000] hidden"></span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Section 4: Pagination & Multi-Step Navigation -->
+<div class="space-y-6">
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold uppercase tracking-wider text-[#737373]">Pagination &amp; Flow Indicators</h2>
+<div class="h-px flex-1 bg-[#E5E5E5]"></div>
+</div>
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- 08 Pagination -->
+<div class="lg:col-span-5 flex flex-col space-y-3">
+<div class="flex items-center gap-2">
+<span class="text-[11px] font-bold bg-[#000000] text-white px-2 py-0.5 rounded-[6px]">08</span>
+<h3 class="text-base font-semibold text-[#171717]">Pagination</h3>
+</div>
+<p class="text-xs text-[#525252] leading-relaxed">
+              High-contrast page controls for multi-thousand docket tables with crisp numeric states.
+            </p>
+<div class="bg-[#FFFFFF] p-4 rounded-[8px] border border-[#E5E5E5] shadow-sm">
+<div class="bg-[#FFFFFF] rounded-[8px] border border-[#E5E5E5] px-3 py-3 flex items-center justify-between gap-2 shadow-xs" id="demo-pagination">
+<!-- Prev Button -->
+<button class="h-8 px-3 rounded-[6px] border border-[#E5E5E5] bg-[#FFFFFF] text-[#171717] text-xs font-medium flex items-center gap-1 hover:bg-[#F5F5F5] transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">chevron_left</span>
+<span>Prev</span>
+</button>
+<!-- Number cluster -->
+<div class="flex items-center gap-1">
+<button class="page-num w-8 h-8 rounded-[6px] bg-[#000000] text-white text-xs font-semibold transition-colors" type="button">1</button>
+<button class="page-num w-8 h-8 rounded-[6px] text-[#525252] hover:bg-[#F5F5F5] hover:text-[#171717] text-xs font-medium transition-colors" type="button">2</button>
+<button class="page-num w-8 h-8 rounded-[6px] text-[#525252] hover:bg-[#F5F5F5] hover:text-[#171717] text-xs font-medium transition-colors" type="button">3</button>
+<span class="px-1 text-[#737373] text-xs font-mono">…</span>
+<button class="page-num w-8 h-8 rounded-[6px] text-[#525252] hover:bg-[#F5F5F5] hover:text-[#171717] text-xs font-medium transition-colors" type="button">24</button>
+</div>
+<!-- Next Button -->
+<button class="h-8 px-3 rounded-[6px] border border-[#E5E5E5] bg-[#FFFFFF] text-[#171717] text-xs font-medium flex items-center gap-1 hover:bg-[#F5F5F5] transition-colors" type="button">
+<span>Next</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- 09 Multi-Step Form Indicator -->
+<div class="lg:col-span-7 flex flex-col space-y-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="text-[11px] font-bold bg-[#000000] text-white px-2 py-0.5 rounded-[6px]">09</span>
+<h3 class="text-base font-semibold text-[#171717]">Multi-Step Form Indicator</h3>
+</div>
+<span class="text-[11px] text-[#737373] font-medium">Click steps to preview</span>
+</div>
+<p class="text-xs text-[#525252] leading-relaxed">
+              Linear 3-step progress bar: completed step with checkmark, solid line, active step, and pending state.
+            </p>
+<div class="bg-[#FFFFFF] p-4 rounded-[8px] border border-[#E5E5E5] shadow-sm">
+<div class="bg-[#FFFFFF] rounded-[8px] border border-[#E5E5E5] p-4 flex items-center justify-between gap-3 shadow-xs" id="stepper-container">
+<!-- Step 1: Completed -->
+<button class="step-btn flex items-center gap-2 text-left group" data-step="1" type="button">
+<div class="step-circle w-7 h-7 rounded-full bg-[#000000] text-white text-xs font-bold flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<div class="flex flex-col">
+<span class="text-xs font-semibold text-[#171717] leading-tight">Detainee Details</span>
+<span class="text-[10px] text-[#737373] leading-tight">बंदी विवरण</span>
+</div>
+</button>
+<!-- Connecting Line 1 (Solid Black) -->
+<div class="flex-1 h-[2px] bg-[#000000] rounded-full mx-1"></div>
+<!-- Step 2: Active -->
+<button class="step-btn flex items-center gap-2 text-left group" data-step="2" type="button">
+<div class="step-circle w-7 h-7 rounded-full bg-[#000000] text-white text-xs font-bold flex items-center justify-center shrink-0 ring-4 ring-[#E5E5E5]">
+                    2
+                  </div>
+<div class="flex flex-col">
+<span class="text-xs font-bold text-[#171717] leading-tight">Custody &amp; Court</span>
+<span class="text-[10px] text-[#525252] font-medium leading-tight">हिरासत</span>
+</div>
+</button>
+<!-- Connecting Line 2 (Muted Gray) -->
+<div class="flex-1 h-[2px] bg-[#E5E5E5] rounded-full mx-1"></div>
+<!-- Step 3: Pending -->
+<button class="step-btn flex items-center gap-2 text-left group" data-step="3" type="button">
+<div class="step-circle w-7 h-7 rounded-full bg-[#F5F5F5] border border-[#E5E5E5] text-[#737373] text-xs font-semibold flex items-center justify-center shrink-0">
+                    3
+                  </div>
+<div class="flex flex-col">
+<span class="text-xs font-medium text-[#737373] leading-tight">Review &amp; Submit</span>
+<span class="text-[10px] text-[#737373] leading-tight">समीक्षा</span>
+</div>
+</button>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</main>
+<!-- Spec Footer -->
+<footer class="w-full bg-[#FFFFFF] border-t border-[#E5E5E5] py-6">
+<div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#737373]">
+<div class="flex items-center gap-2">
+<span class="font-bold text-[#171717]">DS-04</span>
+<span>•</span>
+<span>RIHAI FOUNDATION UI/UX Design System</span>
+</div>
+<div class="flex items-center gap-4">
+<span>Monochrome Linear / shadcn Edition</span>
+<span>•</span>
+<span>Institutional Architecture Board</span>
+</div>
+</div>
+</footer>
+<!-- Interactivity Scripts -->
+<script>
+    (function() {
+      // Language toggle
+      const langBtn = document.getElementById('lang-toggle-btn');
+      const langLabel = document.getElementById('lang-toggle-label');
+      let isEn = true;
+      if (langBtn && langLabel) {
+        langBtn.addEventListener('click', () => {
+          isEn = !isEn;
+          langLabel.textContent = isEn ? 'EN / हि' : 'हि / EN';
+        });
+      }
+
+      // Advocate Nav interactions
+      const advBtns = document.querySelectorAll('.adv-nav-btn');
+      advBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          advBtns.forEach(b => {
+            b.classList.remove('text-[#000000]', 'font-semibold', 'bg-[#F5F5F5]');
+            b.classList.add('text-[#737373]');
+            const ind = b.querySelector('.bottom-0');
+            if (ind) ind.remove();
+            const icon = b.querySelector('.material-symbols-outlined');
+            if (icon) icon.style.fontVariationSettings = "'FILL' 0";
+          });
+          btn.classList.add('text-[#000000]', 'font-semibold', 'bg-[#F5F5F5]');
+          btn.classList.remove('text-[#737373]');
+          const icon = btn.querySelector('.material-symbols-outlined');
+          if (icon) icon.style.fontVariationSettings = "'FILL' 1";
+          const indicator = document.createElement('span');
+          indicator.className = 'absolute bottom-0 w-5 h-0.5 bg-[#000000] rounded-full';
+          btn.appendChild(indicator);
+        });
+      });
+
+      // Admin Sidebar Collapse
+      const collapseBtn = document.getElementById('sidebar-collapse-btn');
+      const sidebar = document.getElementById('admin-sidebar');
+      const sidebarLabels = document.querySelectorAll('.sidebar-label');
+      let collapsed = false;
+      if (collapseBtn && sidebar) {
+        collapseBtn.addEventListener('click', () => {
+          collapsed = !collapsed;
+          sidebar.classList.toggle('max-w-[280px]', !collapsed);
+          sidebar.classList.toggle('max-w-[70px]', collapsed);
+          sidebarLabels.forEach(el => el.classList.toggle('hidden', collapsed));
+        });
+      }
+
+      // Sidebar Item Active State
+      const sidebarItems = document.querySelectorAll('.sidebar-item');
+      sidebarItems.forEach(item => {
+        item.addEventListener('click', () => {
+          sidebarItems.forEach(i => {
+            i.classList.remove('bg-[#000000]', 'text-white');
+            i.classList.add('text-[#525252]', 'hover:bg-[#F5F5F5]', 'hover:text-[#171717]');
+          });
+          item.classList.add('bg-[#000000]', 'text-white');
+          item.classList.remove('text-[#525252]', 'hover:bg-[#F5F5F5]', 'hover:text-[#171717]');
+        });
+      });
+
+      // Horizontal Tabs
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach(b => {
+            b.classList.remove('text-[#000000]', 'font-semibold');
+            b.classList.add('text-[#737373]', 'font-medium');
+            const ind = b.querySelector('.tab-indicator');
+            if (ind) ind.classList.add('hidden');
+          });
+          btn.classList.add('text-[#000000]', 'font-semibold');
+          btn.classList.remove('text-[#737373]', 'font-medium');
+          const ind = btn.querySelector('.tab-indicator');
+          if (ind) ind.classList.remove('hidden');
+        });
+      });
+
+      // Pagination
+      const pageNums = document.querySelectorAll('.page-num');
+      pageNums.forEach(btn => {
+        btn.addEventListener('click', () => {
+          pageNums.forEach(b => {
+            b.classList.remove('bg-[#000000]', 'text-white', 'font-semibold');
+            b.classList.add('text-[#525252]', 'font-medium');
+          });
+          btn.classList.add('bg-[#000000]', 'text-white', 'font-semibold');
+          btn.classList.remove('text-[#525252]', 'font-medium');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

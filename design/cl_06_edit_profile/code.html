@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter,+'Noto+Sans+Devanagari',+sans-serif:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;}body{overscroll-behavior-y:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "surface-tint": "#5e5e5e", "on-surface-variant": "#4c4546", "on-tertiary-fixed": "#1b1b1b", "on-error": "#ffffff", "error-container": "#ffdad6", "error": "#ba1a1a", "tertiary-fixed-dim": "#c6c6c6", "surface-container": "#efeded", "surface-container-highest": "#e3e2e2", "outline": "#7e7576", "tertiary": "#000000", "surface-dim": "#dbdad9", "on-secondary-fixed-variant": "#474746", "on-secondary-fixed": "#1c1b1b", "primary": "#000000", "secondary-fixed": "#e5e2e1", "inverse-on-surface": "#f2f0f0", "surface-container-low": "#f5f3f3", "on-background": "#1b1c1c", "on-primary-container": "#848484", "secondary": "#5f5e5e", "primary-container": "#1b1b1b", "inverse-surface": "#303031", "tertiary-fixed": "#e2e2e2", "on-secondary-container": "#636262", "on-error-container": "#93000a", "primary-fixed-dim": "#c6c6c6", "on-secondary": "#ffffff", "secondary-container": "#e2dfde", "surface-variant": "#e3e2e2", "background": "#fbf9f9", "on-primary-fixed": "#1b1b1b", "on-tertiary": "#ffffff", "inverse-primary": "#c6c6c6", "on-tertiary-fixed-variant": "#474747", "tertiary-container": "#1b1b1b", "outline-variant": "#cfc4c5", "primary-fixed": "#e2e2e2", "surface-container-high": "#e9e8e7", "on-tertiary-container": "#848484", "on-surface": "#1b1c1c", "surface": "#ffffff", "on-primary": "#ffffff", "on-primary-fixed-variant": "#474747", "secondary-fixed-dim": "#c8c6c5", "surface-container-lowest": "#ffffff", "surface-bright": "#fbf9f9" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-md": "1rem", "space-lg": "1.5rem", "space-xl": "2rem", "gutter-desktop": "1.5rem", "space-2xl": "3rem", "margin": "1rem", "margin-tablet": "2rem", "space-xs": "0.25rem", "space-sm": "0.5rem", "margin-desktop": "3rem", "gutter": "1rem" }, "fontFamily": { "body-md": ["\"Inter, 'Noto Sans Devanagari', sans-serif\""], "body-lg": ["\"Inter, 'Noto Sans Devanagari', sans-serif\""], "label-md": ["\"Inter, 'Noto Sans Devanagari', sans-serif\""], "headline-xl-mobile": ["\"Inter, 'Noto Sans Devanagari', sans-serif\""], "headline-sm": ["\"Inter, 'Noto Sans Devanagari', sans-serif\""], "body-sm": ["\"Inter, 'Noto Sans Devanagari', sans-serif\""], "headline-lg": ["\"Inter, 'Noto Sans Devanagari', sans-serif\""], "headline-lg-mobile": ["\"Inter, 'Noto Sans Devanagari', sans-serif\""], "headline-md": ["\"Inter, 'Noto Sans Devanagari', sans-serif\""], "headline-xl": ["\"Inter, 'Noto Sans Devanagari', sans-serif\""], "label-sm": ["\"Inter, 'Noto Sans Devanagari', sans-serif\""], "code-sm": ["\"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace\""] }, "fontSize": { "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "400" }], "label-md": ["13px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }], "headline-xl-mobile": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-sm": ["16px", { "lineHeight": "22px", "letterSpacing": "-0.005em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0em", "fontWeight": "400" }], "headline-lg": ["30px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-lg-mobile": ["24px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "headline-md": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }], "code-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0em", "fontWeight": "400" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-14 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="Go back" class="w-11 h-11 -ml-space-xs flex items-center justify-center text-on-surface hover:text-primary active:scale-95 transition-all" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[20px]">arrow_back</span></button><h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight truncate">Edit Record</h1></div><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-14 pb-safe bg-surface"><div class="flex flex-col w-full">
+<div class="w-full max-w-[420px] mx-auto px-6 pt-2 pb-10 flex flex-col">
+<!-- SECTION 1: TOP NAVIGATION -->
+<div class="flex items-center -ml-3">
+<button aria-label="Back to My Profile" class="w-12 h-12 flex items-center justify-center text-primary active:scale-95 transition-transform cursor-pointer" onclick="history.back()" type="button">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'wght' 300;">arrow_back</span>
+</button>
+</div>
+<!-- SECTION 2: SCREEN INTRODUCTION -->
+<div class="mt-2">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-primary tracking-tight">
+        Edit profile
+      </h1>
+<p class="font-body-lg text-body-lg text-secondary mt-1">
+        Keep your personal information up to date.
+      </p>
+</div>
+<!-- SECTION 3: PROFILE INITIALS -->
+<div class="mt-6 mb-6 flex justify-center items-center">
+<div class="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center text-primary text-[28px] font-semibold tracking-tight transition-colors" id="avatar-initials">
+        AK
+      </div>
+</div>
+<!-- SECTION 4: PROFILE FORM -->
+<form class="flex flex-col gap-5" id="edit-profile-form" onsubmit="event.preventDefault(); handleSave();">
+<!-- 1. FULL NAME -->
+<div class="flex flex-col">
+<label class="font-body-md text-body-md font-medium text-primary mb-1.5" for="full-name-input">
+          Full name *
+        </label>
+<div class="relative">
+<input autocomplete="name" class="w-full h-14 bg-surface rounded-lg px-4 font-body-lg text-body-lg text-primary placeholder-on-surface-variant outline-none border border-outline-variant focus:border-primary transition-colors" id="full-name-input" placeholder="Legal full name" type="text" value="Amit Kumar"/>
+</div>
+</div>
+<!-- 2. MOBILE NUMBER -->
+<div class="flex flex-col">
+<label class="font-body-md text-body-md font-medium text-primary mb-1.5">
+          Mobile number
+        </label>
+<div class="h-14 rounded-lg px-4 bg-surface-container flex items-center justify-between border border-outline-variant select-none">
+<span class="font-body-lg text-body-lg text-primary font-medium tracking-wide">
+            +91 98••• ••210
+          </span>
+<div class="flex items-center gap-1.5 text-secondary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'wght' 350;">check</span>
+<span class="font-label-md text-label-md font-medium">Verified</span>
+</div>
+</div>
+<div class="mt-1.5 flex justify-start">
+<button class="font-label-md text-label-md text-secondary underline cursor-pointer hover:text-primary active:opacity-70 transition-colors" onclick="openMobileVerificationNotice()" type="button">
+            Change mobile number
+          </button>
+</div>
+</div>
+<!-- 3. STATE / UNION TERRITORY -->
+<div class="flex flex-col relative">
+<label class="font-body-md text-body-md font-medium text-primary mb-1.5" for="state-trigger">
+          State / Union Territory *
+        </label>
+<button aria-expanded="false" aria-haspopup="listbox" class="w-full h-14 rounded-lg px-4 bg-surface flex items-center justify-between border border-outline-variant hover:border-primary transition-colors cursor-pointer text-left" id="state-trigger" onclick="toggleDropdown('state-menu')" type="button">
+<span class="font-body-lg text-body-lg text-primary" id="selected-state-text">Uttar Pradesh</span>
+<span class="material-symbols-outlined text-[20px] text-primary transition-transform" id="state-chevron" style="font-variation-settings: 'wght' 300;">expand_more</span>
+</button>
+<!-- Mock Dropdown List -->
+<div class="hidden absolute top-[80px] left-0 w-full bg-surface border border-outline-variant rounded-lg shadow-sm z-30 max-h-48 overflow-y-auto" id="state-menu">
+<div class="px-4 py-3 font-body-md text-body-md hover:bg-surface-container cursor-pointer text-primary" onclick="selectState('Delhi')">Delhi</div>
+<div class="px-4 py-3 font-body-md text-body-md hover:bg-surface-container cursor-pointer text-primary" onclick="selectState('Maharashtra')">Maharashtra</div>
+<div class="px-4 py-3 font-body-md text-body-md bg-surface-container hover:bg-surface-container cursor-pointer font-medium text-primary" onclick="selectState('Uttar Pradesh')">Uttar Pradesh</div>
+<div class="px-4 py-3 font-body-md text-body-md hover:bg-surface-container cursor-pointer text-primary" onclick="selectState('Karnataka')">Karnataka</div>
+<div class="px-4 py-3 font-body-md text-body-md hover:bg-surface-container cursor-pointer text-primary" onclick="selectState('West Bengal')">West Bengal</div>
+</div>
+</div>
+<!-- 4. DISTRICT -->
+<div class="flex flex-col relative">
+<label class="font-body-md text-body-md font-medium text-primary mb-1.5" for="district-trigger">
+          District *
+        </label>
+<button aria-expanded="false" aria-haspopup="listbox" class="w-full h-14 rounded-lg px-4 bg-surface flex items-center justify-between border border-outline-variant hover:border-primary transition-colors cursor-pointer text-left" id="district-trigger" onclick="toggleDropdown('district-menu')" type="button">
+<span class="font-body-lg text-body-lg text-primary" id="selected-district-text">Mathura</span>
+<span class="material-symbols-outlined text-[20px] text-primary transition-transform" id="district-chevron" style="font-variation-settings: 'wght' 300;">expand_more</span>
+</button>
+<!-- Mock Dropdown List -->
+<div class="hidden absolute top-[80px] left-0 w-full bg-surface border border-outline-variant rounded-lg shadow-sm z-30 max-h-48 overflow-y-auto" id="district-menu">
+<div class="px-4 py-3 font-body-md text-body-md hover:bg-surface-container cursor-pointer text-primary" onclick="selectDistrict('Agra')">Agra</div>
+<div class="px-4 py-3 font-body-md text-body-md hover:bg-surface-container cursor-pointer text-primary" onclick="selectDistrict('Aligarh')">Aligarh</div>
+<div class="px-4 py-3 font-body-md text-body-md bg-surface-container hover:bg-surface-container cursor-pointer font-medium text-primary" onclick="selectDistrict('Mathura')">Mathura</div>
+<div class="px-4 py-3 font-body-md text-body-md hover:bg-surface-container cursor-pointer text-primary" onclick="selectDistrict('Lucknow')">Lucknow</div>
+<div class="px-4 py-3 font-body-md text-body-md hover:bg-surface-container cursor-pointer text-primary" onclick="selectDistrict('Varanasi')">Varanasi</div>
+</div>
+</div>
+<!-- SECTION 5: LOCATION INFORMATION -->
+<div class="mt-1 flex items-start gap-2.5 p-3 rounded-lg bg-surface-container border border-outline-variant">
+<span class="material-symbols-outlined text-[18px] text-secondary mt-0.5 shrink-0" style="font-variation-settings: 'wght' 300;">info</span>
+<p class="font-label-md text-label-md text-secondary leading-relaxed">
+          Updating your profile location will not change the jurisdiction of your existing cases.
+        </p>
+</div>
+<!-- SECTION 6: PRIMARY ACTION -->
+<div class="mt-3 flex flex-col">
+<button class="w-full h-14 rounded-lg font-body-lg text-body-lg font-semibold flex items-center justify-center gap-2 transition-all bg-secondary-fixed text-on-surface-variant cursor-not-allowed" disabled="" id="save-button" type="submit">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'wght' 350;">check</span>
+<span>Save changes</span>
+</button>
+</div>
+<!-- SECTION 7: CANCEL ACTION -->
+<div class="text-center">
+<button class="min-h-[44px] w-full flex items-center justify-center font-body-md text-body-md font-medium text-secondary hover:text-primary active:opacity-75 transition-colors cursor-pointer" onclick="history.back()" type="button">
+          Cancel
+        </button>
+</div>
+</form>
+</div>
+<!-- Notification Toast for feedback -->
+<div class="fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-3 bg-primary text-on-primary rounded-lg text-body-sm shadow-md flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-200 z-50" id="toast-notification">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+<span id="toast-message">Profile changes saved</span>
+</div>
+</div>
+<script>
+  (function() {
+    const initialState = {
+      fullName: 'Amit Kumar',
+      state: 'Uttar Pradesh',
+      district: 'Mathura'
+    };
+
+    let currentState = { ...initialState };
+
+    const nameInput = document.getElementById('full-name-input');
+    const stateText = document.getElementById('selected-state-text');
+    const districtText = document.getElementById('selected-district-text');
+    const avatar = document.getElementById('avatar-initials');
+    const saveButton = document.getElementById('save-button');
+
+    function deriveInitials(name) {
+      const parts = name.trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return '--';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function checkChanges() {
+      const hasChanged = 
+        currentState.fullName.trim() !== initialState.fullName.trim() ||
+        currentState.state !== initialState.state ||
+        currentState.district !== initialState.district;
+
+      const isValid = currentState.fullName.trim().length > 0;
+
+      if (hasChanged && isValid) {
+        saveButton.disabled = false;
+        saveButton.classList.remove('bg-secondary-fixed', 'text-on-surface-variant', 'cursor-not-allowed');
+        saveButton.classList.add('bg-primary', 'text-on-primary', 'cursor-pointer', 'active:scale-[0.99]', 'hover:bg-primary-container');
+      } else {
+        saveButton.disabled = true;
+        saveButton.classList.add('bg-secondary-fixed', 'text-on-surface-variant', 'cursor-not-allowed');
+        saveButton.classList.remove('bg-primary', 'text-on-primary', 'cursor-pointer', 'active:scale-[0.99]', 'hover:bg-primary-container');
+      }
+    }
+
+    nameInput.addEventListener('input', (e) => {
+      currentState.fullName = e.target.value;
+      const inits = deriveInitials(e.target.value);
+      avatar.textContent = inits;
+      checkChanges();
+    });
+
+    window.toggleDropdown = function(menuId) {
+      const menu = document.getElementById(menuId);
+      const chevronId = menuId === 'state-menu' ? 'state-chevron' : 'district-chevron';
+      const chevron = document.getElementById(chevronId);
+      const isClosed = menu.classList.contains('hidden');
+
+      // Close all other dropdowns
+      document.getElementById('state-menu').classList.add('hidden');
+      document.getElementById('district-menu').classList.add('hidden');
+      document.getElementById('state-chevron').classList.remove('rotate-180');
+      document.getElementById('district-chevron').classList.remove('rotate-180');
+
+      if (isClosed) {
+        menu.classList.remove('hidden');
+        chevron.classList.add('rotate-180');
+      }
+    };
+
+    window.selectState = function(val) {
+      currentState.state = val;
+      stateText.textContent = val;
+      document.getElementById('state-menu').classList.add('hidden');
+      document.getElementById('state-chevron').classList.remove('rotate-180');
+      checkChanges();
+    };
+
+    window.selectDistrict = function(val) {
+      currentState.district = val;
+      districtText.textContent = val;
+      document.getElementById('district-menu').classList.add('hidden');
+      document.getElementById('district-chevron').classList.remove('rotate-180');
+      checkChanges();
+    };
+
+    window.openMobileVerificationNotice = function() {
+      const toast = document.getElementById('toast-notification');
+      const msg = document.getElementById('toast-message');
+      msg.textContent = 'OTP verification flow initiated for phone update';
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2500);
+    };
+
+    window.handleSave = function() {
+      if (saveButton.disabled) return;
+      const toast = document.getElementById('toast-notification');
+      const msg = document.getElementById('toast-message');
+      msg.textContent = 'Profile successfully updated';
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      
+      // Reset state baseline
+      initialState.fullName = currentState.fullName;
+      initialState.state = currentState.state;
+      initialState.district = currentState.district;
+      checkChanges();
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2500);
+    };
+
+    // Close menus when clicking outside
+    document.addEventListener('click', (event) => {
+      const isStateTrigger = event.target.closest('#state-trigger') || event.target.closest('#state-menu');
+      const isDistrictTrigger = event.target.closest('#district-trigger') || event.target.closest('#district-menu');
+      if (!isStateTrigger) {
+        document.getElementById('state-menu')?.classList.add('hidden');
+        document.getElementById('state-chevron')?.classList.remove('rotate-180');
+      }
+      if (!isDistrictTrigger) {
+        document.getElementById('district-menu')?.classList.add('hidden');
+        document.getElementById('district-chevron')?.classList.remove('rotate-180');
+      }
+    });
+  })();
+</script></main></body></html>

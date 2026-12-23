@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<title>RIHAI FOUNDATION - Splash Screen (COM-01)</title>
+<!-- Tailwind CSS v3 with plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Fonts: Inter & Noto Sans Devanagari -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<!-- Tailwind Configuration -->
+<script data-purpose="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            charcoal: '#171717',
+            muted: '#737373',
+            hairline: '#E5E5E5',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            devanagari: ['"Noto Sans Devanagari"', 'sans-serif'],
+          },
+          letterSpacing: {
+            'ultra-wide': '0.18em',
+            'sub-wide': '0.08em',
+          }
+        }
+      }
+    };
+  </script>
+<!-- Typography & Layout Styles -->
+<style data-purpose="layout-styles">
+    body {
+      background-color: #F4F4F5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    
+    /* Device boundary frame simulating exact 390x844 mobile viewport */
+    .mobile-screen {
+      width: 100%;
+      max-width: 390px;
+      height: 844px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05);
+    }
+  </style>
+<!-- Minimal Loader Animation Styles -->
+<style data-purpose="loader-styles">
+    @keyframes subtleProgress {
+      0% {
+        transform: translateX(-100%);
+      }
+      50% {
+        transform: translateX(10%);
+      }
+      100% {
+        transform: translateX(110%);
+      }
+    }
+    .animate-subtle-progress {
+      animation: subtleProgress 2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+  </style>
+</head><div id="in-page-channel-node-id-v2" data-channel-name="in_page_channel_yp1nRe" data-channel-owner-id="79315266ce1b2674eeddd08dc2187734"></div>
+<body class="min-h-screen flex items-center justify-center p-0 sm:p-6 bg-neutral-100">
+<!-- BEGIN: MobileDeviceContainer -->
+<main class="mobile-screen bg-white relative flex flex-col justify-between overflow-hidden select-none" data-purpose="splash-screen-root"><div class="w-full flex items-center justify-between px-7 pt-3 pb-2 z-10 text-neutral-800 text-xs font-semibold select-none"><span>9:41</span><div class="flex items-center space-x-1.5"><svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 18.23C2.9 16.48 2 14.34 2 12c0-5.52 4.48-10 10-10s10 4.48 10 10c0 2.34-.9 4.48-2.35 6.23l-.62-.62C20.26 16.07 21 14.12 21 12c0-4.97-4.03-9-9-9zm0 4c-2.76 0-5 2.24-5 5 0 1.28.48 2.45 1.28 3.34l.71-.71C8.38 13.97 8 13.04 8 12c0-2.21 1.79-4 4-4s4 1.79 4 4c0 1.04-.38 1.97-.99 2.63l.71.71c.8-.89 1.28-2.06 1.28-3.34 0-2.76-2.24-5-5-5zm0 4a1 1 0 100 2 1 1 0 000-2z"></path></svg><svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98C20.93 5.9 16.69 4 12 4z"></path></svg><div class="w-5 h-2.5 border border-neutral-800 rounded-sm p-0.5 flex items-center"><div class="bg-neutral-800 w-full h-full rounded-2xs"></div></div></div></div><div class="flex-1 flex flex-col items-center justify-center px-6 -mt-6"><div class="w-full max-w-[320px] flex items-center justify-center"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKnUlG5zT3BKjyeTK7F3jR9mHYVllFE4xcg-iH73iVBWgjXiaHHTdEDSSVQoGqs9EmJT008I05H7YFwjHPApx2tPfc6Tl4VLgtO-n9Qc9LnMbuHONvKiJN-B0a0OzbibU7UQ8woTHcjrzl_s5lt_-thjQ39W6Z_c-bq1HDSrVtVRjQ1pAmNo7pI6tYT2o4CynyTwW1L0GQIRqZ5Lby0WCwOloOBMCcHNs0FxrzYhNEFxE30aGAmfQa" class="w-full h-auto object-contain select-none pointer-events-none" alt="Rihai Foundation Logo"></div></div><div class="w-full flex flex-col items-center pb-8 space-y-6 z-10"><div class="w-6 h-6 border-2 border-neutral-200 border-t-[#66142a] rounded-full animate-spin"></div><div class="w-32 h-1 bg-neutral-900 rounded-full"></div></div></main>
+<!-- END: MobileDeviceContainer -->
+
+
+</body></html>

@@ -1,0 +1,70 @@
+import { Feather } from "@expo/vector-icons";
+import { router } from "expo-router";
+import { ReactNode } from "react";
+import { KeyboardAvoidingView, Pressable, ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { colors } from "@/theme/colors";
+
+export function goBack() {
+  if (router.canGoBack()) router.back();
+  else router.replace("/");
+}
+
+export function BackHeader({
+  right,
+  onBack = goBack,
+}: {
+  right?: ReactNode;
+  onBack?: () => void;
+}) {
+  return (
+    <View className="h-14 flex-row items-center justify-between px-5">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Go back"
+        onPress={onBack}
+        className="-ml-2 h-11 w-11 items-center justify-center active:opacity-60"
+      >
+        <Feather name="arrow-left" size={24} color={colors.ink} />
+      </Pressable>
+      {right}
+    </View>
+  );
+}
+
+type ScreenProps = {
+  children: ReactNode;
+  header?: ReactNode;
+  /** Pinned below the scroll area. */
+  footer?: ReactNode;
+  /** Set inside tabs, where the tab bar already covers the bottom inset. */
+  tabbed?: boolean;
+};
+
+export function Screen({ children, header, footer, tabbed }: ScreenProps) {
+  const insets = useSafeAreaInsets();
+  const bottom = tabbed ? 0 : insets.bottom;
+
+  return (
+    <View className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
+      {header}
+      <KeyboardAvoidingView behavior="padding" className="flex-1">
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: footer ? 0 : bottom }}
+        >
+          <View className="w-full max-w-xl flex-1 self-center px-5 pb-6">{children}</View>
+        </ScrollView>
+        {footer ? (
+          <View
+            className="border-t border-line px-5 pt-3"
+            style={{ paddingBottom: bottom + 12 }}
+          >
+            {footer}
+          </View>
+        ) : null}
+      </KeyboardAvoidingView>
+    </View>
+  );
+}

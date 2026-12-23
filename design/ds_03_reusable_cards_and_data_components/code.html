@@ -1,0 +1,663 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<meta content="web_standard" name="shell-type">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #FAFAFA;
+        color: #171717;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+      main > :first-child {
+        margin-top: 0 !important;
+      }
+      main > :last-child {
+        margin-bottom: 0 !important;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-tint": "#5e5e5e",
+            "primary": "#000000",
+            "on-background": "#171717",
+            "secondary": "#525252",
+            "primary-fixed": "#e5e5e5",
+            "on-secondary-fixed": "#171717",
+            "on-surface": "#171717",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#fafafa",
+            "inverse-primary": "#c6c6c6",
+            "on-primary": "#ffffff",
+            "secondary-container": "#f5f5f5",
+            "surface": "#ffffff",
+            "on-surface-variant": "#525252",
+            "background": "#fafafa",
+            "on-error": "#ffffff",
+            "outline": "#737373",
+            "on-error-container": "#171717",
+            "inverse-on-surface": "#f5f5f5",
+            "tertiary-fixed": "#e5e5e5",
+            "error-container": "#f5f5f5",
+            "on-secondary-container": "#171717",
+            "on-secondary": "#ffffff",
+            "on-tertiary-container": "#171717",
+            "secondary-fixed-dim": "#d4d4d4",
+            "on-tertiary-fixed-variant": "#525252",
+            "primary-fixed-dim": "#d4d4d4",
+            "on-primary-fixed-variant": "#525252",
+            "surface-container-highest": "#e5e5e5",
+            "inverse-surface": "#171717",
+            "error": "#171717",
+            "tertiary": "#000000",
+            "on-primary-container": "#171717",
+            "on-secondary-fixed-variant": "#525252",
+            "on-primary-fixed": "#171717",
+            "surface-container-low": "#fafafa",
+            "surface-variant": "#f5f5f5",
+            "tertiary-fixed-dim": "#d4d4d4",
+            "surface-dim": "#e5e5e5",
+            "on-tertiary-fixed": "#171717",
+            "surface-container": "#f5f5f5",
+            "surface-container-high": "#ebebeb",
+            "on-tertiary": "#ffffff",
+            "primary-container": "#171717",
+            "secondary-fixed": "#e5e5e5",
+            "tertiary-container": "#171717",
+            "outline-variant": "#e5e5e5"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "gutter-desktop": "1.5rem",
+            "space-md": "1rem",
+            "space-2xl": "3rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "margin": "1rem",
+            "margin-tablet": "2rem",
+            "space-xs": "0.25rem",
+            "margin-desktop": "3rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem"
+          },
+          fontFamily: {
+            "headline-lg": ["Inter", "sans-serif"],
+            "headline-sm": ["Inter", "sans-serif"],
+            "body-sm": ["Inter", "sans-serif"],
+            "label-sm": ["Inter", "sans-serif"],
+            "body-lg": ["Inter", "sans-serif"],
+            "headline-xl": ["Inter", "sans-serif"],
+            "label-md": ["Inter", "sans-serif"],
+            "body-md": ["Inter", "sans-serif"],
+            "headline-md": ["Inter", "sans-serif"]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased">
+<!-- Navigation Bar -->
+<header class="fixed top-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-[#E5E5E5]">
+<div class="h-16 max-w-7xl mx-auto px-space-xl flex items-center justify-between gap-space-lg">
+<div class="flex items-center gap-space-md">
+<div class="px-2.5 py-1 rounded border border-[#E5E5E5] bg-black text-white font-mono text-[11px] font-bold uppercase tracking-wider">
+          RF
+        </div>
+<span class="font-label-md text-sm font-semibold tracking-tight text-[#171717]">
+          RIHAI FOUNDATION <span class="text-[#737373] font-normal mx-1.5">•</span> Global UI/UX Design System (DS-03)
+        </span>
+</div>
+<div class="flex items-center gap-space-lg">
+<nav class="hidden md:flex items-center gap-1">
+<a class="px-3 py-1.5 rounded-lg font-label-md text-xs font-semibold bg-[#171717] text-white transition-colors" href="#">
+            Design System
+          </a>
+<a class="px-3 py-1.5 rounded-lg font-label-md text-xs font-medium text-[#525252] hover:text-[#171717] hover:bg-[#F5F5F5] transition-colors" href="#">
+            Tokens
+          </a>
+<a class="px-3 py-1.5 rounded-lg font-label-md text-xs font-medium text-[#525252] hover:text-[#171717] hover:bg-[#F5F5F5] transition-colors" href="#">
+            Components
+          </a>
+</nav>
+<div class="w-8 h-8 rounded-full border border-[#E5E5E5] bg-[#F5F5F5] flex items-center justify-center text-[#171717]">
+<span class="material-symbols-outlined text-[18px]">person</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Container -->
+<main class="w-full pt-16 bg-[#FAFAFA]">
+<div class="max-w-7xl mx-auto p-space-xl">
+<div class="flex flex-col w-full gap-space-2xl">
+<!-- DS-03 Header Specification -->
+<section class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg bg-white rounded-xl p-space-xl border border-[#E5E5E5]">
+<div class="flex flex-col gap-space-sm max-w-2xl">
+<div class="flex items-center gap-space-sm">
+<span class="px-2.5 py-0.5 rounded border border-black bg-black text-white font-mono text-[10px] uppercase font-bold tracking-wider">
+                DS-03
+              </span>
+<span class="font-mono text-xs text-[#737373] uppercase tracking-wider font-semibold">
+                Component Architecture • Monochrome Suite
+              </span>
+</div>
+<h1 class="text-3xl lg:text-4xl font-bold tracking-tight text-[#171717]">
+              Reusable Cards and Data Display Components
+            </h1>
+<p class="text-sm text-[#525252] leading-relaxed">
+              Modular, accessible interface building blocks engineered for legal aid chambers and client workflows with 8-point spatial rhythm, precise 1px borders, and high-contrast typography inspired by Linear, Notion, and shadcn/ui.
+            </p>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<a class="px-3 py-1.5 rounded-lg border border-[#E5E5E5] bg-white text-[#171717] font-medium text-xs hover:bg-[#F5F5F5] transition-colors" href="#cards-core">
+              01–04 Core Cards
+            </a>
+<a class="px-3 py-1.5 rounded-lg border border-[#E5E5E5] bg-white text-[#171717] font-medium text-xs hover:bg-[#F5F5F5] transition-colors" href="#cards-utility">
+              05–08 Utility &amp; KPI
+            </a>
+<a class="px-3 py-1.5 rounded-lg border border-[#E5E5E5] bg-white text-[#171717] font-medium text-xs hover:bg-[#F5F5F5] transition-colors" href="#data-tables">
+              09 Data Table
+            </a>
+<a class="px-3 py-1.5 rounded-lg border border-black bg-black text-white font-medium text-xs hover:bg-[#262626] transition-colors" href="#search-filters">
+              10 Search &amp; Filters
+            </a>
+</div>
+</section>
+<!-- Section 01-04: Core Domain Cards -->
+<section class="flex flex-col gap-space-lg" id="cards-core">
+<div class="flex items-center justify-between pb-2 border-b border-[#E5E5E5]">
+<div class="flex items-center gap-space-sm">
+<span class="font-mono text-xs font-semibold text-black bg-[#F5F5F5] border border-[#E5E5E5] px-2 py-0.5 rounded">01 — 04</span>
+<h2 class="text-lg font-bold tracking-tight text-[#171717]">Core Legal Assistance Cards</h2>
+</div>
+<span class="font-mono text-[11px] text-[#737373] uppercase tracking-wider">Monochrome Surface • 12px Radius • 1px Border</span>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-stretch">
+<!-- 01. Standard Information Card -->
+<div class="lg:col-span-6 flex flex-col gap-2">
+<div class="flex items-center justify-between px-1">
+<span class="font-mono text-xs text-[#737373] uppercase font-medium">01 / Standard Information Card</span>
+<span class="font-mono text-[11px] text-[#171717] uppercase tracking-wide">General Legal Aid</span>
+</div>
+<article class="bg-white rounded-xl border border-[#E5E5E5] overflow-hidden flex flex-col sm:flex-row h-full">
+<div class="sm:w-2/5 h-44 sm:h-auto bg-[#F5F5F5] border-b sm:border-b-0 sm:border-r border-[#E5E5E5] p-5 flex flex-col justify-between">
+<div class="w-10 h-10 rounded-lg border border-[#E5E5E5] bg-white flex items-center justify-center text-black">
+<span class="material-symbols-outlined text-[20px]">account_balance</span>
+</div>
+<div>
+<span class="font-mono text-[10px] text-[#737373] uppercase tracking-widest block">DLSA Directive</span>
+<span class="text-xs font-semibold text-[#171717]">Statutory Counsel</span>
+</div>
+</div>
+<div class="sm:w-3/5 p-5 flex flex-col justify-between gap-4">
+<div class="flex flex-col gap-2.5">
+<div class="flex items-center gap-1.5 text-black">
+<span class="material-symbols-outlined text-[16px]">verified_user</span>
+<span class="font-mono text-[10px] uppercase font-bold tracking-wider">Legal Aid Entitlement</span>
+</div>
+<h3 class="text-base font-bold text-[#171717] leading-snug">Free Legal Representation &amp; Counsel</h3>
+<p class="text-xs text-[#525252] leading-relaxed">Informational guidance and procedural instructions for registered legal aid matters. Review standard guidelines and statutory provisions applicable to the assigned district jurisdiction.</p>
+<ul class="text-xs text-[#525252] space-y-1 list-disc list-inside">
+<li>Free filing &amp; court fee coverage</li>
+<li>Empaneled high court advocate assignment</li>
+</ul>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-[#E5E5E5]">
+<span class="font-mono text-[11px] text-[#737373]">DLSA-INFO-104</span>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black text-white text-xs font-semibold hover:bg-[#262626] transition-colors" type="button">
+<span>Read Guidelines</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</article>
+</div>
+<!-- 02. Generic Case Summary Card -->
+<div class="lg:col-span-6 flex flex-col gap-2">
+<div class="flex items-center justify-between px-1">
+<span class="font-mono text-xs text-[#737373] uppercase font-medium">02 / Generic Case Summary Card</span>
+<span class="font-mono text-[11px] text-[#171717] uppercase tracking-wide">Case Docket</span>
+</div>
+<article class="bg-white rounded-xl border border-[#E5E5E5] p-5 flex flex-col justify-between gap-4 h-full relative">
+<div class="flex flex-wrap items-start justify-between gap-2">
+<div class="flex flex-col gap-1">
+<span class="font-mono text-[11px] text-[#737373] uppercase tracking-wider">Case ID: RF-2025-0842</span>
+<h3 class="text-base font-bold text-[#171717]">Mehta vs. Municipal Corporation</h3>
+</div>
+<span class="px-2.5 py-0.5 rounded border border-black bg-white text-black font-mono text-[11px] font-bold uppercase tracking-wider">[UNDER REVIEW]</span>
+</div>
+<div class="grid grid-cols-2 gap-3 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg p-3">
+<div class="flex flex-col gap-0.5">
+<span class="font-mono text-[10px] text-[#737373] uppercase">Category</span>
+<span class="text-xs font-semibold text-[#171717]">Civil &amp; Administrative</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-mono text-[10px] text-[#737373] uppercase">Assigned Advocate</span>
+<span class="text-xs font-semibold text-[#171717]">Adv. Kavita Deshmukh</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-[#E5E5E5]">
+<span class="text-xs text-[#737373]">Updated 2 hours ago</span>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E5E5] bg-white text-[#171717] text-xs font-semibold hover:bg-[#F5F5F5] transition-colors" type="button">
+<span>Open Dossier</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+</article>
+</div>
+<!-- 03. Advocate Profile Card -->
+<div class="lg:col-span-6 flex flex-col gap-2">
+<div class="flex items-center justify-between px-1">
+<span class="font-mono text-xs text-[#737373] uppercase font-medium">03 / Advocate Profile Card</span>
+<span class="font-mono text-[11px] text-[#171717] uppercase tracking-wide">Counsel Directory</span>
+</div>
+<article class="bg-white rounded-xl border border-[#E5E5E5] p-5 flex flex-col justify-between gap-4 h-full">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg border border-[#E5E5E5] bg-[#F5F5F5] text-black font-mono font-bold text-sm flex items-center justify-center shrink-0">
+                      KD
+                    </div>
+<div class="flex flex-col min-w-0">
+<h3 class="text-base font-bold text-[#171717] truncate">Adv. Kavita Deshmukh</h3>
+<span class="font-mono text-xs text-[#737373]">Bar Council ID: MH/4821/2016</span>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border border-[#E5E5E5] bg-[#F5F5F5] text-[#171717] font-mono text-[11px] font-semibold uppercase shrink-0">
+<span class="material-symbols-outlined text-[13px]">check_circle</span>
+<span>Empaneled</span>
+</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg p-3">
+<div class="flex flex-col gap-0.5">
+<span class="font-mono text-[10px] text-[#737373] uppercase">Practice Area</span>
+<span class="text-xs font-semibold text-[#171717]">Civil Rights &amp; Family Law</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-mono text-[10px] text-[#737373] uppercase">Languages</span>
+<span class="text-xs font-semibold text-[#171717]">English, Hindi, Marathi</span>
+</div>
+</div>
+<div class="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E5E5]">
+<button class="px-3 py-1.5 rounded-lg border border-[#E5E5E5] bg-white text-[#171717] text-xs font-semibold hover:bg-[#F5F5F5] transition-colors" type="button">
+                    View Profile
+                  </button>
+<button class="px-3 py-1.5 rounded-lg bg-black text-white text-xs font-semibold hover:bg-[#262626] transition-colors" type="button">
+                    Assign Counsel
+                  </button>
+</div>
+</article>
+</div>
+<!-- 04. Hearing Card -->
+<div class="lg:col-span-6 flex flex-col gap-2">
+<div class="flex items-center justify-between px-1">
+<span class="font-mono text-xs text-[#737373] uppercase font-medium">04 / Hearing Card</span>
+<span class="font-mono text-[11px] text-[#171717] uppercase tracking-wide">Court Schedule</span>
+</div>
+<article class="bg-white rounded-xl border border-[#E5E5E5] p-5 flex flex-col justify-between gap-4 h-full">
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg bg-black text-white flex flex-col items-center justify-center shrink-0 border border-black">
+<span class="font-mono text-[9px] uppercase tracking-wider leading-none">OCT</span>
+<span class="font-mono text-lg font-bold leading-tight">24</span>
+</div>
+<div class="flex flex-col">
+<h3 class="text-sm font-bold text-[#171717]">10:30 AM • Morning Session</h3>
+<span class="text-xs text-[#525252]">District &amp; Sessions Court, Tis Hazari</span>
+</div>
+</div>
+<span class="px-2.5 py-0.5 rounded border border-[#E5E5E5] bg-[#F5F5F5] text-black font-mono text-[11px] font-bold uppercase tracking-wider">
+                    [SCHEDULED]
+                  </span>
+</div>
+<div class="grid grid-cols-2 gap-3 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg p-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-black text-[18px]">meeting_room</span>
+<div class="flex flex-col">
+<span class="font-mono text-[10px] text-[#737373] uppercase">Courtroom</span>
+<span class="text-xs font-semibold text-[#171717]">Hall 14, Block B</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-black text-[18px]">gavel</span>
+<div class="flex flex-col">
+<span class="font-mono text-[10px] text-[#737373] uppercase">Stage</span>
+<span class="text-xs font-semibold text-[#171717]">Arguments &amp; Pleadings</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-[#E5E5E5]">
+<span class="font-mono text-[11px] text-[#737373]">Case ID: RF-2025-0842</span>
+<button class="inline-flex items-center gap-1 text-black font-semibold text-xs hover:underline" type="button">
+<span class="material-symbols-outlined text-[16px]">calendar_add_on</span>
+<span>+ Add Reminder</span>
+</button>
+</div>
+</article>
+</div>
+</div>
+</section>
+<!-- Section 05-08: Utility, Financial, Notification & KPI Cards -->
+<section class="flex flex-col gap-space-lg" id="cards-utility">
+<div class="flex items-center justify-between pb-2 border-b border-[#E5E5E5]">
+<div class="flex items-center gap-space-sm">
+<span class="font-mono text-xs font-semibold text-black bg-[#F5F5F5] border border-[#E5E5E5] px-2 py-0.5 rounded">05 — 08</span>
+<h2 class="text-lg font-bold tracking-tight text-[#171717]">Documents, Payments, Alerts &amp; Metrics</h2>
+</div>
+<span class="font-mono text-[11px] text-[#737373] uppercase tracking-wider">Asymmetric Monochrome Layout</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-space-lg items-stretch">
+<!-- 05. Document Card -->
+<div class="lg:col-span-4 flex flex-col gap-2">
+<span class="font-mono text-xs text-[#737373] uppercase font-medium px-1">05 / Document Card</span>
+<article class="bg-white rounded-xl border border-[#E5E5E5] p-5 flex flex-col justify-between gap-4 h-full">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-lg border border-[#E5E5E5] bg-[#F5F5F5] flex items-center justify-center shrink-0 text-black">
+<span class="material-symbols-outlined text-[20px]">description</span>
+</div>
+<div class="flex flex-col gap-1 min-w-0">
+<h3 class="text-sm font-bold text-[#171717] truncate">Petition_Filing_Copy.pdf</h3>
+<div class="flex items-center gap-1.5 font-mono text-[11px] text-[#737373]">
+<span>PDF • 2.4 MB</span>
+<span>•</span>
+<span>18 Oct 2025</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-end gap-2 pt-3 border-t border-[#E5E5E5]">
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E5E5E5] bg-white text-[#171717] text-xs font-semibold hover:bg-[#F5F5F5] transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px]">visibility</span>
+<span>Preview</span>
+</button>
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-black text-white text-xs font-semibold hover:bg-[#262626] transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px]">download</span>
+<span>Download</span>
+</button>
+</div>
+</article>
+</div>
+<!-- 06. Payment Summary Card -->
+<div class="lg:col-span-4 flex flex-col gap-2">
+<span class="font-mono text-xs text-[#737373] uppercase font-medium px-1">06 / Payment Summary Card</span>
+<article class="bg-white rounded-xl border border-[#E5E5E5] p-5 flex flex-col justify-between gap-4 h-full">
+<div class="flex items-start justify-between gap-2">
+<div class="flex flex-col gap-0.5">
+<span class="font-mono text-[10px] text-[#737373] uppercase tracking-wider">Court Filing Fee</span>
+<span class="text-2xl font-bold tracking-tight text-[#171717]">₹ 0,000.00</span><span class="text-[11px] text-[#737373] mt-0.5">Generic placeholder amount. No formal fee schedule or payment policy defined.</span>
+</div>
+<span class="px-2.5 py-0.5 rounded border border-black bg-black text-white font-mono text-[10px] font-bold uppercase tracking-wider">
+                    [PAID]
+                  </span>
+</div>
+<div class="bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg p-3 flex items-center justify-between">
+<span class="font-mono text-[10px] text-[#737373] uppercase">Txn Reference</span>
+<span class="font-mono text-xs font-semibold text-[#171717]">TXN-904821-RF</span>
+</div>
+</article>
+</div>
+<!-- 08. Dashboard Metric Card -->
+<div class="lg:col-span-4 flex flex-col gap-2">
+<span class="font-mono text-xs text-[#737373] uppercase font-medium px-1">08 / Dashboard Metric Card</span>
+<article class="bg-white rounded-xl border border-[#E5E5E5] p-5 flex flex-col justify-between gap-4 h-full">
+<div class="flex items-start justify-between">
+<div class="flex flex-col gap-0.5">
+<span class="font-mono text-[10px] text-[#737373] uppercase tracking-wider font-semibold">Active Legal Aid Cases</span>
+<span class="text-3xl font-extrabold tracking-tight text-[#171717]">1,428</span>
+</div>
+<div class="w-9 h-9 rounded-lg border border-[#E5E5E5] bg-[#F5F5F5] flex items-center justify-center text-black">
+<span class="material-symbols-outlined text-[20px]">folder_shared</span>
+</div>
+</div>
+<div class="flex items-end justify-between gap-3 pt-2 border-t border-[#E5E5E5]">
+<span class="font-mono text-xs text-[#525252]">+64 this month</span>
+<!-- Monochromatic Sparkline -->
+<svg aria-hidden="true" class="w-24 h-6 text-black" fill="none" viewBox="0 0 100 24">
+<path d="M2 20 L18 16 L34 18 L50 10 L66 12 L82 5 L98 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"></path>
+</svg>
+</div>
+</article>
+</div>
+<!-- 07. Notification Card -->
+<div class="md:col-span-2 lg:col-span-12 flex flex-col gap-2">
+<span class="font-mono text-xs text-[#737373] uppercase font-medium px-1">07 / Notification Card</span>
+<article class="bg-white rounded-xl border border-[#E5E5E5] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div class="flex items-start sm:items-center gap-3.5">
+<div class="w-9 h-9 rounded-full border border-[#E5E5E5] bg-[#F5F5F5] flex items-center justify-center shrink-0 text-black">
+<span class="material-symbols-outlined text-[18px]">notifications</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-2">
+<h3 class="text-xs font-bold text-[#171717]">Case Record Updated</h3>
+<span class="font-mono text-[11px] text-[#737373]">• 15 mins ago</span>
+</div>
+<p class="text-xs text-[#525252]">
+                      Adv. Kavita Deshmukh uploaded a revised petition draft to Case ID RF-2025-0842.
+                    </p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+<button class="px-3 py-1.5 rounded-lg border border-[#E5E5E5] bg-white text-[#171717] text-xs font-semibold hover:bg-[#F5F5F5] transition-colors" type="button">
+                    Dismiss
+                  </button>
+<button class="px-3 py-1.5 rounded-lg bg-black text-white text-xs font-semibold hover:bg-[#262626] transition-colors" type="button">
+                    View Update
+                  </button>
+</div>
+</article>
+</div>
+</div>
+</section>
+<!-- Section 10: Search and Filters -->
+<section class="flex flex-col gap-space-lg" id="search-filters">
+<div class="flex items-center justify-between pb-2 border-b border-[#E5E5E5]">
+<div class="flex items-center gap-space-sm">
+<span class="font-mono text-xs font-semibold text-black bg-[#F5F5F5] border border-[#E5E5E5] px-2 py-0.5 rounded">10</span>
+<h2 class="text-lg font-bold tracking-tight text-[#171717]">Search &amp; Filters</h2>
+</div>
+<span class="font-mono text-[11px] text-[#737373] uppercase tracking-wider">Interactive Query Bar</span>
+</div>
+<div class="bg-white rounded-xl border border-[#E5E5E5] p-5 flex flex-col gap-4">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+<!-- Search Input -->
+<div class="md:col-span-6 relative flex items-center">
+<span class="material-symbols-outlined text-[#737373] absolute left-3.5 text-[18px]">search</span>
+<input class="w-full h-10 pl-10 pr-3 rounded-lg border border-[#E5E5E5] bg-[#FAFAFA] text-[#171717] placeholder:text-[#737373] text-xs focus:outline-none focus:border-black focus:bg-white transition-colors" id="case-search-input" placeholder="Search by Case ID, Title, or Advocate..." type="text">
+</div>
+<!-- Category Dropdown -->
+<div class="md:col-span-3">
+<select class="w-full h-10 px-3 rounded-lg border border-[#E5E5E5] bg-[#FAFAFA] text-[#171717] text-xs focus:outline-none focus:border-black focus:bg-white transition-colors cursor-pointer" id="category-filter">
+<option value="all">All Categories</option>
+<option value="Civil">Civil &amp; Administrative</option>
+<option value="Family">Family &amp; Mediation</option>
+<option value="Labor">Labor &amp; Employment</option>
+</select>
+</div>
+<!-- Status Dropdown -->
+<div class="md:col-span-3">
+<select class="w-full h-10 px-3 rounded-lg border border-[#E5E5E5] bg-[#FAFAFA] text-[#171717] text-xs focus:outline-none focus:border-black focus:bg-white transition-colors cursor-pointer" id="status-filter">
+<option value="all">All Statuses</option>
+<option value="Active">Under Review</option>
+<option value="Scheduled">Hearing Scheduled</option>
+<option value="Resolved">Resolved</option>
+</select>
+</div>
+</div>
+<!-- Filter Chips -->
+<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E5E5E5]">
+<span class="font-mono text-[10px] text-[#737373] uppercase tracking-wider mr-1">Quick Filters:</span>
+<button class="filter-chip px-3 py-1 rounded-full bg-black text-white border border-black font-mono text-xs font-semibold transition-colors" data-chip="all" type="button">
+                All Cases
+              </button>
+<button class="filter-chip px-3 py-1 rounded-full bg-white text-[#525252] border border-[#E5E5E5] font-mono text-xs font-medium hover:border-black hover:text-black transition-colors" data-chip="Active" type="button">Under Review</button>
+<button class="filter-chip px-3 py-1 rounded-full bg-white text-[#525252] border border-[#E5E5E5] font-mono text-xs font-medium hover:border-black hover:text-black transition-colors" data-chip="Scheduled" type="button">
+                Hearing Scheduled
+              </button>
+<button class="filter-chip px-3 py-1 rounded-full bg-white text-[#525252] border border-[#E5E5E5] font-mono text-xs font-medium hover:border-black hover:text-black transition-colors" data-chip="Resolved" type="button">
+                Resolved
+              </button>
+</div>
+</div>
+</section>
+<!-- Section 09: Responsive Data Table -->
+<section class="flex flex-col gap-space-lg" id="data-tables">
+<div class="flex items-center justify-between pb-2 border-b border-[#E5E5E5]">
+<div class="flex items-center gap-space-sm">
+<span class="font-mono text-xs font-semibold text-black bg-[#F5F5F5] border border-[#E5E5E5] px-2 py-0.5 rounded">09</span>
+<h2 class="text-lg font-bold tracking-tight text-[#171717]">Responsive Data Table</h2>
+</div>
+<span class="font-mono text-[11px] text-[#737373] uppercase tracking-wider">Monochrome Badges • 48px+ Row Height</span>
+</div>
+<div class="bg-white rounded-xl border border-[#E5E5E5] overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-[#FAFAFA] border-b border-[#E5E5E5] text-[#525252] font-mono text-[11px] uppercase tracking-wider">
+<th class="py-3 px-5 font-semibold">Case ID</th>
+<th class="py-3 px-5 font-semibold">Case Title</th>
+<th class="py-3 px-5 font-semibold">Category</th>
+<th class="py-3 px-5 font-semibold">Assigned Advocate</th>
+<th class="py-3 px-5 font-semibold">Status</th>
+<th class="py-3 px-5 font-semibold text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="text-xs text-[#171717] divide-y divide-[#E5E5E5]" id="case-table-body">
+<!-- Row 1 -->
+<tr class="h-12 hover:bg-[#FAFAFA] transition-colors" data-category="Civil" data-status="Active">
+<td class="py-3 px-5 font-mono font-medium text-[#171717]">RF-2025-0842</td>
+<td class="py-3 px-5 font-semibold text-[#171717]">Mehta vs. Municipal Corporation</td>
+<td class="py-3 px-5 text-[#525252]">Civil &amp; Admin</td>
+<td class="py-3 px-5 text-[#171717]">Adv. Kavita Deshmukh</td>
+<td class="py-3 px-5">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border border-black bg-white text-black font-mono text-[10px] font-bold uppercase"><span class="w-1.5 h-1.5 rounded-full bg-black"></span>Under Review</span>
+</td>
+<td class="py-3 px-5 text-right">
+<button aria-label="View case" class="p-1 rounded border border-transparent hover:border-[#E5E5E5] hover:bg-white text-[#525252] hover:text-[#171717] transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="h-12 hover:bg-[#FAFAFA] transition-colors" data-category="Family" data-status="Scheduled">
+<td class="py-3 px-5 font-mono font-medium text-[#171717]">RF-2025-0791</td>
+<td class="py-3 px-5 font-semibold text-[#171717]">Sharma Guardianship Petition</td>
+<td class="py-3 px-5 text-[#525252]">Family &amp; Mediation</td>
+<td class="py-3 px-5 text-[#171717]">Adv. Rohan Kulkarni</td>
+<td class="py-3 px-5">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border border-[#E5E5E5] bg-[#F5F5F5] text-[#171717] font-mono text-[10px] font-semibold uppercase">
+<span class="w-1.5 h-1.5 rounded-full bg-[#525252]"></span>
+                        Hearing Scheduled
+                      </span>
+</td>
+<td class="py-3 px-5 text-right">
+<button aria-label="View case" class="p-1 rounded border border-transparent hover:border-[#E5E5E5] hover:bg-white text-[#525252] hover:text-[#171717] transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="h-12 hover:bg-[#FAFAFA] transition-colors" data-category="Labor" data-status="Resolved">
+<td class="py-3 px-5 font-mono font-medium text-[#171717]">RF-2025-0614</td>
+<td class="py-3 px-5 font-semibold text-[#171717]">Verma Wage Settlement</td>
+<td class="py-3 px-5 text-[#525252]">Labor &amp; Employment</td>
+<td class="py-3 px-5 text-[#171717]">Adv. Ananya Iyer</td>
+<td class="py-3 px-5">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border border-black bg-black text-white font-mono text-[10px] font-bold uppercase">
+<span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                        Resolved
+                      </span>
+</td>
+<td class="py-3 px-5 text-right">
+<button aria-label="View case" class="p-1 rounded border border-transparent hover:border-[#E5E5E5] hover:bg-white text-[#525252] hover:text-[#171717] transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</div>
+<!-- Interactive Search & Filter JS -->
+<script>
+        (function () {
+          const searchInput = document.getElementById('case-search-input');
+          const categorySelect = document.getElementById('category-filter');
+          const statusSelect = document.getElementById('status-filter');
+          const chips = document.querySelectorAll('.filter-chip');
+          const tableBody = document.getElementById('case-table-body');
+          const rows = Array.from(tableBody.querySelectorAll('tr'));
+
+          function filterRows() {
+            const query = (searchInput.value || '').toLowerCase();
+            const cat = categorySelect.value;
+            const stat = statusSelect.value;
+
+            rows.forEach((row) => {
+              const text = row.textContent.toLowerCase();
+              const rowCat = row.getAttribute('data-category');
+              const rowStat = row.getAttribute('data-status');
+
+              const matchesQuery = text.includes(query);
+              const matchesCat = cat === 'all' || rowCat === cat;
+              const matchesStat = stat === 'all' || rowStat === stat;
+
+              row.style.display = matchesQuery && matchesCat && matchesStat ? '' : 'none';
+            });
+          }
+
+          if (searchInput) searchInput.addEventListener('input', filterRows);
+          if (categorySelect) categorySelect.addEventListener('change', filterRows);
+          if (statusSelect) statusSelect.addEventListener('change', filterRows);
+
+          chips.forEach((chip) => {
+            chip.addEventListener('click', () => {
+              chips.forEach((c) => {
+                c.classList.remove('bg-black', 'text-white', 'border-black');
+                c.classList.add('bg-white', 'text-[#525252]', 'border-[#E5E5E5]');
+              });
+              chip.classList.remove('bg-white', 'text-[#525252]', 'border-[#E5E5E5]');
+              chip.classList.add('bg-black', 'text-white', 'border-black');
+
+              const chipValue = chip.getAttribute('data-chip');
+              if (statusSelect) {
+                statusSelect.value = chipValue;
+              }
+              filterRows();
+            });
+          });
+        })();
+      </script>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full bg-white border-t border-[#E5E5E5] py-6">
+<div class="max-w-7xl mx-auto px-space-xl flex flex-col sm:flex-row items-center justify-between gap-3 text-[#737373] font-mono text-xs">
+<span>RIHAI FOUNDATION • DS-03 Reusable Cards &amp; Data Display Components</span>
+<span>Institutional Design Specification Board • Strictly Monochromatic</span>
+</div>
+</footer>
+
+
+</body><div id="in-page-channel-node-id-v2" data-channel-name="in_page_channel_ER1rGA" data-channel-owner-id="0d2f60e6782dac52d92b2a033a88de78"></div></html>

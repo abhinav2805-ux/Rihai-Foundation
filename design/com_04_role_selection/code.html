@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_blank" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;min-height:100%;margin:0;padding:0;}body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "tertiary-fixed-dim": "#c6c6c6", "surface": "#fafafa", "secondary-container": "#e2dfde", "tertiary": "#000000", "on-secondary-fixed": "#1c1b1b", "surface-container-lowest": "#ffffff", "error-container": "#ffdad6", "inverse-primary": "#c6c6c6", "surface-variant": "#e3e2e2", "on-error": "#ffffff", "on-secondary-fixed-variant": "#474746", "on-secondary": "#ffffff", "primary-fixed": "#e2e2e2", "surface-container-high": "#e9e8e7", "outline-variant": "#cfc4c5", "surface-dim": "#dbdad9", "primary-fixed-dim": "#c6c6c6", "outline": "#7e7576", "surface-container-low": "#f5f3f3", "secondary-fixed-dim": "#c8c6c5", "inverse-surface": "#303031", "on-primary-fixed": "#1b1b1b", "surface-bright": "#fbf9f9", "on-secondary-container": "#636262", "background": "#ffffff", "on-primary-fixed-variant": "#474747", "secondary-fixed": "#e5e2e1", "surface-container-highest": "#e3e2e2", "surface-container": "#efeded", "on-error-container": "#93000a", "on-tertiary-fixed": "#1b1b1b", "primary-container": "#1b1b1b", "on-tertiary": "#ffffff", "on-surface-variant": "#5f5e5e", "on-tertiary-container": "#848484", "inverse-on-surface": "#f2f0f0", "tertiary-fixed": "#e2e2e2", "on-primary": "#ffffff", "secondary": "#5f5e5e", "surface-tint": "#5e5e5e", "on-surface": "#000000", "error": "#ba1a1a", "primary": "#000000", "on-background": "#000000", "tertiary-container": "#1b1b1b", "on-tertiary-fixed-variant": "#474747", "on-primary-container": "#848484" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-xs": "0.25rem", "space-sm": "0.5rem", "gutter": "1rem", "margin": "1rem", "space-2xl": "3rem", "gutter-desktop": "1.5rem", "space-xl": "2rem", "margin-desktop": "3rem", "space-md": "1rem", "margin-tablet": "2rem", "space-lg": "1.5rem" }, fontFamily: { "code-sm": ["ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"], "headline-lg": ["Inter, sans-serif"], "headline-xl-mobile": ["Inter, sans-serif"], "body-lg": ["Inter, sans-serif"], "headline-md": ["Inter, sans-serif"], "headline-sm": ["Inter, sans-serif"], "headline-lg-mobile": ["Inter, sans-serif"], "headline-xl": ["Inter, sans-serif"], "body-md": ["Inter, sans-serif"], "body-sm": ["Inter, sans-serif"], "label-sm": ["Inter, sans-serif"], "label-md": ["Inter, sans-serif"] } } } }</script><style>
+    body {
+      min-height: max(844px, 100dvh);
+      background-color: #ffffff;
+    }
+  </style>
+</head><body class="bg-white font-body-md text-on-surface antialiased min-h-screen flex flex-col justify-start selection:bg-black selection:text-white"><main class="flex-1 flex flex-col w-full min-h-screen bg-white pt-safe pb-safe"><div class="flex flex-col w-full max-w-[390px] mx-auto px-6 pb-6 min-h-[844px] justify-between box-border">
+<!-- Top Section (Status bar, Navigation & Header, Role Cards) -->
+<div class="flex flex-col w-full">
+<!-- Native Mobile Status Bar Area -->
+<div class="flex items-center justify-between w-full h-11 text-black select-none">
+<span class="font-headline-sm text-[15px] font-semibold tracking-tight">9:41</span>
+<div class="flex items-center gap-1.5">
+<!-- Cellular Signal Icon -->
+<svg class="w-4 h-4 fill-black" viewbox="0 0 24 24">
+<path d="M2 17h3v4H2v-4zm5-4h3v8H7v-8zm5-4h3v12h-3V9zm5-5h3v17h-3V4z"></path>
+</svg>
+<!-- Wi-Fi Icon -->
+<svg class="w-4 h-4 fill-none stroke-black stroke-2" viewbox="0 0 24 24">
+<path d="M8.53 16.11a6 6 0 0 1 6.95 0m-9.91-3.69a10 10 0 0 1 12.87 0M3 8.27a14 14 0 0 1 18 0m-9 12.73h.01" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<!-- Battery Icon -->
+<svg class="w-5 h-5 fill-black" viewbox="0 0 24 24">
+<rect fill="none" height="10" rx="2.5" stroke="currentColor" stroke-width="1.8" width="17" x="2" y="7"></rect>
+<rect fill="currentColor" height="6" rx="1.2" width="11" x="4" y="9"></rect>
+<path d="M20 10v4" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path>
+</svg>
+</div>
+</div>
+<!-- Screen Navigation Bar (Section 1) -->
+<div class="flex items-center justify-between w-full h-12 mt-1">
+<button aria-label="Go back to COM-03" class="flex items-center justify-start w-10 h-10 -ml-2 text-black hover:opacity-70 transition-opacity focus:outline-none" type="button">
+<svg class="w-6 h-6 stroke-[1.75]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<span class="font-code-sm text-[12px] text-[#71717A] tracking-wider uppercase">COM-04</span>
+</div>
+<!-- Screen Introduction (Section 2) -->
+<div class="flex flex-col text-left mt-6">
+<h1 class="font-headline-lg-mobile text-[28px] leading-[34px] font-bold tracking-tight text-black">
+        How would you like to continue?
+      </h1>
+<p class="font-body-lg text-[16px] text-[#52525B] mt-2 leading-relaxed">
+        Choose how you want to use Rihai Foundation.
+      </p>
+</div>
+<!-- Role Selection Panels (Section 3) -->
+<div aria-label="Select user role" class="flex flex-col w-full mt-7 gap-4" id="role-selection-group" role="radiogroup">
+<!-- Option 1: Client / Legal Assistance (Selected by default) -->
+<div aria-checked="true" class="role-card flex flex-col p-5 rounded-[12px] cursor-pointer transition-all bg-[#FAFAFA] border-2 border-black" id="role-card-client" onclick="selectRole('client')" role="radio" tabindex="0">
+<div class="flex items-start justify-between w-full">
+<!-- Standalone 32px black outline hand-heart icon (no circular container) -->
+<div class="w-8 h-8 flex items-center justify-center text-black">
+<svg class="w-8 h-8 stroke-[1.6]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 7.8c-.8-1.5-2.2-2.3-3.7-2.3C5.9 5.5 4 7.4 4 9.8c0 3 4.2 6.1 8 8.7 3.8-2.6 8-5.7 8-8.7 0-2.4-1.9-4.3-4.3-4.3-1.5 0-2.9.8-3.7 2.3" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M2.5 13.8v2.2c0 1.2.8 2.2 2 2.5l5.5 1.2c1.7.4 3.4-.4 4.2-1.9l.8-1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<!-- Top Right Black Checkmark Icon -->
+<div class="flex items-center justify-center w-6 h-6 rounded-full bg-black text-white" id="indicator-client">
+<svg class="w-3.5 h-3.5 stroke-[2.5]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</div>
+<div class="flex flex-col mt-4">
+<span class="text-[18px] font-semibold text-black leading-snug">
+            I need legal assistance
+          </span>
+<span class="text-[14px] text-[#52525B] mt-1.5 leading-relaxed">
+            Request legal support for yourself or a family member.
+          </span>
+</div>
+</div>
+<!-- Option 2: Advocate (Unselected) -->
+<div aria-checked="false" class="role-card flex flex-col p-5 rounded-[12px] cursor-pointer transition-all bg-white border border-[#E4E4E7] hover:border-black" id="role-card-advocate" onclick="selectRole('advocate')" role="radio" tabindex="0">
+<div class="flex items-start justify-between w-full">
+<!-- Standalone 32px black outline scales-of-justice icon (no circular container) -->
+<div class="w-8 h-8 flex items-center justify-center text-black">
+<svg class="w-8 h-8 stroke-[1.6]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 3v17M8 20h8M12 4.5l-7 3.5M12 4.5l7 3.5" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M5 8l-3 5.5h6L5 8zM2 13.5c0 1.6 1.3 2.5 3 2.5s3-.9 3-2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M19 8l-3 5.5h6l-3-5.5zM16 13.5c0 1.6 1.3 2.5 3 2.5s3-.9 3-2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<!-- Top Right Empty Circular Radio Ring -->
+<div class="flex items-center justify-center w-6 h-6 rounded-full border-[1.5px] border-[#D4D4D8] bg-transparent" id="indicator-advocate">
+</div>
+</div>
+<div class="flex flex-col mt-4">
+<span class="text-[18px] font-semibold text-black leading-snug">
+            I am an advocate
+          </span>
+<span class="text-[14px] text-[#52525B] mt-1.5 leading-relaxed">
+            Join the foundation and help people access legal assistance.
+          </span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Section: Primary Action & Help Link (Sections 4 & 5) -->
+<div class="flex flex-col w-full mt-8">
+<!-- Section 4: Primary Continue Button (56px height, pure black, 8px border radius) -->
+<button class="flex items-center justify-center w-full h-14 bg-black text-white rounded-[8px] text-[16px] font-semibold tracking-normal transition-all active:scale-[0.99] gap-2 shadow-none cursor-pointer" id="btn-continue" type="button">
+<span>Continue</span>
+<svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<!-- Section 5: Centered Help Link below -->
+<button class="flex items-center justify-center gap-2 min-h-[44px] mt-2 text-[#52525B] hover:text-black transition-colors focus:outline-none cursor-pointer" type="button">
+<svg class="w-[18px] h-[18px] stroke-[1.6]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="9"></circle>
+<path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3m0 3.5h.01" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[14px] font-medium leading-none">Need help choosing?</span>
+</button>
+<!-- Native Mobile Home Indicator -->
+<div aria-hidden="true" class="flex justify-center w-full mt-3 select-none">
+<div class="w-32 h-1 bg-black rounded-full opacity-90"></div>
+</div>
+</div>
+</div>
+<script>
+  function selectRole(role) {
+    const cardClient = document.getElementById('role-card-client');
+    const cardAdvocate = document.getElementById('role-card-advocate');
+    const indClient = document.getElementById('indicator-client');
+    const indAdvocate = document.getElementById('indicator-advocate');
+
+    if (role === 'client') {
+      // Set Client Selected
+      cardClient.setAttribute('aria-checked', 'true');
+      cardClient.className = 'role-card flex flex-col p-5 rounded-[12px] cursor-pointer transition-all bg-[#FAFAFA] border-2 border-black';
+      indClient.className = 'flex items-center justify-center w-6 h-6 rounded-full bg-black text-white';
+      indClient.innerHTML = '<svg class="w-3.5 h-3.5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+
+      // Set Advocate Unselected
+      cardAdvocate.setAttribute('aria-checked', 'false');
+      cardAdvocate.className = 'role-card flex flex-col p-5 rounded-[12px] cursor-pointer transition-all bg-white border border-[#E4E4E7] hover:border-black';
+      indAdvocate.className = 'flex items-center justify-center w-6 h-6 rounded-full border-[1.5px] border-[#D4D4D8] bg-transparent';
+      indAdvocate.innerHTML = '';
+    } else {
+      // Set Advocate Selected
+      cardAdvocate.setAttribute('aria-checked', 'true');
+      cardAdvocate.className = 'role-card flex flex-col p-5 rounded-[12px] cursor-pointer transition-all bg-[#FAFAFA] border-2 border-black';
+      indAdvocate.className = 'flex items-center justify-center w-6 h-6 rounded-full bg-black text-white';
+      indAdvocate.innerHTML = '<svg class="w-3.5 h-3.5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+
+      // Set Client Unselected
+      cardClient.setAttribute('aria-checked', 'false');
+      cardClient.className = 'role-card flex flex-col p-5 rounded-[12px] cursor-pointer transition-all bg-white border border-[#E4E4E7] hover:border-black';
+      indClient.className = 'flex items-center justify-center w-6 h-6 rounded-full border-[1.5px] border-[#D4D4D8] bg-transparent';
+      indClient.innerHTML = '';
+    }
+  }
+
+  // Keyboard accessibility
+  ['role-card-client', 'role-card-advocate'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          selectRole(id === 'role-card-client' ? 'client' : 'advocate');
+        }
+      });
+    }
+  });
+</script></main></body></html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Client Dashboard</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', -apple-system, 'BlinkMacSystemFont', 'sans-serif'],
+        },
+        colors: {
+          surface: '#FFFFFF',
+          'border-neutral': '#E5E5E5',
+          'text-main': '#000000',
+          'text-secondary': '#737373',
+          'text-location': '#525252',
+          'text-desc': '#D4D4D4',
+          'icon-muted': '#A3A3A3',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background-color: #FFFFFF;
+    color: #000000;
+  }
+  ::-webkit-scrollbar {
+    display: none;
+  }
+  * {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+</style>
+</head>
+<body class="bg-white text-black flex justify-center min-h-screen">
+<!-- Mobile Native Viewport Frame (390px x 844px) -->
+<div class="w-full max-w-[390px] min-h-[844px] bg-white flex flex-col relative border-x border-[#E5E5E5] shadow-sm">
+<!-- iOS Status Bar -->
+<div class="w-full pt-3 px-6 pb-2 flex justify-between items-center text-xs font-semibold tracking-tight text-black select-none z-30 bg-white">
+<span>9:41</span>
+<div class="flex items-center gap-1.5">
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 18.25c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l.74-.74C8.07 20.26 9.95 21 12 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 16c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7z"></path></svg>
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24"><path d="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98C20.93 5.9 16.69 4 12 4z"></path></svg>
+<div class="w-5 h-2.5 border border-black rounded-sm p-0.5 flex items-center">
+<div class="h-full bg-black w-3/4 rounded-2xs"></div>
+</div>
+</div>
+</div>
+<!-- 1. HEADER -->
+<header class="w-full px-6 py-2 bg-white flex items-center justify-between sticky top-0 z-20 border-b border-[#E5E5E5]">
+<!-- Official Logo with Phoenix and Wordmark -->
+<div class="flex items-center">
+<img alt="Rihai Foundation Logo" class="h-11 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB1T3Zmdg-YRzrDnRQF8K2WHAVs9VuCTnpxgpPT-Vi_dbzhqqw17lk21suLSvCHyUYw64XbeptiAY2-YwQzx7nG8XreYsIFbJ2hATDoU8-610iqtEjtIsW-Ly0NZKdQnSSzy6KSG7AbyKnWVZWC2sBYtxPQnIHK9b0so4m_whJFmKBzOSaQPmUQM3DnUp-syb1aCAdDxv5YkwquBUKj5P6st8_RpVmrtHaUav7gjo1aKAW3G9-kBBpG"/>
+</div>
+<!-- Standalone Outline Icons -->
+<div class="flex items-center gap-2">
+<button aria-label="Notifications" class="p-2 text-black hover:opacity-70 transition-opacity" type="button">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<button aria-label="My Profile" class="p-2 text-black hover:opacity-70 transition-opacity" type="button">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+</header>
+<!-- MAIN SCROLLABLE CONTENT -->
+<main class="flex-1 px-6 pt-5 pb-24 overflow-y-auto space-y-6">
+<!-- 2. GREETING -->
+<section class="space-y-1">
+<p class="text-[14px] font-normal text-[#737373]">Welcome to Rihai Foundation</p>
+<h1 class="text-[28px] font-bold leading-tight text-[#000000]">Hello, Amit.</h1>
+<div class="flex items-center gap-1.5 pt-0.5">
+<svg class="w-4 h-4 text-[#525252] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[14px] text-[#525252]">Mathura, Uttar Pradesh</span>
+</div>
+</section>
+<!-- 3. PRIMARY ACTION PANEL -->
+<section class="bg-[#000000] text-white p-6 rounded-[12px] space-y-4">
+<!-- Standalone Hand-holding-heart icon -->
+<div class="w-7 h-7 text-white">
+<svg class="w-7 h-7" fill="none" stroke="#FFFFFF" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="space-y-1.5">
+<h2 class="text-[22px] font-bold leading-tight text-white">Need legal assistance?</h2>
+<p class="text-[14px] font-normal text-[#D4D4D4] leading-relaxed">
+            Tell us about your situation. Our team will review your request and guide you on the next steps.
+          </p>
+</div>
+<button class="w-full h-[52px] bg-[#FFFFFF] text-[#000000] rounded-[8px] font-semibold text-[15px] flex items-center justify-center gap-2 hover:bg-neutral-100 transition-colors" type="button">
+<span>Submit a case</span>
+<svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</section>
+<!-- 4. MY CASES -->
+<section class="space-y-3">
+<div class="flex items-center justify-between">
+<h3 class="text-[18px] font-bold text-[#000000]">My cases</h3>
+<button class="text-[14px] font-normal text-[#737373] hover:text-black transition-colors" type="button">View all</button>
+</div>
+<!-- Minimal Empty State Container -->
+<div class="w-full bg-white border border-[#E5E5E5] rounded-[12px] py-8 px-4 flex flex-col items-center justify-center text-center">
+<svg class="w-9 h-9 text-[#737373] mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 00-1.883 2.542l.857 6a2.25 2.25 0 002.227 1.932H19.05a2.25 2.25 0 002.227-1.932l.857-6a2.25 2.25 0 00-1.883-2.542m-16.5 0V6A2.25 2.25 0 016 3.75h3.879a1.5 1.5 0 011.06.44l2.122 2.12a1.5 1.5 0 001.06.44H18A2.25 2.25 0 0120.25 9v.776" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<p class="text-[16px] font-semibold text-[#000000]">No cases submitted yet</p>
+<p class="text-[13px] text-[#737373] mt-1 max-w-[260px]">Your submitted cases and their progress will appear here.</p>
+</div>
+</section>
+<!-- 5. HOW CAN WE HELP? -->
+<section class="space-y-2 pt-1">
+<h3 class="text-[18px] font-bold text-[#000000] mb-2">How can we help?</h3>
+<div class="border-y border-[#E5E5E5] divide-y divide-[#E5E5E5]">
+<!-- Row 1: Legal awareness -->
+<div class="py-3.5 flex items-center justify-between cursor-pointer hover:bg-neutral-50/50 transition-colors">
+<div class="flex items-center gap-3.5">
+<svg class="w-6 h-6 text-[#000000] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<div>
+<p class="text-[15px] font-semibold text-[#000000]">Legal awareness</p>
+<p class="text-[13px] font-normal text-[#737373]">Understand your legal rights</p>
+</div>
+</div>
+<svg class="w-[18px] h-[18px] text-[#A3A3A3] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M8.25 4.5l7.5 7.5-7.5 7.5" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<!-- Row 2: How it works -->
+<div class="py-3.5 flex items-center justify-between cursor-pointer hover:bg-neutral-50/50 transition-colors">
+<div class="flex items-center gap-3.5">
+<svg class="w-6 h-6 text-[#000000] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<div>
+<p class="text-[15px] font-semibold text-[#000000]">How it works</p>
+<p class="text-[13px] font-normal text-[#737373]">Understand the assistance process</p>
+</div>
+</div>
+<svg class="w-[18px] h-[18px] text-[#A3A3A3] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M8.25 4.5l7.5 7.5-7.5 7.5" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<!-- Row 3: Help & Support -->
+<div class="py-3.5 flex items-center justify-between cursor-pointer hover:bg-neutral-50/50 transition-colors">
+<div class="flex items-center gap-3.5">
+<svg class="w-6 h-6 text-[#000000] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<div>
+<p class="text-[15px] font-semibold text-[#000000]">Help &amp; Support</p>
+<p class="text-[13px] font-normal text-[#737373]">Connect with our support team</p>
+</div>
+</div>
+<svg class="w-[18px] h-[18px] text-[#A3A3A3] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M8.25 4.5l7.5 7.5-7.5 7.5" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</div>
+</section>
+</main>
+<!-- 6. BOTTOM NAVIGATION (5 EQUALLY SPACED ITEMS) -->
+<nav class="w-full h-16 bg-[#FFFFFF] border-t border-[#E5E5E5] fixed bottom-0 max-w-[390px] flex items-center justify-around z-30 select-none pb-1">
+<!-- Tab 1: Home (Selected) -->
+<button class="flex flex-col items-center justify-center flex-1 h-full relative text-[#000000]" type="button">
+<svg class="w-5 h-5 text-[#000000]" fill="none" stroke="currentColor" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[10px] font-semibold mt-1">Home</span>
+<!-- Active indicator -->
+<div class="absolute bottom-1 w-5 h-[2px] bg-[#000000] rounded-full"></div>
+</button>
+<!-- Tab 2: My Cases (Unselected) -->
+<button class="flex flex-col items-center justify-center flex-1 h-full text-[#737373] hover:text-[#000000] transition-colors" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 00-1.883 2.542l.857 6a2.25 2.25 0 002.227 1.932H19.05a2.25 2.25 0 002.227-1.932l.857-6a2.25 2.25 0 00-1.883-2.542m-16.5 0V6A2.25 2.25 0 016 3.75h3.879a1.5 1.5 0 011.06.44l2.122 2.12a1.5 1.5 0 001.06.44H18A2.25 2.25 0 0120.25 9v.776" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[10px] font-normal mt-1">My Cases</span>
+</button>
+<!-- Tab 3: New Case (Unselected) -->
+<button class="flex flex-col items-center justify-center flex-1 h-full text-[#737373] hover:text-[#000000] transition-colors" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[10px] font-normal mt-1">New Case</span>
+</button>
+<!-- Tab 4: Updates (Unselected) -->
+<button class="flex flex-col items-center justify-center flex-1 h-full text-[#737373] hover:text-[#000000] transition-colors" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[10px] font-normal mt-1">Updates</span>
+</button>
+<!-- Tab 5: Profile (Unselected) -->
+<button class="flex flex-col items-center justify-center flex-1 h-full text-[#737373] hover:text-[#000000] transition-colors" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[10px] font-normal mt-1">Profile</span>
+</button>
+</nav>
+<!-- iOS Home Indicator -->
+<div class="fixed bottom-1 left-1/2 -translate-x-1/2 w-32 h-1 bg-black/20 rounded-full pointer-events-none z-40"></div>
+</div>
+</body></html>

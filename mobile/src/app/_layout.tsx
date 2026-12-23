@@ -1,31 +1,76 @@
-import { Tabs } from "expo-router";
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  useFonts,
+} from "@expo-google-fonts/inter";
+import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 
-import { DemoTabBar } from "@/components/demo-tab-bar";
+import { SplashView } from "@/components/splash-view";
+import { OnboardingProvider } from "@/context/onboarding";
+import { SessionProvider, useSession } from "@/context/session";
+import { colors } from "@/theme/colors";
 
 import "../global.css";
 
 SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
+  const ready = fontsLoaded || !!fontError;
+
   useEffect(() => {
-    SplashScreen.hideAsync();
-  }, []);
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
 
   return (
-    <Tabs
-      tabBar={(props) => (
-        <DemoTabBar state={props.state} navigateToTab={props.navigateToTab} />
-      )}
-      screenOptions={{
-        headerShown: false,
-      }}
+    <SessionProvider>
+      <OnboardingProvider>
+        <StatusBar style="dark" />
+        <RootNavigator />
+      </OnboardingProvider>
+    </SessionProvider>
+  );
+}
+
+function RootNavigator() {
+  const { isLoading } = useSession();
+  return isLoading ? <SplashView /> : <SessionStack />;
+}
+
+/** A screen group is only reachable when the session allows it. */
+function SessionStack() {
+  const { session } = useSession();
+  // The one group this session may see; a closed group is replaced by it.
+  const group = !session ? "(auth)" : session.profile ? "(app)" : "(register)";
+
+  return (
+    <Stack
+      screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.white } }}
     >
-      <Tabs.Screen name="index" options={{ title: "Home" }} />
-      <Tabs.Screen name="programs" options={{ title: "Programs" }} />
-      <Tabs.Screen name="donate" options={{ title: "Donate" }} />
-      <Tabs.Screen name="profile" options={{ title: "Profile" }} />
-    </Tabs>
+      <Stack.Protected guard={group === "(auth)"} redirectTo={group}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+      <Stack.Protected guard={group === "(register)"} redirectTo={group}>
+        <Stack.Screen name="(register)" />
+      </Stack.Protected>
+      <Stack.Protected guard={group === "(app)"} redirectTo={group}>
+        <Stack.Screen name="(app)" />
+      </Stack.Protected>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="info/[topic]" />
+      <Stack.Screen name="terms-of-use" />
+    </Stack>
   );
 }
