@@ -19,7 +19,8 @@ export default function ApplicantDetails() {
   const { session } = useSession();
   const { draft, update, save } = useCaseDraft();
   const profile = session?.profile;
-  const [fullName, setFullName] = useState(draft.applicant?.fullName ?? profile?.fullName ?? "");
+  // The case is registered under the account name, so it is not edited here.
+  const fullName = profile?.fullName ?? "";
   const [alternatePhone, setAlternatePhone] = useState(draft.applicant?.alternatePhone ?? "");
   const [location, setLocation] = useState({
     state: draft.applicant?.state ?? profile?.state ?? "",
@@ -42,7 +43,7 @@ export default function ApplicantDetails() {
 
   async function next() {
     await save(keep());
-    router.push(forSelf ? "/new-case/saved" : "/new-case/beneficiary");
+    router.push(forSelf ? "/new-case/incident" : "/new-case/beneficiary");
   }
 
   async function saveAndExit() {
@@ -61,7 +62,7 @@ export default function ApplicantDetails() {
       <Notice
         icon="shield"
         boxed
-        text="Pre-filled from your registered account profile. Updates here apply directly to this case submission."
+        text="Pre-filled from your account profile. To change your name, use Edit profile."
       />
 
       <View className="my-5 flex-row items-center justify-between rounded-lg bg-subtle p-4">
@@ -83,9 +84,8 @@ export default function ApplicantDetails() {
       <TextField
         label="Full name"
         required
-        autoCapitalize="words"
         value={fullName}
-        onChangeText={setFullName}
+        locked
       />
       <TextField
         label="Mobile number"

@@ -50,7 +50,7 @@ export default function BeneficiaryDetails() {
 
   async function next() {
     await save(update({ beneficiary: form }));
-    router.push("/new-case/saved");
+    router.push("/new-case/incident");
   }
 
   async function saveAndExit() {

@@ -2,6 +2,7 @@ import { API_URL } from "@/services/config";
 
 type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  /** Sent as JSON, or as multipart when it is FormData. */
   body?: unknown;
 };
 
@@ -16,6 +17,7 @@ export class ApiError extends Error {
 }
 
 const TIMEOUT_MS = 15000;
+const UPLOAD_TIMEOUT_MS = 90000;
 
 let authToken: string | null = null;
 let onUnauthorized: (() => void) | null = null;
@@ -28,22 +30,25 @@ export function setUnauthorizedHandler(handler: (() => void) | null) {
   onUnauthorized = handler;
 }
 
+export function authHeaders(): Record<string, string> {
+  return authToken ? { Authorization: `Bearer ${authToken}` } : {};
+}
+
 export async function apiRequest<T>(
   path: string,
   { method = "GET", body }: RequestOptions = {}
 ): Promise<T> {
+  const upload = body instanceof FormData;
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timeout = setTimeout(() => controller.abort(), upload ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS);
 
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, {
       method,
-      headers: {
-        "Content-Type": "application/json",
-        ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
-      },
-      body: body ? JSON.stringify(body) : undefined,
+      // For uploads, fetch sets the multipart content type and boundary itself.
+      headers: { ...(upload ? {} : { "Content-Type": "application/json" }), ...authHeaders() },
+      body: upload ? body : body ? JSON.stringify(body) : undefined,
       signal: controller.signal,
     });
   } catch {

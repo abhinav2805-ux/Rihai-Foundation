@@ -1,6 +1,8 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 
 import { setAuthToken, setUnauthorizedHandler } from "@/services/api";
+import { endSession } from "@/services/auth";
+import { clearDownloads } from "@/services/files";
 import { storage } from "@/services/storage";
 import type { Language, Session, UserProfile } from "@/types";
 
@@ -45,6 +47,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }
 
   async function signOut() {
+    // Sent before the token is dropped. Signing out must work even without a connection.
+    endSession().catch(() => {});
+    clearDownloads();
     setAuthToken(null);
     setSession(null);
     await storage.remove(SESSION_KEY);
@@ -62,6 +67,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
+      clearDownloads();
       setAuthToken(null);
       setSession(null);
       storage.remove(SESSION_KEY);

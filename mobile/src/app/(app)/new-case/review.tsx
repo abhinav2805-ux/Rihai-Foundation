@@ -1,0 +1,93 @@
+import { Feather } from "@expo/vector-icons";
+import { Redirect, router } from "expo-router";
+import { useState } from "react";
+import { View } from "react-native";
+
+import { AttachmentPicker } from "@/components/attachment-picker";
+import { CaseStep } from "@/components/case-step";
+import { AppText } from "@/components/ui/app-text";
+import { Button, TextButton } from "@/components/ui/button";
+import { ErrorText, PageIntro, SectionLabel } from "@/components/ui/display";
+import { useCaseDraft } from "@/context/case-draft";
+import { submitCase } from "@/services/cases";
+import { colors } from "@/theme/colors";
+import type { Attachment } from "@/types";
+
+function Row({ label, value }: { label: string; value: string }) {
+  if (!value) return null;
+  return (
+    <View className="border-b border-line py-3">
+      <AppText size="caption" tone="muted">
+        {label}
+      </AppText>
+      <AppText size="small">{value}</AppText>
+    </View>
+  );
+}
+
+export default function ReviewCase() {
+  const { draft, save, clear } = useCaseDraft();
+  const [files, setFiles] = useState<Attachment[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { applicant, beneficiary, incident } = draft;
+  const forSelf = draft.beneficiaryKind === "myself";
+
+  if (!applicant || !incident || (!forSelf && !beneficiary)) {
+    // The draft is cleared after submitting, just before this screen closes.
+    return submitting ? null : <Redirect href="/new-case" />;
+  }
+
+  async function submit() {
+    setSubmitting(true);
+    setError(null);
+    try {
+      await save();
+      const created = await submitCase(draft, files);
+      router.dismissTo("/home");
+      router.push({ pathname: "/case/[id]", params: { id: created.id, submitted: "1" } });
+      await clear();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not submit your case.");
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <CaseStep step={3}>
+      <PageIntro
+        icon={<Feather name="check-square" size={32} color={colors.ink} />}
+        title="Review and submit"
+        subtitle="Check the details. Use the back arrow to change anything."
+      />
+
+      <View className="border-t border-line">
+        <Row
+          label="Person needing assistance"
+          value={forSelf ? applicant.fullName : (beneficiary?.fullName ?? "")}
+        />
+        <Row label="Type of case" value={incident.caseType} />
+        <Row label="District" value={`${incident.district}, ${incident.state}`} />
+        <Row label="Police station" value={incident.policeStation} />
+        <Row label="FIR number" value={incident.firNumber} />
+        <Row label="Sections" value={incident.sections} />
+        <Row label="What happened" value={incident.description} />
+      </View>
+
+      <SectionLabel>Documents (optional)</SectionLabel>
+      <AttachmentPicker files={files} onChange={setFiles} />
+
+      <ErrorText message={error} />
+      <Button label="Submit case" icon="send" onPress={submit} loading={submitting} />
+      <TextButton
+        label="Save draft and exit"
+        tone="muted"
+        onPress={async () => {
+          await save();
+          router.dismissTo("/home");
+        }}
+        className="mt-2"
+      />
+    </CaseStep>
+  );
+}

@@ -38,6 +38,7 @@ export type LegalCase = {
   /** ISO 8601 date. */
   submittedAt: string;
   status: CaseStatus;
+  advocate: { name: string; phone: string } | null;
 };
 
 export type NotificationType =
@@ -79,4 +80,62 @@ export type CaseDraft = {
     custody: CustodyStatus | null;
     facility: string;
   } | null;
+  incident: {
+    caseType: string;
+    state: string;
+    district: string;
+    policeStation: string;
+    firNumber: string;
+    sections: string;
+    description: string;
+  } | null;
+};
+
+export type CaseType = { code: string; nameEn: string; nameHi: string };
+
+/** A file chosen on the phone and not yet uploaded. */
+export type Attachment = {
+  uri: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  /** Set in the browser only. */
+  file?: File;
+};
+
+export type CaseFile = { id: string; name: string; type: string };
+
+export type CaseUpdate = {
+  id: string;
+  type: "hearing" | "order" | "bail" | "docs" | "general" | "closed";
+  /** YYYY-MM-DD */
+  hearingDate: string | null;
+  note: string | null;
+  time: string;
+  files: CaseFile[];
+};
+
+export type CaseDetail = {
+  caseInfo: {
+    id: string;
+    /** Case number shown to the family. */
+    caseId: string;
+    /** The team's wording, for example "Hearing scheduled". */
+    status: string;
+    appStatus: CaseStatus;
+    caseType: string;
+    state: string;
+    district: string;
+    policeStation: string | null;
+    firNumber: string | null;
+    sections: string | null;
+    description: string | null;
+    personConcerned: string | null;
+    created: string;
+  };
+  advocate: { name: string; phone: string | null } | null;
+  nextHearing: string | null;
+  updates: CaseUpdate[];
+  documents: CaseFile[];
+  hasOlderDocumentsInDrive: boolean;
 };

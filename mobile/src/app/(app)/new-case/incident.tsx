@@ -1,0 +1,127 @@
+import { Feather } from "@expo/vector-icons";
+import { Redirect, router } from "expo-router";
+import { useCallback, useState } from "react";
+
+import { CaseStep } from "@/components/case-step";
+import { LocationFields } from "@/components/location-fields";
+import { PoliceStationField } from "@/components/police-station-field";
+import { Button, TextButton } from "@/components/ui/button";
+import { ListState, PageIntro } from "@/components/ui/display";
+import { SelectField, TextField } from "@/components/ui/fields";
+import { useCaseDraft } from "@/context/case-draft";
+import { useRemoteList } from "@/hooks/use-remote-list";
+import { listCaseTypes } from "@/services/cases";
+import { colors } from "@/theme/colors";
+import type { CaseDraft } from "@/types";
+
+type Incident = NonNullable<CaseDraft["incident"]>;
+
+const MAX_DESCRIPTION = 5000;
+
+export default function IncidentDetails() {
+  const { draft, update, save } = useCaseDraft();
+  const { items: caseTypes, isLoading, error, reload } = useRemoteList(listCaseTypes);
+  const [form, setForm] = useState<Incident>(
+    () =>
+      draft.incident ?? {
+        caseType: "",
+        state: draft.applicant?.state ?? "",
+        district: draft.applicant?.district ?? "",
+        policeStation: "",
+        firNumber: "",
+        sections: "",
+        description: "",
+      }
+  );
+
+  const set = useCallback((patch: Partial<Incident>) => {
+    setForm((current) => ({ ...current, ...patch }));
+  }, []);
+
+  if (!draft.applicant) return <Redirect href="/new-case" />;
+
+  const valid =
+    !!form.caseType &&
+    !!form.state &&
+    !!form.district.trim() &&
+    !!form.policeStation.trim() &&
+    !!form.description.trim();
+
+  async function next() {
+    await save(update({ incident: form }));
+    router.push("/new-case/review");
+  }
+
+  async function saveAndExit() {
+    await save(update({ incident: form }));
+    router.dismissTo("/home");
+  }
+
+  return (
+    <CaseStep step={2}>
+      <PageIntro
+        icon={<Feather name="file-text" size={32} color={colors.ink} />}
+        title="Incident details"
+        subtitle="Tell us what happened and where the case is."
+      />
+
+      <ListState isLoading={isLoading} error={error} onRetry={reload}>
+        <SelectField
+          label="Type of case"
+          required
+          placeholder="Select the type of case"
+          value={form.caseType}
+          options={caseTypes.map((type) => ({ value: type.code, label: type.nameEn }))}
+          onChange={(caseType) => set({ caseType })}
+        />
+      </ListState>
+      <LocationFields
+        state={form.state}
+        district={form.district}
+        onChange={(place) => set({ ...place, policeStation: "" })}
+      />
+      <PoliceStationField
+        state={form.state}
+        district={form.district}
+        value={form.policeStation}
+        onChange={(policeStation) => set({ policeStation })}
+      />
+      <TextField
+        label="What happened?"
+        required
+        placeholder="Describe the matter in your own words"
+        multiline
+        maxLength={MAX_DESCRIPTION}
+        style={{ fontSize: 16, minHeight: 120, textAlignVertical: "top" }}
+        value={form.description}
+        onChangeText={(description) => set({ description })}
+        helperRight={`${form.description.length}/${MAX_DESCRIPTION}`}
+      />
+      <TextField
+        label="FIR number"
+        optional
+        placeholder="For example 123/2026"
+        maxLength={60}
+        value={form.firNumber}
+        onChangeText={(firNumber) => set({ firNumber })}
+      />
+      <TextField
+        label="Sections"
+        optional
+        placeholder="For example BNS 318(4)"
+        maxLength={300}
+        value={form.sections}
+        onChangeText={(sections) => set({ sections })}
+      />
+
+      <Button
+        label="Continue to Review"
+        trailingIcon="arrow-right"
+        onPress={next}
+        disabled={!valid}
+        className="mt-3"
+      />
+      <TextButton label="Save draft and exit" tone="muted" onPress={saveAndExit} className="mt-2" />
+    </CaseStep>
+  );
+}

@@ -9,7 +9,11 @@ import { EmptyState, ErrorText, ListState, PageIntro, SectionLabel } from "@/com
 import { Screen } from "@/components/ui/screen";
 import { UnderlineTabs } from "@/components/ui/selection";
 import { useRemoteList } from "@/hooks/use-remote-list";
-import { listNotifications, markAllNotificationsRead } from "@/services/notifications";
+import {
+  listNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from "@/services/notifications";
 import { colors } from "@/theme/colors";
 import type { AppNotification, NotificationType } from "@/types";
 import { dayLabel, timeAgo } from "@/utils/format";
@@ -24,16 +28,26 @@ const ICONS: Record<NotificationType, keyof typeof Feather.glyphMap> = {
   general: "bell",
 };
 
-function NotificationRow({ item }: { item: AppNotification }) {
+function NotificationRow({ item, onRead }: { item: AppNotification; onRead: () => void }) {
   const { caseId } = item;
+  const actionable = !!caseId || !item.read;
+
+  async function open() {
+    if (caseId) router.push({ pathname: "/case/[id]", params: { id: caseId } });
+    if (item.read) return;
+    try {
+      await markNotificationRead(item.id);
+      onRead();
+    } catch {
+      // It stays unread and can be tapped again.
+    }
+  }
 
   return (
     <Pressable
-      accessibilityRole={caseId ? "button" : undefined}
-      disabled={!caseId}
-      onPress={() => {
-        if (caseId) router.push({ pathname: "/case/[id]", params: { id: caseId } });
-      }}
+      accessibilityRole={actionable ? "button" : undefined}
+      disabled={!actionable}
+      onPress={open}
       className={`flex-row border-b border-line px-2 py-4 ${item.read ? "" : "bg-subtle"}`}
     >
       <Feather name={ICONS[item.type] ?? "bell"} size={20} color={colors.ink} />
@@ -123,7 +137,7 @@ export default function Updates() {
                 <SectionLabel>{day}</SectionLabel>
                 <View className="border-t border-line">
                   {entries.map((item) => (
-                    <NotificationRow key={item.id} item={item} />
+                    <NotificationRow key={item.id} item={item} onRead={reload} />
                   ))}
                 </View>
               </View>

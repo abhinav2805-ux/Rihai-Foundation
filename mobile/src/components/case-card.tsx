@@ -8,11 +8,21 @@ import { colors } from "@/theme/colors";
 import type { LegalCase } from "@/types";
 import { formatDate } from "@/utils/format";
 
-export function StatusBadge({ status }: { status: LegalCase["status"] }) {
+export function StatusBadge({
+  status,
+  hasAdvocate,
+}: {
+  status: LegalCase["status"];
+  hasAdvocate: boolean;
+}) {
+  // The server also reports "advocate_appointed" for hearings and other progress without one.
+  const label =
+    status === "advocate_appointed" && !hasAdvocate ? "In progress" : CASE_STATUS_LABELS[status];
+
   return (
     <View className="rounded bg-subtle px-2 py-1">
       <AppText size="micro" tone="secondary">
-        {CASE_STATUS_LABELS[status]}
+        {label}
       </AppText>
     </View>
   );
@@ -29,7 +39,7 @@ export function CaseCard({ item }: { item: LegalCase }) {
         <AppText size="caption" tone="muted">
           {item.reference}
         </AppText>
-        <StatusBadge status={item.status} />
+        <StatusBadge status={item.status} hasAdvocate={!!item.advocate} />
       </View>
       <AppText weight="semibold" className="mt-2">
         {item.title}

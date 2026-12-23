@@ -4,7 +4,12 @@ import { useSession } from "@/context/session";
 import { storage } from "@/services/storage";
 import type { CaseDraft } from "@/types";
 
-const emptyDraft: CaseDraft = { beneficiaryKind: null, applicant: null, beneficiary: null };
+const emptyDraft: CaseDraft = {
+  beneficiaryKind: null,
+  applicant: null,
+  beneficiary: null,
+  incident: null,
+};
 
 type CaseDraftContextValue = {
   isLoading: boolean;
@@ -25,7 +30,7 @@ export function CaseDraftProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     storage.get<CaseDraft>(draftKey).then((saved) => {
-      if (saved) setDraft(saved);
+      if (saved) setDraft({ ...emptyDraft, ...saved });
       setIsLoading(false);
     });
   }, [draftKey]);

@@ -11,9 +11,3 @@ function resolveApiUrl() {
 }
 
 export const API_URL = resolveApiUrl();
-
-/**
- * Lets you click through the app before the backend exists: sign-in and saving
- * succeed locally and lists come back empty. Never active in release builds.
- */
-export const PREVIEW_MODE = __DEV__ && process.env.EXPO_PUBLIC_PREVIEW_MODE === "true";
