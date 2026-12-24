@@ -17,22 +17,15 @@ import {
 import { BackHeader, Screen } from "@/components/ui/screen";
 import { useSession } from "@/context/session";
 import { useRemoteList } from "@/hooks/use-remote-list";
+import { useT } from "@/i18n";
 import { getCase, uploadCaseDocuments } from "@/services/cases";
 import { openDocument } from "@/services/files";
 import { colors } from "@/theme/colors";
 import type { Attachment, CaseDetail, CaseFile, CaseUpdate } from "@/types";
 import { formatDate } from "@/utils/format";
 
-const UPDATE_TITLES: Record<CaseUpdate["type"], string> = {
-  hearing: "Hearing scheduled",
-  order: "Order / judgment",
-  bail: "Bail granted",
-  docs: "Documents needed",
-  general: "Case update",
-  closed: "Matter closed",
-};
-
 function FileRow({ file, caseRef }: { file: CaseFile; caseRef: string }) {
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
 
   async function open() {
@@ -44,7 +37,7 @@ function FileRow({ file, caseRef }: { file: CaseFile; caseRef: string }) {
     try {
       await openDocument(path, file.name, file.type);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not open the file.");
+      setError(cause instanceof Error ? cause.message : t.family.couldNotOpen);
     }
   }
 
@@ -52,7 +45,7 @@ function FileRow({ file, caseRef }: { file: CaseFile; caseRef: string }) {
     <View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Open ${file.name}`}
+        accessibilityLabel={t.family.openFile(file.name)}
         onPress={open}
         className="min-h-[48px] flex-row items-center active:opacity-60"
       >
@@ -69,7 +62,16 @@ function FileRow({ file, caseRef }: { file: CaseFile; caseRef: string }) {
 
 function Details({ data, onChanged }: { data: CaseDetail; onChanged: () => void }) {
   const { language } = useSession();
+  const t = useT();
   const { caseInfo, advocate, nextHearing, updates, documents } = data;
+  const updateTitles: Record<CaseUpdate["type"], string> = {
+    hearing: t.family.hearingScheduled,
+    order: t.family.orderJudgment,
+    bail: t.family.bailGranted,
+    docs: t.family.documentsNeeded,
+    general: t.family.caseUpdate,
+    closed: t.family.matterClosed,
+  };
   const [files, setFiles] = useState<Attachment[]>([]);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -82,24 +84,24 @@ function Details({ data, onChanged }: { data: CaseDetail; onChanged: () => void 
       setFiles([]);
       onChanged();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not upload your documents.");
+      setError(cause instanceof Error ? cause.message : t.family.couldNotUpload);
     }
     setUploading(false);
   }
 
   const rows = [
-    { icon: "activity", caption: "Current status", title: caseInfo.status },
-    { icon: "calendar", caption: "Next hearing", title: nextHearing && formatDate(nextHearing) },
-    { icon: "user", caption: "Person concerned", title: caseInfo.personConcerned },
-    { icon: "map-pin", caption: "District", title: `${caseInfo.district}, ${caseInfo.state}` },
-    { icon: "home", caption: "Police station", title: caseInfo.policeStation },
-    { icon: "hash", caption: "FIR number", title: caseInfo.firNumber },
-    { icon: "book-open", caption: "Sections", title: caseInfo.sections },
-    { icon: "home", caption: "Court name", title: caseInfo.courtName },
-    { icon: "hash", caption: "Case number", title: caseInfo.courtCaseNo },
-    { icon: "hash", caption: "CNR number", title: caseInfo.cnrNumber },
-    { icon: "calendar", caption: "Next date", title: caseInfo.nextDate && formatDate(caseInfo.nextDate) },
-    { icon: "clock", caption: "Submitted", title: formatDate(caseInfo.created) },
+    { icon: "activity", caption: t.family.currentStatus, title: caseInfo.status },
+    { icon: "calendar", caption: t.family.nextHearing, title: nextHearing && formatDate(nextHearing) },
+    { icon: "user", caption: t.family.personConcerned, title: caseInfo.personConcerned },
+    { icon: "map-pin", caption: t.family.district, title: `${caseInfo.district}, ${caseInfo.state}` },
+    { icon: "home", caption: t.family.policeStation, title: caseInfo.policeStation },
+    { icon: "hash", caption: t.family.firNumber, title: caseInfo.firNumber },
+    { icon: "book-open", caption: t.family.sections, title: caseInfo.sections },
+    { icon: "home", caption: t.family.courtName, title: caseInfo.courtName },
+    { icon: "hash", caption: t.family.caseNumber, title: caseInfo.courtCaseNo },
+    { icon: "hash", caption: t.family.cnr, title: caseInfo.cnrNumber },
+    { icon: "calendar", caption: t.family.nextDate, title: caseInfo.nextDate && formatDate(caseInfo.nextDate) },
+    { icon: "clock", caption: t.family.submitted, title: formatDate(caseInfo.created) },
   ] as const;
 
   return (
@@ -124,7 +126,7 @@ function Details({ data, onChanged }: { data: CaseDetail; onChanged: () => void 
           ))}
       </View>
 
-      <SectionLabel>Discussion with an advocate</SectionLabel>
+      <SectionLabel>{t.family.discussion}</SectionLabel>
       {advocate ? (
         <View className="rounded-xl border border-line">
           <ListRow
@@ -138,34 +140,34 @@ function Details({ data, onChanged }: { data: CaseDetail; onChanged: () => void 
         </View>
       ) : (
         <AppText size="small" tone="muted">
-          No discussion with an advocate has been arranged yet.
+          {t.family.noDiscussion}
         </AppText>
       )}
 
       {caseInfo.description ? (
         <>
-          <SectionLabel>What happened</SectionLabel>
+          <SectionLabel>{t.family.whatHappened}</SectionLabel>
           <AppText size="small">{caseInfo.description}</AppText>
         </>
       ) : null}
 
-      <SectionLabel>Updates</SectionLabel>
+      <SectionLabel>{t.family.updates}</SectionLabel>
       {updates.length === 0 ? (
         <AppText size="small" tone="muted">
-          No updates yet.
+          {t.family.noUpdatesYet}
         </AppText>
       ) : (
         updates.map((update) => (
           <View key={update.id} className="mb-3 rounded-xl border border-line p-4">
             <AppText size="small" weight="semibold">
-              {UPDATE_TITLES[update.type] ?? "Case update"}
+              {updateTitles[update.type] ?? t.family.caseUpdate}
             </AppText>
             <AppText size="caption" tone="muted">
               {formatDate(update.time)}
             </AppText>
             {update.hearingDate ? (
               <AppText size="small" className="mt-2">
-                Hearing on {formatDate(update.hearingDate)}
+                {t.family.hearingOn(formatDate(update.hearingDate))}
               </AppText>
             ) : null}
             {update.note ? (
@@ -180,23 +182,24 @@ function Details({ data, onChanged }: { data: CaseDetail; onChanged: () => void 
         ))
       )}
 
-      <SectionLabel>Documents</SectionLabel>
+      <SectionLabel>{t.family.documents}</SectionLabel>
       {documents.map((file) => (
         <FileRow key={file.id} file={file} caseRef={caseInfo.id} />
       ))}
       {data.hasOlderDocumentsInDrive ? (
-        <Notice icon="info" text="Older documents for this case are kept by the team." />
+        <Notice icon="info" text={t.family.olderDocs} />
       ) : null}
       <AttachmentPicker files={files} onChange={setFiles} />
       <ErrorText message={error} />
       {files.length > 0 ? (
-        <Button label="Upload documents" icon="upload" onPress={upload} loading={uploading} />
+        <Button label={t.family.uploadDocs} icon="upload" onPress={upload} loading={uploading} />
       ) : null}
     </>
   );
 }
 
 export default function CaseDetails() {
+  const t = useT();
   const { id, submitted } = useLocalSearchParams<{ id: string; submitted?: string }>();
   const load = useCallback(async () => [await getCase(id)], [id]);
   const { items, isLoading, error, reload } = useRemoteList(load);
@@ -209,7 +212,7 @@ export default function CaseDetails() {
           <Notice
             icon="check-circle"
             boxed
-            text="Your case has been submitted. Our team will review it and keep you updated here."
+            text={t.family.submittedNotice}
           />
         </View>
       ) : null}

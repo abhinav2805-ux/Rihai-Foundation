@@ -4,6 +4,7 @@ import { ReactNode } from "react";
 import { KeyboardAvoidingView, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useT } from "@/i18n";
 import { colors } from "@/theme/colors";
 
 export function goBack() {
@@ -18,11 +19,12 @@ export function BackHeader({
   right?: ReactNode;
   onBack?: () => void;
 }) {
+  const t = useT();
   return (
     <View className="h-14 flex-row items-center justify-between px-5">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Go back"
+        accessibilityLabel={t.family.goBack}
         onPress={onBack}
         className="-ml-2 h-11 w-11 items-center justify-center active:opacity-60"
       >

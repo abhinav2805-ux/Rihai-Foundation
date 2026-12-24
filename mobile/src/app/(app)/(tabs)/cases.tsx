@@ -10,16 +10,13 @@ import { EmptyState, ListState, PageIntro } from "@/components/ui/display";
 import { Screen } from "@/components/ui/screen";
 import { UnderlineTabs } from "@/components/ui/selection";
 import { useRemoteList } from "@/hooks/use-remote-list";
+import { useT } from "@/i18n";
 import { listCases } from "@/services/cases";
 import { colors } from "@/theme/colors";
 
 type Filter = "all" | "active" | "closed";
 
-const FILTERS: { key: Filter; label: string }[] = [
-  { key: "all", label: "All" },
-  { key: "active", label: "Active" },
-  { key: "closed", label: "Closed" },
-];
+const FILTERS: Filter[] = ["all", "active", "closed"];
 
 function Stat({ value, label }: { value: number; label: string }) {
   return (
@@ -34,6 +31,7 @@ function Stat({ value, label }: { value: number; label: string }) {
 
 /** CL-03 */
 export default function Cases() {
+  const t = useT();
   const { items, isLoading, error, reload } = useRemoteList(listCases);
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
@@ -49,21 +47,21 @@ export default function Cases() {
   return (
     <Screen tabbed>
       <View className="mt-4">
-        <PageIntro title="My cases" subtitle="View and track your submitted cases." />
+        <PageIntro title={t.family.myCasesTitle} subtitle={t.family.myCasesSubtitle} />
       </View>
 
       <ListState isLoading={isLoading} error={error} onRetry={reload}>
         <View className="mb-5 flex-row">
-          <Stat value={items.length} label="Total cases" />
-          <Stat value={items.length - closed} label="Active" />
-          <Stat value={closed} label="Closed" />
+          <Stat value={items.length} label={t.family.totalCases} />
+          <Stat value={items.length - closed} label={t.family.active} />
+          <Stat value={closed} label={t.family.closed} />
         </View>
 
         <View className="min-h-[48px] flex-row items-center rounded-lg border border-line px-4">
           <Feather name="search" size={18} color={colors.muted} />
           <TextInput
-            accessibilityLabel="Search cases"
-            placeholder="Search cases"
+            accessibilityLabel={t.family.searchCases}
+            placeholder={t.family.searchCases}
             placeholderTextColor={colors.muted}
             value={query}
             onChangeText={setQuery}
@@ -73,18 +71,21 @@ export default function Cases() {
         </View>
 
         <View className="mb-4 mt-2">
-          <UnderlineTabs tabs={FILTERS} active={filter} onChange={setFilter} />
+          <UnderlineTabs
+            tabs={FILTERS.map((key) => ({
+              key,
+              label: key === "all" ? t.family.all : key === "active" ? t.family.active : t.family.closed,
+            }))}
+            active={filter}
+            onChange={setFilter}
+          />
         </View>
 
         {visible.length === 0 ? (
           <EmptyState
             icon="folder"
-            title={items.length === 0 ? "No cases submitted yet" : "No matching cases"}
-            message={
-              items.length === 0
-                ? "Your submitted cases and their progress will appear here."
-                : "Try a different search or filter."
-            }
+            title={items.length === 0 ? t.family.noCases : t.family.noMatch}
+            message={items.length === 0 ? t.family.noCasesBody : t.family.noMatchBody}
           />
         ) : (
           <View className="gap-3">
@@ -96,7 +97,7 @@ export default function Cases() {
       </ListState>
 
       <Button
-        label="Submit a new case"
+        label={t.family.submitNew}
         icon="plus"
         onPress={() => router.push("/new-case")}
         className="mt-5"

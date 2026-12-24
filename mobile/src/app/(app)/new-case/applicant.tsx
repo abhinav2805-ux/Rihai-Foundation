@@ -11,12 +11,14 @@ import { Notice, PageIntro } from "@/components/ui/display";
 import { TextField, VerifiedBadge } from "@/components/ui/fields";
 import { useCaseDraft } from "@/context/case-draft";
 import { useSession } from "@/context/session";
+import { useT } from "@/i18n";
 import { colors } from "@/theme/colors";
 import { maskPhone } from "@/utils/format";
 
 /** CL-08 */
 export default function ApplicantDetails() {
   const { session } = useSession();
+  const t = useT();
   const { draft, update, save } = useCaseDraft();
   const profile = session?.profile;
   // The case is registered under the account name, so it is not edited here.
@@ -55,71 +57,71 @@ export default function ApplicantDetails() {
     <CaseStep step={1}>
       <PageIntro
         icon={<Feather name="user" size={32} color={colors.ink} />}
-        title="Applicant details"
-        subtitle="Verify or update your contact information as the case applicant."
+        title={t.family.applicantTitle}
+        subtitle={t.family.applicantSubtitle}
       />
 
       <Notice
         icon="shield"
         boxed
-        text="Pre-filled from your account profile. To change your name, use Edit profile."
+        text={t.family.applicantPrefill}
       />
 
       <View className="my-5 flex-row items-center justify-between rounded-lg bg-subtle p-4">
         <View className="flex-1">
           <AppText size="micro" tone="muted" className="uppercase tracking-wider">
-            Applicant representation
+            {t.family.representation}
           </AppText>
           <AppText weight="semibold">
-            {forSelf ? "Self (Primary Beneficiary)" : "On behalf of another person"}
+            {forSelf ? t.family.selfBeneficiary : t.family.onBehalf}
           </AppText>
         </View>
         <View className="rounded bg-ink px-2 py-1">
           <AppText size="micro" tone="inverse">
-            Confirmed
+            {t.family.confirmed}
           </AppText>
         </View>
       </View>
 
       <TextField
-        label="Full name"
+        label={t.family.fullName}
         required
         value={fullName}
         locked
       />
       <TextField
-        label="Mobile number"
+        label={t.family.mobileNumber}
         required
         value={maskPhone(session?.phone ?? "")}
         locked
         trailing={<VerifiedBadge />}
-        helper="Registered phone number used for judicial notifications & SMS alerts."
+        helper={t.family.phoneHelper}
       />
       <TextField
-        label="Alternate contact number"
+        label={t.family.alternatePhone}
         optional
         prefix="+91"
-        placeholder="10-digit number"
+        placeholder={t.family.tenDigit}
         keyboardType="number-pad"
         maxLength={10}
         value={alternatePhone}
         onChangeText={(text) => setAlternatePhone(text.replace(/\D/g, ""))}
         error={
           badAlternate && alternatePhone.length === 10
-            ? "Enter a valid Indian mobile number."
+            ? t.phoneField.invalid
             : undefined
         }
       />
       <LocationFields state={location.state} district={location.district} onChange={setLocation} />
 
       <Button
-        label={forSelf ? "Continue to Incident Details" : "Continue"}
+        label={forSelf ? t.family.continueIncident : t.common.continue}
         trailingIcon="arrow-right"
         onPress={next}
         disabled={!valid}
         className="mt-3"
       />
-      <TextButton label="Save draft and exit" tone="muted" onPress={saveAndExit} className="mt-2" />
+      <TextButton label={t.family.saveDraft} tone="muted" onPress={saveAndExit} className="mt-2" />
     </CaseStep>
   );
 }

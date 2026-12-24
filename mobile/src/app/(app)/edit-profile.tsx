@@ -9,12 +9,14 @@ import { ErrorText, Notice, PageIntro } from "@/components/ui/display";
 import { TextField, VerifiedBadge } from "@/components/ui/fields";
 import { BackHeader, goBack, Screen } from "@/components/ui/screen";
 import { useSession } from "@/context/session";
+import { useT } from "@/i18n";
 import { updateProfile } from "@/services/profile";
 import { initials, maskPhone } from "@/utils/format";
 
 /** CL-06 */
 export default function EditProfile() {
   const { session, setProfile } = useSession();
+  const t = useT();
   const profile = session?.profile;
   const [fullName, setFullName] = useState(profile?.fullName ?? "");
   const [location, setLocation] = useState({
@@ -42,35 +44,35 @@ export default function EditProfile() {
       await setProfile(saved);
       goBack();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not save your changes.");
+      setError(cause instanceof Error ? cause.message : t.errors.generic);
       setSaving(false);
     }
   }
 
   return (
     <Screen header={<BackHeader />}>
-      <PageIntro title="Edit profile" subtitle="Keep your personal information up to date." />
+      <PageIntro title={t.family.editProfileTitle} subtitle={t.family.editProfileSubtitle} />
 
       <View className="mb-5 h-20 w-20 items-center justify-center self-center rounded-full bg-subtle">
         <AppText size="title">{initials(fullName)}</AppText>
       </View>
 
       <TextField
-        label="Full name"
+        label={t.family.fullName}
         required
-        placeholder="Legal full name"
+        placeholder={t.family.legalName}
         autoCapitalize="words"
         value={fullName}
         onChangeText={setFullName}
       />
       <TextField
-        label="Mobile number"
+        label={t.family.mobileNumber}
         value={maskPhone(session?.phone ?? "")}
         locked
         trailing={<VerifiedBadge />}
       />
       <TextButton
-        label="Change mobile number"
+        label={t.family.changeNumber}
         underline
         onPress={() => router.push("/info/change-number")}
         className="-mt-5 mb-3 self-start"
@@ -79,19 +81,19 @@ export default function EditProfile() {
       <Notice
         icon="info"
         boxed
-        text="Updating your profile location will not change the jurisdiction of your existing cases."
+        text={t.family.locationNote}
       />
 
       <View className="mt-6">
         <ErrorText message={error} />
         <Button
-          label="Save changes"
+          label={t.family.saveChanges}
           icon="check"
           onPress={save}
           disabled={!changed || !valid}
           loading={saving}
         />
-        <TextButton label="Cancel" tone="muted" onPress={goBack} className="mt-2" />
+        <TextButton label={t.logout.cancel} tone="muted" onPress={goBack} className="mt-2" />
       </View>
     </Screen>
   );

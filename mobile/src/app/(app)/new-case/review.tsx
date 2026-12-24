@@ -12,6 +12,7 @@ import { useCaseDraft } from "@/context/case-draft";
 import { listCaseTypes, submitCase } from "@/services/cases";
 import { useSession } from "@/context/session";
 import { useRemoteList } from "@/hooks/use-remote-list";
+import { useT } from "@/i18n";
 import { colors } from "@/theme/colors";
 import type { Attachment } from "@/types";
 
@@ -30,6 +31,7 @@ function Row({ label, value }: { label: string; value: string }) {
 export default function ReviewCase() {
   const { draft, update, save, clear } = useCaseDraft();
   const { language } = useSession();
+  const t = useT();
   const { items: caseTypes } = useRemoteList(listCaseTypes);
   const chosen = caseTypes.find((type) => type.code === draft.incident?.caseType);
   const caseTypeName = chosen ? (language === "hi" ? chosen.nameHi : chosen.nameEn) : "";
@@ -54,7 +56,7 @@ export default function ReviewCase() {
       router.push({ pathname: "/case/[id]", params: { id: created.id, submitted: "1" } });
       await clear();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not submit your case.");
+      setError(cause instanceof Error ? cause.message : t.family.submitFailed);
       setSubmitting(false);
     }
   }
@@ -63,28 +65,28 @@ export default function ReviewCase() {
     <CaseStep step={3}>
       <PageIntro
         icon={<Feather name="check-square" size={32} color={colors.ink} />}
-        title="Review and submit"
-        subtitle="Check the details. Use the back arrow to change anything."
+        title={t.family.reviewTitle}
+        subtitle={t.family.reviewSubtitle}
       />
 
       <View className="border-t border-line">
         <Row
-          label="Person needing assistance"
+          label={t.family.personNeeding}
           value={forSelf ? applicant.fullName : (beneficiary?.fullName ?? "")}
         />
-        <Row label="Type of case" value={caseTypeName} />
-        <Row label="District" value={`${incident.district}, ${incident.state}`} />
-        <Row label="Police station" value={incident.policeStation} />
-        <Row label="FIR number" value={incident.firNumber} />
-        <Row label="Sections" value={incident.sections} />
-        <Row label="Court name" value={incident.courtName} />
-        <Row label="Case number" value={incident.courtCaseNo} />
-        <Row label="CNR number" value={incident.cnrNumber} />
-        <Row label="Next date" value={incident.nextDate} />
-        <Row label="What happened" value={incident.description} />
+        <Row label={t.family.caseType} value={caseTypeName} />
+        <Row label={t.family.district} value={`${incident.district}, ${incident.state}`} />
+        <Row label={t.family.policeStation} value={incident.policeStation} />
+        <Row label={t.family.firNumber} value={incident.firNumber} />
+        <Row label={t.family.sections} value={incident.sections} />
+        <Row label={t.family.courtName} value={incident.courtName} />
+        <Row label={t.family.caseNumber} value={incident.courtCaseNo} />
+        <Row label={t.family.cnr} value={incident.cnrNumber} />
+        <Row label={t.family.nextDate} value={incident.nextDate} />
+        <Row label={t.family.whatHappened} value={incident.description} />
       </View>
 
-      <SectionLabel>Documents (optional)</SectionLabel>
+      <SectionLabel>{t.family.documentsOptional}</SectionLabel>
       <AttachmentPicker
         files={files}
         keepForDraft
@@ -95,9 +97,9 @@ export default function ReviewCase() {
       />
 
       <ErrorText message={error} />
-      <Button label="Submit case" icon="send" onPress={submit} loading={submitting} />
+      <Button label={t.family.submit} icon="send" onPress={submit} loading={submitting} />
       <TextButton
-        label="Save draft and exit"
+        label={t.family.saveDraft}
         tone="muted"
         onPress={async () => {
           await save(update({ documents: files.map(({ file: _file, ...rest }) => rest) }));

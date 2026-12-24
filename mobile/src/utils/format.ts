@@ -31,20 +31,28 @@ export function formatTime(iso: string) {
 }
 
 /** "Today", "Yesterday" or the date. */
-export function dayLabel(iso: string) {
+export function dayLabel(iso: string, today = "Today", yesterday = "Yesterday") {
   const startOfDay = (date: Date) =>
     new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
   const days = Math.round((startOfDay(new Date()) - startOfDay(new Date(iso))) / 86_400_000);
-  if (days === 0) return "Today";
-  if (days === 1) return "Yesterday";
+  if (days === 0) return today;
+  if (days === 1) return yesterday;
   return formatDate(iso);
 }
 
-export function timeAgo(iso: string) {
-  if (dayLabel(iso) !== "Today") return formatTime(iso);
+export function timeAgo(
+  iso: string,
+  labels: { today: string; justNow: string; minutesAgo: (count: number) => string; hoursAgo: (count: number) => string } = {
+    today: "Today",
+    justNow: "Just now",
+    minutesAgo: (count) => `${count} minute${count === 1 ? "" : "s"} ago`,
+    hoursAgo: (count) => `${count} hour${count === 1 ? "" : "s"} ago`,
+  }
+) {
+  if (dayLabel(iso, labels.today) !== labels.today) return formatTime(iso);
   const minutes = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60_000));
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes} minute${minutes === 1 ? "" : "s"} ago`;
+  if (minutes < 1) return labels.justNow;
+  if (minutes < 60) return labels.minutesAgo(minutes);
   const hours = Math.floor(minutes / 60);
-  return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  return labels.hoursAgo(hours);
 }

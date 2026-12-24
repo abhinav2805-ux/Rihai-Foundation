@@ -4,14 +4,15 @@ import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText } from "@/components/ui/app-text";
+import { useT } from "@/i18n";
 import { colors } from "@/theme/colors";
 
-const TABS: Record<string, { label: string; icon: keyof typeof Feather.glyphMap }> = {
-  home: { label: "Home", icon: "home" },
-  cases: { label: "My Cases", icon: "folder" },
-  new: { label: "New Case", icon: "plus-square" },
-  updates: { label: "Updates", icon: "bell" },
-  profile: { label: "Profile", icon: "user" },
+const TABS: Record<string, { label: "home" | "myCases" | "newCase" | "updates" | "profile"; icon: keyof typeof Feather.glyphMap }> = {
+  home: { label: "home", icon: "home" },
+  cases: { label: "myCases", icon: "folder" },
+  new: { label: "newCase", icon: "plus-square" },
+  updates: { label: "updates", icon: "bell" },
+  profile: { label: "profile", icon: "user" },
 };
 
 type TabBarProps = {
@@ -21,6 +22,7 @@ type TabBarProps = {
 
 export function TabBar({ state, navigateToTab }: TabBarProps) {
   const insets = useSafeAreaInsets();
+  const t = useT();
 
   return (
     <View
@@ -52,7 +54,7 @@ export function TabBar({ state, navigateToTab }: TabBarProps) {
               className="mt-1"
               numberOfLines={1}
             >
-              {tab.label}
+              {t.family[tab.label]}
             </AppText>
             <View className={`mt-1 h-0.5 w-6 ${active ? "bg-ink" : "bg-transparent"}`} />
           </Pressable>

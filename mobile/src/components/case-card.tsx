@@ -3,8 +3,8 @@ import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 
 import { AppText } from "@/components/ui/app-text";
-import { CASE_STATUS_LABELS } from "@/constants/options";
 import { useSession } from "@/context/session";
+import { useT } from "@/i18n";
 import { colors } from "@/theme/colors";
 import type { LegalCase } from "@/types";
 import { formatDate } from "@/utils/format";
@@ -16,7 +16,14 @@ export function StatusBadge({
   status: LegalCase["status"];
   hasAdvocate: boolean;
 }) {
-  const label = CASE_STATUS_LABELS[status];
+  const t = useT();
+  const labels = {
+    submitted: t.family.statusSubmitted,
+    under_review: t.family.statusReview,
+    advocate_appointed: t.family.statusProgress,
+    closed: t.family.statusClosed,
+  };
+  const label = labels[status];
 
   return (
     <View className="rounded bg-subtle px-2 py-1">
@@ -29,6 +36,7 @@ export function StatusBadge({
 
 export function CaseCard({ item }: { item: LegalCase }) {
   const { language } = useSession();
+  const t = useT();
   return (
     <Pressable
       accessibilityRole="button"
@@ -45,17 +53,17 @@ export function CaseCard({ item }: { item: LegalCase }) {
         {language === "hi" && item.titleHi ? item.titleHi : item.title}
       </AppText>
       <AppText size="small" tone="secondary">
-        For: {item.beneficiaryName}
+        {t.family.forPerson(item.beneficiaryName)}
       </AppText>
       <View className="mt-2 flex-row items-center">
         <Feather name="calendar" size={14} color={colors.muted} />
         <AppText size="caption" tone="muted" className="ml-2">
-          Submitted: {formatDate(item.submittedAt)}
+          {t.family.submitted}: {formatDate(item.submittedAt)}
         </AppText>
       </View>
       <View className="mt-3 flex-row items-center justify-between border-t border-line pt-3">
         <AppText size="small" weight="medium">
-          View case details
+          {t.family.viewDetails}
         </AppText>
         <Feather name="arrow-right" size={18} color={colors.ink} />
       </View>

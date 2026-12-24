@@ -11,6 +11,7 @@ import { SelectField, TextField } from "@/components/ui/fields";
 import { useCaseDraft } from "@/context/case-draft";
 import { useSession } from "@/context/session";
 import { useRemoteList } from "@/hooks/use-remote-list";
+import { useT } from "@/i18n";
 import { listCaseTypes } from "@/services/cases";
 import { colors } from "@/theme/colors";
 import type { CaseDraft } from "@/types";
@@ -22,6 +23,7 @@ const MAX_DESCRIPTION = 5000;
 export default function IncidentDetails() {
   const { draft, update, save } = useCaseDraft();
   const { language } = useSession();
+  const t = useT();
   const { items: caseTypes, isLoading, error, reload } = useRemoteList(listCaseTypes);
   const [form, setForm] = useState<Incident>(
     () => ({
@@ -69,15 +71,15 @@ export default function IncidentDetails() {
     <CaseStep step={2}>
       <PageIntro
         icon={<Feather name="file-text" size={32} color={colors.ink} />}
-        title="Incident details"
-        subtitle="Tell us what happened and where the case is."
+        title={t.family.incidentTitle}
+        subtitle={t.family.incidentSubtitle}
       />
 
       <ListState isLoading={isLoading} error={error} onRetry={reload}>
         <SelectField
-          label="Type of case"
+          label={t.family.caseType}
           required
-          placeholder="Select the type of case"
+          placeholder={t.family.selectCaseType}
           value={form.caseType}
           options={caseTypes.map((type) => ({
             value: type.code,
@@ -99,9 +101,9 @@ export default function IncidentDetails() {
         required={criminal}
       />
       <TextField
-        label="What happened?"
+        label={t.family.whatHappened}
         required
-        placeholder="Describe the matter in your own words"
+        placeholder={t.family.describe}
         multiline
         maxLength={MAX_DESCRIPTION}
         style={{ fontSize: 16, minHeight: 120, textAlignVertical: "top" }}
@@ -110,45 +112,45 @@ export default function IncidentDetails() {
         helperRight={`${form.description.length}/${MAX_DESCRIPTION}`}
       />
       <TextField
-        label="FIR number"
+        label={t.family.firNumber}
         optional
-        placeholder="For example 123/2026"
+        placeholder={t.family.firPlaceholder}
         maxLength={60}
         value={form.firNumber}
         onChangeText={(firNumber) => set({ firNumber })}
       />
       <TextField
-        label="Sections"
+        label={t.family.sections}
         optional
-        placeholder="For example BNS 318(4)"
+        placeholder={t.family.sectionsPlaceholder}
         maxLength={300}
         value={form.sections}
         onChangeText={(sections) => set({ sections })}
       />
       <TextField
-        label="Court name"
+        label={t.family.courtName}
         optional
-        placeholder="If the matter is already in court"
+        placeholder={t.family.courtPlaceholder}
         maxLength={200}
         value={form.courtName}
         onChangeText={(courtName) => set({ courtName })}
       />
       <TextField
-        label="Case number"
+        label={t.family.caseNumber}
         optional
         maxLength={100}
         value={form.courtCaseNo}
         onChangeText={(courtCaseNo) => set({ courtCaseNo })}
       />
       <TextField
-        label="CNR number"
+        label={t.family.cnr}
         optional
         maxLength={30}
         value={form.cnrNumber}
         onChangeText={(cnrNumber) => set({ cnrNumber })}
       />
       <TextField
-        label="Next date"
+        label={t.family.nextDate}
         optional
         placeholder="YYYY-MM-DD"
         maxLength={10}
@@ -157,13 +159,13 @@ export default function IncidentDetails() {
       />
 
       <Button
-        label="Continue to Review"
+        label={t.family.continueReview}
         trailingIcon="arrow-right"
         onPress={next}
         disabled={!valid}
         className="mt-3"
       />
-      <TextButton label="Save draft and exit" tone="muted" onPress={saveAndExit} className="mt-2" />
+      <TextButton label={t.family.saveDraft} tone="muted" onPress={saveAndExit} className="mt-2" />
     </CaseStep>
   );
 }

@@ -53,7 +53,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 
 ## 6. Hindi
 
-- [ ] Translate the remaining screens
+- [~] Translate the remaining screens (`feature/25-hindi`). Terms section bodies stay in English until the foundation supplies Hindi legal text.
 
 ## 7. New features
 

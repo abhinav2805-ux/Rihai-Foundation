@@ -6,64 +6,43 @@ import { PrivacyPoints } from "@/components/privacy-points";
 import { AppText } from "@/components/ui/app-text";
 import { EmptyState, PageIntro } from "@/components/ui/display";
 import { BackHeader, Screen } from "@/components/ui/screen";
-import { FEATURES } from "@/constants/options";
+import { useT } from "@/i18n";
 import { colors } from "@/theme/colors";
 
-type Topic = {
-  title: string;
-  subtitle: string;
-  /** Shown when the foundation has not supplied the content yet. */
-  pending?: string;
-};
-
-const TOPICS: Record<string, Topic> = {
-  "how-it-works": {
-    title: "How it works",
-    subtitle: "Understand the assistance process.",
-  },
-  choosing: {
-    title: "Need help choosing?",
-    subtitle:
-      "Choose “Case registration” to request support for yourself or a family member. Choose “I am an advocate” to help people as a legal professional.",
-  },
-  "privacy-policy": {
-    title: "Privacy Policy",
-    subtitle: "A summary of how your information is handled.",
-    pending: "The full Privacy Policy has not been published yet.",
-  },
-  "legal-awareness": {
-    title: "Legal awareness",
-    subtitle: "Understand your legal rights.",
-    pending: "Articles will appear here once they are published.",
-  },
-  help: {
-    title: "Help & Support",
-    subtitle: "Connect with our support team.",
-    pending: "Support contact details have not been published yet.",
-  },
-  advocate: {
-    title: "Advocate access",
-    subtitle: "Join the foundation and help people access legal assistance.",
-    pending: "Advocate registration is not available in the app yet.",
-  },
-  "notification-settings": {
-    title: "Case notification alerts",
-    subtitle: "Alerts about your cases.",
-    pending: "Push notifications are not set up yet. Check the Updates tab for case news.",
-  },
-  "change-number": {
-    title: "Change mobile number",
-    subtitle: "Your mobile number is how you sign in.",
-    pending: "Changing your number is not available yet.",
-  },
-};
-
 export default function Info() {
+  const t = useT();
   const { topic } = useLocalSearchParams<{ topic: string }>();
-  const content = TOPICS[topic] ?? {
-    title: "Not found",
-    subtitle: "This page does not exist.",
+  const topics: Record<string, { title: string; subtitle: string; pending?: string }> = {
+    "how-it-works": { title: t.family.howItWorks, subtitle: t.family.howItWorksSubtitle },
+    choosing: { title: t.family.choosingTitle, subtitle: t.family.choosingBody },
+    "privacy-policy": {
+      title: t.family.privacyPolicy,
+      subtitle: t.family.privacySummary,
+      pending: t.family.privacyPending,
+    },
+    "legal-awareness": {
+      title: t.family.legalAwareness,
+      subtitle: t.family.awarenessSubtitle,
+      pending: t.family.awarenessPending,
+    },
+    help: { title: t.family.helpSupport, subtitle: t.family.helpSubtitle, pending: t.family.helpPending },
+    advocate: {
+      title: t.family.advocateAccess,
+      subtitle: t.family.advocateAccessBody,
+      pending: t.family.advocatePending,
+    },
+    "notification-settings": {
+      title: t.family.alerts,
+      subtitle: t.family.alertsBody,
+      pending: t.family.alertsPending,
+    },
+    "change-number": {
+      title: t.family.changeNumber,
+      subtitle: t.family.changeNumberBody,
+      pending: t.family.changeNumberPending,
+    },
   };
+  const content = topics[topic] ?? { title: t.family.notFound, subtitle: t.family.notFoundBody };
 
   return (
     <Screen header={<BackHeader />}>
@@ -71,9 +50,9 @@ export default function Info() {
 
       {topic === "how-it-works" ? (
         <View className="gap-6">
-          {FEATURES.map((feature, index) => (
+          {t.welcome.features.map((feature, index) => (
             <View key={feature.title} className="flex-row">
-              <Feather name={feature.icon} size={24} color={colors.ink} />
+              <Feather name={index === 0 ? "file-text" : index === 1 ? "users" : "git-commit"} size={24} color={colors.ink} />
               <View className="ml-4 flex-1">
                 <AppText weight="semibold">
                   {index + 1}. {feature.title}
@@ -94,7 +73,7 @@ export default function Info() {
       ) : null}
 
       {content.pending ? (
-        <EmptyState icon="clock" title="Coming soon" message={content.pending} />
+        <EmptyState icon="clock" title={t.family.comingSoon} message={content.pending} />
       ) : null}
     </Screen>
   );

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { TextButton } from "@/components/ui/button";
 import { SelectField, TextField } from "@/components/ui/fields";
+import { useT } from "@/i18n";
 import { listPoliceStations } from "@/services/locations";
 
 const NOT_LISTED = "__not_listed__";
@@ -16,6 +17,7 @@ type Props = {
 
 /** A list of the district's police stations, with typing as the fallback. */
 export function PoliceStationField({ state, district, value, onChange, required = true }: Props) {
+  const t = useT();
   const key = `${state}|${district}`;
   const [loaded, setLoaded] = useState<{ key: string; stations: string[] } | null>(null);
   const [typing, setTyping] = useState(false);
@@ -39,12 +41,12 @@ export function PoliceStationField({ state, district, value, onChange, required 
   if (!manual) {
     return (
       <SelectField
-        label="Police station"
+        label={t.family.policeStation}
         required={required}
         value={value}
-        placeholder="Select the police station"
+        placeholder={t.family.policeStationPlaceholder}
         options={[
-          { value: NOT_LISTED, label: "Not in this list" },
+          { value: NOT_LISTED, label: t.family.notInList },
           ...stations.map((name) => ({ value: name, label: name })),
         ]}
         onChange={(next) => {
@@ -60,17 +62,17 @@ export function PoliceStationField({ state, district, value, onChange, required 
   return (
     <>
       <TextField
-        label="Police station"
+        label={t.family.policeStation}
         required={required}
-        placeholder="Police station or area"
+        placeholder={t.family.policeArea}
         maxLength={120}
         value={value}
         onChangeText={onChange}
-        helper="If you do not know it, enter the area or village."
+        helper={t.family.policeHelper}
       />
       {stations.length > 0 ? (
         <TextButton
-          label="Choose from the list"
+          label={t.family.chooseFromList}
           underline
           className="-mt-4 mb-3 self-start"
           onPress={() => {

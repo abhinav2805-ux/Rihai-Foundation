@@ -26,6 +26,29 @@ export const PRIVACY_POINTS = [
   },
 ] as const;
 
+export const PRIVACY_POINTS_HI = [
+  {
+    icon: "user",
+    title: "व्यक्तिगत जानकारी",
+    body: "खाते की पुष्टि और सहायता के लिए।",
+  },
+  {
+    icon: "file-text",
+    title: "मामले की जानकारी और दस्तावेज़",
+    body: "आपके मामले की समीक्षा और प्रबंधन के लिए।",
+  },
+  {
+    icon: "users",
+    title: "जानकारी साझा करना",
+    body: "अधिकृत टीम सदस्यों और संबंधित कानूनी पेशेवरों के साथ।",
+  },
+  {
+    icon: "shield",
+    title: "आपके गोपनीयता अधिकार",
+    body: "लागू नियमों के अधीन पहुँच, सुधार या हटाने का अनुरोध।",
+  },
+] as const;
+
 export const TERMS_VERSION = "1.0";
 export const TERMS_EFFECTIVE_DATE = "October 24, 2024";
 

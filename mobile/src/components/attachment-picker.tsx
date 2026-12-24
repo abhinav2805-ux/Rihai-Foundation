@@ -5,6 +5,7 @@ import { Pressable, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { TextButton } from "@/components/ui/button";
 import { ErrorText } from "@/components/ui/display";
+import { useT } from "@/i18n";
 import { MAX_FILES, pickDocuments } from "@/services/files";
 import { colors } from "@/theme/colors";
 import type { Attachment } from "@/types";
@@ -18,6 +19,7 @@ export function AttachmentPicker({
   onChange: (files: Attachment[]) => void;
   keepForDraft?: boolean;
 }) {
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
 
   async function add() {
@@ -26,7 +28,7 @@ export function AttachmentPicker({
       setError(result.error);
       onChange(result.files);
     } catch {
-      setError("Could not open your files.");
+      setError(t.family.couldNotPick);
     }
   }
 
@@ -43,7 +45,7 @@ export function AttachmentPicker({
           </AppText>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Remove ${file.name}`}
+            accessibilityLabel={t.family.removeFile(file.name)}
             onPress={() => onChange(files.filter((_, at) => at !== index))}
             className="h-11 w-11 items-center justify-center active:opacity-60"
           >
@@ -52,10 +54,10 @@ export function AttachmentPicker({
         </View>
       ))}
       {files.length < MAX_FILES ? (
-        <TextButton label="Add photo or PDF" icon="paperclip" onPress={add} />
+        <TextButton label={t.family.addFile} icon="paperclip" onPress={add} />
       ) : null}
       <AppText size="caption" tone="muted" className="mb-3 text-center">
-        Up to {MAX_FILES} files, 5 MB each.
+        {t.family.fileLimits(MAX_FILES)}
       </AppText>
       <ErrorText message={error} />
     </View>

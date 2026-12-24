@@ -3,14 +3,16 @@ import { View } from "react-native";
 
 import { AppText } from "@/components/ui/app-text";
 import { TERMS_EFFECTIVE_DATE, TERMS_SECTIONS, TERMS_VERSION } from "@/constants/legal";
+import { useT } from "@/i18n";
 import { colors } from "@/theme/colors";
 
 export function TermsBody({ subtitle }: { subtitle: string }) {
+  const t = useT();
   return (
     <>
       <Feather name="file-text" size={32} color={colors.ink} />
       <AppText size="title" className="mt-3" accessibilityRole="header">
-        Terms & Conditions
+        {t.family.termsTitle}
       </AppText>
       <AppText size="small" tone="secondary" className="mt-2">
         {subtitle}
@@ -18,10 +20,10 @@ export function TermsBody({ subtitle }: { subtitle: string }) {
 
       <View className="mt-5 flex-row justify-between border-y border-line py-3">
         <AppText size="caption" tone="muted">
-          Version {TERMS_VERSION}
+          {t.family.versionLabel(TERMS_VERSION)}
         </AppText>
         <AppText size="caption" tone="muted">
-          Effective date: {TERMS_EFFECTIVE_DATE}
+          {t.family.effective(TERMS_EFFECTIVE_DATE)}
         </AppText>
       </View>
 

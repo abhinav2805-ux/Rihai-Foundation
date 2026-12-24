@@ -10,6 +10,7 @@ import { EmptyState, ListRow, ListState } from "@/components/ui/display";
 import { Screen } from "@/components/ui/screen";
 import { useSession } from "@/context/session";
 import { useRemoteList } from "@/hooks/use-remote-list";
+import { useT } from "@/i18n";
 import { listCases } from "@/services/cases";
 import { colors } from "@/theme/colors";
 import { firstName } from "@/utils/format";
@@ -17,24 +18,9 @@ import { firstName } from "@/utils/format";
 const RECENT_CASES = 2;
 
 const HELP_LINKS = [
-  {
-    icon: "book-open",
-    title: "Legal awareness",
-    subtitle: "Understand your legal rights",
-    href: "/info/legal-awareness",
-  },
-  {
-    icon: "check-circle",
-    title: "How it works",
-    subtitle: "Understand the assistance process",
-    href: "/info/how-it-works",
-  },
-  {
-    icon: "mic",
-    title: "Help & Support",
-    subtitle: "Connect with our support team",
-    href: "/info/help",
-  },
+  { icon: "book-open", title: "legalAwareness", subtitle: "legalAwarenessBody", href: "/info/legal-awareness" },
+  { icon: "check-circle", title: "howItWorks", subtitle: "howItWorksBody", href: "/info/how-it-works" },
+  { icon: "mic", title: "helpSupport", subtitle: "helpSupportBody", href: "/info/help" },
 ] as const satisfies readonly { href: Href; [key: string]: unknown }[];
 
 function HeaderIcon({ icon, label, href }: { icon: "bell" | "user"; label: string; href: Href }) {
@@ -53,6 +39,7 @@ function HeaderIcon({ icon, label, href }: { icon: "bell" | "user"; label: strin
 /** CL-02 */
 export default function Home() {
   const { session } = useSession();
+  const t = useT();
   const profile = session?.profile;
   const { items, isLoading, error, reload } = useRemoteList(listCases);
 
@@ -63,17 +50,17 @@ export default function Home() {
         <View className="h-16 flex-row items-center justify-between border-b border-line px-5">
           <Logo size={48} />
           <View className="flex-row">
-            <HeaderIcon icon="bell" label="Updates" href="/updates" />
-            <HeaderIcon icon="user" label="Profile" href="/profile" />
+            <HeaderIcon icon="bell" label={t.family.updates} href="/updates" />
+            <HeaderIcon icon="user" label={t.family.profile} href="/profile" />
           </View>
         </View>
       }
     >
       <AppText size="small" tone="muted" className="mt-5">
-        Welcome to Rihai Foundation
+        {t.family.welcome}
       </AppText>
       <AppText size="display" tone="ink" accessibilityRole="header">
-        Hello, {firstName(profile?.fullName ?? "")}.
+        {t.family.hello(firstName(profile?.fullName ?? ""))}
       </AppText>
       <View className="mt-2 flex-row items-center">
         <Feather name="map-pin" size={15} color={colors.secondary} />
@@ -85,14 +72,13 @@ export default function Home() {
       <View className="mt-5 rounded-xl bg-ink p-5">
         <Feather name="heart" size={24} color={colors.white} />
         <AppText size="heading" tone="inverse" className="mt-4">
-          Need legal assistance?
+          {t.family.needHelp}
         </AppText>
         <AppText size="small" tone="inverseMuted" className="mt-2">
-          Tell us about your situation. Our team will review your request and guide you on the next
-          steps.
+          {t.family.needHelpBody}
         </AppText>
         <Button
-          label="Submit a case"
+          label={t.family.submitCase}
           variant="inverse"
           trailingIcon="arrow-right"
           onPress={() => router.push("/new-case")}
@@ -101,15 +87,15 @@ export default function Home() {
       </View>
 
       <View className="mb-2 mt-5 flex-row items-center justify-between">
-        <AppText size="heading">My cases</AppText>
-        <TextButton label="View all" tone="muted" onPress={() => router.navigate("/cases")} />
+        <AppText size="heading">{t.family.myCasesTitle}</AppText>
+        <TextButton label={t.family.viewAll} tone="muted" onPress={() => router.navigate("/cases")} />
       </View>
       <ListState isLoading={isLoading} error={error} onRetry={reload}>
         {items.length === 0 ? (
           <EmptyState
             icon="folder"
-            title="No cases submitted yet"
-            message="Your submitted cases and their progress will appear here."
+            title={t.family.noCases}
+            message={t.family.noCasesBody}
           />
         ) : (
           <View className="gap-3">
@@ -121,15 +107,15 @@ export default function Home() {
       </ListState>
 
       <AppText size="heading" className="mb-3 mt-6">
-        How can we help?
+        {t.family.howCanWeHelp}
       </AppText>
       <View className="border-t border-line">
         {HELP_LINKS.map((link) => (
           <View key={link.title} className="-mx-4 border-b border-line">
             <ListRow
               icon={link.icon}
-              title={link.title}
-              subtitle={link.subtitle}
+              title={t.family[link.title]}
+              subtitle={t.family[link.subtitle]}
               onPress={() => router.push(link.href)}
             />
           </View>

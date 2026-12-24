@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, View } from "react-native";
 
 import { AppText } from "@/components/ui/app-text";
 import { TextButton } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { colors } from "@/theme/colors";
 
 type IconName = keyof typeof Feather.glyphMap;
@@ -84,6 +85,7 @@ export function ListState({
   onRetry: () => void;
   children: ReactNode;
 }) {
+  const t = useT();
   if (isLoading) {
     return (
       <View className="items-center py-10">
@@ -98,7 +100,7 @@ export function ListState({
         <AppText size="small" tone="secondary" className="my-3 text-center">
           {error}
         </AppText>
-        <TextButton label="Try again" icon="refresh-cw" onPress={onRetry} />
+        <TextButton label={t.common.tryAgain} icon="refresh-cw" onPress={onRetry} />
       </View>
     );
   }

@@ -4,11 +4,13 @@ import { FlatList, Modal, Pressable, TextInput, TextInputProps, View } from "rea
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText } from "@/components/ui/app-text";
+import { useT } from "@/i18n";
 import { colors } from "@/theme/colors";
 
 type LabelProps = { label: string; required?: boolean; optional?: boolean };
 
 function FieldLabel({ label, required, optional }: LabelProps) {
+  const t = useT();
   return (
     <View className="mb-2 flex-row justify-between">
       <AppText size="small" weight="medium">
@@ -17,7 +19,7 @@ function FieldLabel({ label, required, optional }: LabelProps) {
       </AppText>
       {optional ? (
         <AppText size="caption" tone="muted">
-          Optional
+          {t.family.optional}
         </AppText>
       ) : null}
     </View>
@@ -91,12 +93,14 @@ export function TextField({
   );
 }
 
-export function VerifiedBadge({ label = "Verified" }: { label?: string }) {
+export function VerifiedBadge({ label }: { label?: string }) {
+  const t = useT();
+  const text = label ?? t.common.verified;
   return (
     <View className="flex-row items-center">
       <Feather name="check" size={16} color={colors.ink} />
       <AppText size="small" weight="medium" className="ml-1">
-        {label}
+        {text}
       </AppText>
     </View>
   );

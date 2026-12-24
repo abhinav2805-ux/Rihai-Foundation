@@ -9,6 +9,7 @@ import { EmptyState, ErrorText, ListState, PageIntro, SectionLabel } from "@/com
 import { Screen } from "@/components/ui/screen";
 import { UnderlineTabs } from "@/components/ui/selection";
 import { useRemoteList } from "@/hooks/use-remote-list";
+import { useT } from "@/i18n";
 import {
   listNotifications,
   markAllNotificationsRead,
@@ -29,6 +30,7 @@ const ICONS: Record<NotificationType, keyof typeof Feather.glyphMap> = {
 };
 
 function NotificationRow({ item, onRead }: { item: AppNotification; onRead: () => void }) {
+  const t = useT();
   const { caseId } = item;
   const actionable = !!caseId || !item.read;
 
@@ -57,14 +59,14 @@ function NotificationRow({ item, onRead }: { item: AppNotification; onRead: () =
             {item.title}
           </AppText>
           {item.read ? null : (
-            <View accessibilityLabel="Unread" className="ml-2 h-1.5 w-1.5 rounded-full bg-ink" />
+            <View accessibilityLabel={t.family.unread} className="ml-2 h-1.5 w-1.5 rounded-full bg-ink" />
           )}
         </View>
         <AppText size="small" tone="secondary" className="mt-1">
           {item.message}
         </AppText>
         <AppText size="micro" tone="muted" className="mt-1">
-          {timeAgo(item.createdAt)}
+          {timeAgo(item.createdAt, t.family)}
         </AppText>
       </View>
       {caseId ? <Feather name="chevron-right" size={18} color={colors.muted} /> : null}
@@ -74,6 +76,7 @@ function NotificationRow({ item, onRead }: { item: AppNotification; onRead: () =
 
 /** CL-04 */
 export default function Updates() {
+  const t = useT();
   const { items, isLoading, error, reload } = useRemoteList(listNotifications);
   const [filter, setFilter] = useState<Filter>("all");
   const [markError, setMarkError] = useState<string | null>(null);
@@ -85,7 +88,7 @@ export default function Updates() {
 
   const days = new Map<string, AppNotification[]>();
   for (const item of visible) {
-    const day = dayLabel(item.createdAt);
+    const day = dayLabel(item.createdAt, t.family.today, t.family.yesterday);
     days.set(day, [...(days.get(day) ?? []), item]);
   }
 
@@ -95,27 +98,24 @@ export default function Updates() {
       await markAllNotificationsRead();
       await reload();
     } catch (cause) {
-      setMarkError(cause instanceof Error ? cause.message : "Could not update notifications.");
+      setMarkError(cause instanceof Error ? cause.message : t.errors.generic);
     }
   }
 
   return (
     <Screen tabbed>
       <View className="mt-4">
-        <PageIntro
-          title="Updates"
-          subtitle="Stay informed about your cases and important updates."
-        />
+        <PageIntro title={t.family.updatesTitle} subtitle={t.family.updatesSubtitle} />
       </View>
       {unread > 0 ? (
-        <TextButton label="Mark all as read" underline onPress={markAllRead} className="self-end" />
+        <TextButton label={t.family.markAllRead} underline onPress={markAllRead} className="self-end" />
       ) : null}
       <ErrorText message={markError} />
 
       <UnderlineTabs
         tabs={[
-          { key: "all", label: "All" },
-          { key: "unread", label: unread ? `Unread (${unread})` : "Unread" },
+          { key: "all", label: t.family.all },
+          { key: "unread", label: unread ? t.family.unreadCount(unread) : t.family.unread },
         ]}
         active={filter}
         onChange={setFilter}
@@ -127,8 +127,8 @@ export default function Updates() {
             <View className="mt-4">
               <EmptyState
                 icon="bell"
-                title={filter === "unread" ? "You're all caught up" : "No updates yet"}
-                message="Updates about your cases will appear here."
+                title={filter === "unread" ? t.family.caughtUp : t.family.noUpdates}
+                message={t.family.noUpdatesBody}
               />
             </View>
           ) : (
