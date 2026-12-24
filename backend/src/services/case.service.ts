@@ -285,7 +285,11 @@ export async function caseDetail(auth: Auth, ref: string) {
     `select min(hearing_date) as d from case_updates where case_id = $1 and ($2 or visible_to_family) and hearing_date >= ${TODAY}`,
     [row.id, viewer !== "family"]
   );
-  const sensitive = (await one<{ is_sensitive: boolean }>("select is_sensitive from case_types where code = $1", [row.case_type]))!.is_sensitive;
+  const type = (await one<{ is_sensitive: boolean; name_en: string; name_hi: string }>(
+    "select is_sensitive, name_en, name_hi from case_types where code = $1",
+    [row.case_type]
+  ))!;
+  const sensitive = type.is_sensitive;
   const trainee = viewer === "trainee";
   const seesName = viewer === "staff" || viewer === "family" || viewer === "advocate" || (viewer === "volunteer" && !sensitive);
   return {
@@ -295,6 +299,8 @@ export async function caseDetail(auth: Auth, ref: string) {
       status: row.status,
       appStatus: appStatus(row.status),
       caseType: row.case_type,
+      caseTypeName: type.name_en,
+      caseTypeNameHi: type.name_hi,
       state: row.state,
       district: row.district,
       policeStation: trainee ? null : row.police_station_text,

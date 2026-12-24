@@ -4,6 +4,7 @@ import { Pressable, View } from "react-native";
 
 import { AppText } from "@/components/ui/app-text";
 import { CASE_STATUS_LABELS } from "@/constants/options";
+import { useSession } from "@/context/session";
 import { colors } from "@/theme/colors";
 import type { LegalCase } from "@/types";
 import { formatDate } from "@/utils/format";
@@ -29,6 +30,7 @@ export function StatusBadge({
 }
 
 export function CaseCard({ item }: { item: LegalCase }) {
+  const { language } = useSession();
   return (
     <Pressable
       accessibilityRole="button"
@@ -42,7 +44,7 @@ export function CaseCard({ item }: { item: LegalCase }) {
         <StatusBadge status={item.status} hasAdvocate={!!item.advocate} />
       </View>
       <AppText weight="semibold" className="mt-2">
-        {item.title}
+        {language === "hi" && item.titleHi ? item.titleHi : item.title}
       </AppText>
       <AppText size="small" tone="secondary">
         For: {item.beneficiaryName}

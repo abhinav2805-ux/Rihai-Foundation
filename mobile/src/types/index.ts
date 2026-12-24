@@ -61,6 +61,7 @@ export type LegalCase = {
   /** Human readable case number. */
   reference: string;
   title: string;
+  titleHi?: string;
   beneficiaryName: string;
   /** ISO 8601 date. */
   submittedAt: string;
@@ -151,6 +152,8 @@ export type CaseDetail = {
     status: string;
     appStatus: CaseStatus;
     caseType: string;
+    caseTypeName: string;
+    caseTypeNameHi: string;
     state: string;
     district: string;
     policeStation: string | null;

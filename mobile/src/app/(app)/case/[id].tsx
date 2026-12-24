@@ -15,6 +15,7 @@ import {
   SectionLabel,
 } from "@/components/ui/display";
 import { BackHeader, Screen } from "@/components/ui/screen";
+import { useSession } from "@/context/session";
 import { useRemoteList } from "@/hooks/use-remote-list";
 import { getCase, uploadCaseDocuments } from "@/services/cases";
 import { openDocument } from "@/services/files";
@@ -67,6 +68,7 @@ function FileRow({ file, caseRef }: { file: CaseFile; caseRef: string }) {
 }
 
 function Details({ data, onChanged }: { data: CaseDetail; onChanged: () => void }) {
+  const { language } = useSession();
   const { caseInfo, advocate, nextHearing, updates, documents } = data;
   const [files, setFiles] = useState<Attachment[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -105,7 +107,7 @@ function Details({ data, onChanged }: { data: CaseDetail; onChanged: () => void 
         <StatusBadge status={caseInfo.appStatus} hasAdvocate={!!advocate} />
       </View>
       <AppText size="title" className="mb-5 mt-2" accessibilityRole="header">
-        {caseInfo.caseType}
+        {language === "hi" ? caseInfo.caseTypeNameHi : caseInfo.caseTypeName}
       </AppText>
 
       <View className="rounded-xl border border-line">

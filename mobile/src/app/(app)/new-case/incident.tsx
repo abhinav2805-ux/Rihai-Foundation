@@ -9,6 +9,7 @@ import { Button, TextButton } from "@/components/ui/button";
 import { ListState, PageIntro } from "@/components/ui/display";
 import { SelectField, TextField } from "@/components/ui/fields";
 import { useCaseDraft } from "@/context/case-draft";
+import { useSession } from "@/context/session";
 import { useRemoteList } from "@/hooks/use-remote-list";
 import { listCaseTypes } from "@/services/cases";
 import { colors } from "@/theme/colors";
@@ -20,6 +21,7 @@ const MAX_DESCRIPTION = 5000;
 
 export default function IncidentDetails() {
   const { draft, update, save } = useCaseDraft();
+  const { language } = useSession();
   const { items: caseTypes, isLoading, error, reload } = useRemoteList(listCaseTypes);
   const [form, setForm] = useState<Incident>(
     () =>
@@ -71,7 +73,10 @@ export default function IncidentDetails() {
           required
           placeholder="Select the type of case"
           value={form.caseType}
-          options={caseTypes.map((type) => ({ value: type.code, label: type.nameEn }))}
+          options={caseTypes.map((type) => ({
+            value: type.code,
+            label: language === "hi" ? type.nameHi : type.nameEn,
+          }))}
           onChange={(caseType) => set({ caseType })}
         />
       </ListState>

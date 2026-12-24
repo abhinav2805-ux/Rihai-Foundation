@@ -213,7 +213,7 @@ Returns: `[{id, reference, title, beneficiaryName, submittedAt, status, statusLa
 ### One matter
 `GET /api/cases/{{caseId}}` · login: Family · success 200
 
-Returns: `{caseInfo, advocate, nextHearing, updates[], documents[]}`. `{{caseId}}` may be the case number or the id
+Returns: `{caseInfo, advocate, nextHearing, updates[], documents[]}`. `caseInfo` includes `caseType` (the code) and `caseTypeName` / `caseTypeNameHi`. `{{caseId}}` may be the case number or the id
 
 ### Add documents to a matter
 `POST /api/cases/{{caseId}}/documents` · login: Family · success 201

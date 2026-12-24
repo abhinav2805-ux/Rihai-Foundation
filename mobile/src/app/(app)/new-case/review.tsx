@@ -9,7 +9,9 @@ import { AppText } from "@/components/ui/app-text";
 import { Button, TextButton } from "@/components/ui/button";
 import { ErrorText, PageIntro, SectionLabel } from "@/components/ui/display";
 import { useCaseDraft } from "@/context/case-draft";
-import { submitCase } from "@/services/cases";
+import { listCaseTypes, submitCase } from "@/services/cases";
+import { useSession } from "@/context/session";
+import { useRemoteList } from "@/hooks/use-remote-list";
 import { colors } from "@/theme/colors";
 import type { Attachment } from "@/types";
 
@@ -27,6 +29,10 @@ function Row({ label, value }: { label: string; value: string }) {
 
 export default function ReviewCase() {
   const { draft, save, clear } = useCaseDraft();
+  const { language } = useSession();
+  const { items: caseTypes } = useRemoteList(listCaseTypes);
+  const chosen = caseTypes.find((type) => type.code === draft.incident?.caseType);
+  const caseTypeName = chosen ? (language === "hi" ? chosen.nameHi : chosen.nameEn) : "";
   const [files, setFiles] = useState<Attachment[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -66,7 +72,7 @@ export default function ReviewCase() {
           label="Person needing assistance"
           value={forSelf ? applicant.fullName : (beneficiary?.fullName ?? "")}
         />
-        <Row label="Type of case" value={incident.caseType} />
+        <Row label="Type of case" value={caseTypeName} />
         <Row label="District" value={`${incident.district}, ${incident.state}`} />
         <Row label="Police station" value={incident.policeStation} />
         <Row label="FIR number" value={incident.firNumber} />

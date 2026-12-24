@@ -21,7 +21,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 
 ## 3. Fixes in the family screens
 
-- [ ] Show the case type name, not its code
+- [~] Show the case type name, not its code (`feature/07-case-type-name`)
 - [ ] Remove "Advocate appointed" and "verified advocates" wording
 - [ ] Police station required for criminal matters only
 - [ ] Rename the "Family" choice to case registration
