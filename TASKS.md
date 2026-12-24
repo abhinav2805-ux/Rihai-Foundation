@@ -60,6 +60,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [~] Language switch on every screen except language selection (`feature/35-language-switch`). One tap changes Hindi and English and keeps typed, selected and uploaded values.
 - [~] Compact role cards, pinned form buttons, language pill, and welcome layout on short screens (`feature/mobile-ui-polish`).
 - [~] ID upload retry, clear upload error, and advocate Terms and Privacy agreement (`feature/36-upload-retry`).
+- [~] Seva Sathi home with name, district, approval status, help contacts and sign out; terms and privacy links on the Seva Sathi form (`feature/37-sathi-home`).
 
 ## 7. New features
 

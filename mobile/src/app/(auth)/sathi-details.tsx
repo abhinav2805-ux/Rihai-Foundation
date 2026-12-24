@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { IdFileField } from "@/components/id-file-field";
 import { LocationFields } from "@/components/location-fields";
-import { Button } from "@/components/ui/button";
+import { Button, TextButton } from "@/components/ui/button";
 import { PageIntro } from "@/components/ui/display";
 import { SelectField, TextField } from "@/components/ui/fields";
 import { BackHeader, Screen } from "@/components/ui/screen";
@@ -82,6 +82,18 @@ export default function SathiDetails() {
         onChange={setIdCard}
       />
       <CheckboxRow checked={agree} onToggle={() => setAgree(!agree)} label={t.sathi.agree} />
+      <TextButton
+        label={t.sathi.readTerms}
+        underline
+        onPress={() => router.push("/terms-of-use")}
+        className="self-start"
+      />
+      <TextButton
+        label={t.privacy.readPolicy}
+        underline
+        onPress={() => router.push("/info/privacy-policy")}
+        className="mb-2 self-start"
+      />
     </Screen>
   );
 }

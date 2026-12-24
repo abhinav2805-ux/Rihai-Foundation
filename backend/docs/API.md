@@ -197,7 +197,7 @@ Returns: `{whatsappUpdates}`. Turning this off stops new WhatsApp messages for t
 ### Who am I
 `GET /api/auth/me` · login: Family · success 200
 
-Returns: `{phone, user, profile, hasPin}`. `user` has role, approval, admin, hasId, card. The app calls this on start to refresh the saved session
+Returns: `{phone, user, profile, hasPin}`. `user` has role, approval, name, state, district, admin, hasId, card. For an advocate, Seva Sathi or intern, `profile` is `{fullName, state, district}` from that account. The app calls this on start to refresh the saved session
 
 ### Set first PIN
 `POST /api/auth/pin` · login: Family · success 200

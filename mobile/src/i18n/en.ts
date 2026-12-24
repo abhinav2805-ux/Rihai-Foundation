@@ -211,9 +211,21 @@ export const en = {
     idHint: "Upload a photo or PDF of the document you chose.",
     chooseId: "Choose Aadhaar or driving licence",
     agree: "I agree to the Seva Sathi terms and the privacy policy.",
+    readTerms: "Read the Terms and Conditions",
     pinTitle: "Create your PIN",
     pinSubtitle: "You will sign in with your mobile number and this PIN.",
     submit: "Register",
+  },
+
+  sathiHome: {
+    title: "Seva Sathi",
+    subtitle: "Your account details from Rihai Foundation.",
+    district: "District",
+    status: "Account approval",
+    pending: "Waiting for approval",
+    approved: "Approved",
+    rejected: "Not approved",
+    suspended: "Suspended",
   },
 
   waiting: {

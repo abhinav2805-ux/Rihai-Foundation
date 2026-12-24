@@ -8,6 +8,8 @@ export default function Index() {
 
   if (!session) return <Redirect href="/welcome" />;
   if (session.role && session.role !== "client") {
+    // A Seva Sathi home shows approval status, including while the account is still pending.
+    if (session.role === "volunteer") return <Redirect href="/home" />;
     return <Redirect href={session.approval === "approved" ? "/home" : "/waiting"} />;
   }
   if (!session.profile) return <Redirect href="/terms" />;

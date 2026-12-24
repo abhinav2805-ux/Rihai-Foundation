@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { router } from "expo-router";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ErrorText, PageIntro } from "@/components/ui/display";
@@ -8,7 +9,7 @@ import { useSubmit } from "@/hooks/use-submit";
 import { errorText, useT } from "@/i18n";
 import { getAccountState } from "@/services/auth";
 
-/** Shown until the team approves an advocate, Seva Sathi or intern. */
+/** Shown until the team approves an advocate or intern. */
 export default function Waiting() {
   const t = useT();
   const { session, signOut, updateSession } = useSession();
@@ -16,6 +17,10 @@ export default function Waiting() {
   const { run, busy } = useSubmit();
   const rejected = session?.approval === "rejected";
   const approved = session?.approval === "approved";
+
+  useEffect(() => {
+    if (session?.role === "volunteer" || approved) router.replace("/home");
+  }, [approved, session?.role]);
 
   function refresh() {
     run(async () => {

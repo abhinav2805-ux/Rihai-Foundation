@@ -1,13 +1,9 @@
-import { Redirect, Stack } from "expo-router";
-
-import { useSession } from "@/context/session";
+import { Stack } from "expo-router";
 
 export const unstable_settings = { anchor: "home" };
 
+/** Waiting lives in this group, so the layout must still render when approval is pending. */
 export default function MemberLayout() {
-  const { session } = useSession();
-  if (session?.approval !== "approved") return <Redirect href="/waiting" />;
-
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="home" />

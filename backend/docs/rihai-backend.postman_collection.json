@@ -613,7 +613,7 @@
        ]
       },
       "header": [],
-      "description": "Returns: `{phone, user, profile, hasPin}`. `user` has role, approval, admin, hasId, card. The app calls this on start to refresh the saved session",
+      "description": "Returns: `{phone, user, profile, hasPin}`. `user` has role, approval, name, state, district, admin, hasId, card. For an advocate, Seva Sathi or intern, `profile` is `{fullName, state, district}` from that account. The app calls this on start to refresh the saved session",
       "auth": {
        "type": "bearer",
        "bearer": [

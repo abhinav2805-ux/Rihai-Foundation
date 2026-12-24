@@ -31,7 +31,12 @@ export async function accountState(accountId: string | null, phone: string) {
   return {
     phone,
     user,
-    profile: user?.role === "client" ? await getProfile(phone) : null,
+    profile:
+      user?.role === "client"
+        ? await getProfile(phone)
+        : user
+          ? { fullName: user.name, state: user.state ?? "", district: user.district ?? "" }
+          : null,
     hasPin: !!pin?.set,
     role: user?.role ?? null,
     approval: user?.approval ?? null,

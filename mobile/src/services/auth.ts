@@ -6,15 +6,26 @@ import type { AccountState, AdvocateDetails, InternDetails, SathiDetails, Sessio
 type OtpPurpose = "login" | "register" | "reset_pin";
 type SignedIn = AccountState & {
   token: string;
-  user?: { role: Session["role"]; approval: Session["approval"] } | null;
+  user?: {
+    role: Session["role"];
+    approval: Session["approval"];
+    name?: string;
+    state?: string | null;
+    district?: string | null;
+  } | null;
 };
+
+function profileFromUser(user: SignedIn["user"]): Session["profile"] {
+  if (!user?.name) return null;
+  return { fullName: user.name, state: user.state ?? "", district: user.district ?? "" };
+}
 
 /** Keeps only what the app stores. */
 function toSession({ token, phone, profile, hasPin, role, approval, user }: SignedIn): Session {
   return {
     token,
     phone,
-    profile,
+    profile: profile ?? profileFromUser(user),
     hasPin,
     role: role ?? user?.role ?? null,
     approval: approval ?? user?.approval ?? null,
@@ -62,10 +73,20 @@ export async function setPin(pin: string): Promise<void> {
 }
 
 export async function getAccountState(): Promise<AccountState> {
-  const data = await apiRequest<AccountState & { user?: { role: Session["role"]; approval: Session["approval"] } | null }>("/auth/me");
+  const data = await apiRequest<
+    AccountState & {
+      user?: {
+        role: Session["role"];
+        approval: Session["approval"];
+        name?: string;
+        state?: string | null;
+        district?: string | null;
+      } | null;
+    }
+  >("/auth/me");
   return {
     phone: data.phone,
-    profile: data.profile,
+    profile: data.profile ?? profileFromUser(data.user),
     hasPin: data.hasPin,
     role: data.role ?? data.user?.role ?? null,
     approval: data.approval ?? data.user?.approval ?? null,
