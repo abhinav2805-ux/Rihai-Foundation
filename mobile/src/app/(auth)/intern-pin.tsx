@@ -23,7 +23,7 @@ export default function InternPin() {
   const { run, busy } = useSubmit();
   useClearOnBlur(pins.clear);
 
-  if (!phone || !intern || !peekRegisterCode()) return <Redirect href="/phone" />;
+  if (!phone || !intern?.agree || !peekRegisterCode()) return <Redirect href="/phone" />;
   const details = intern;
 
   function submit() {

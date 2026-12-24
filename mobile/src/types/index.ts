@@ -44,6 +44,7 @@ export type InternDetails = {
   college: string;
   course: string;
   trainingLanguage: Language;
+  agree: boolean;
 };
 
 export type AdvocateDetails = {
@@ -52,8 +53,8 @@ export type AdvocateDetails = {
   district: string;
   barState: string;
   enrollment: string;
-  idCard: Attachment;
-  agree: true;
+  idCard: Attachment | null;
+  agree: boolean;
 };
 
 export type SathiDetails = {

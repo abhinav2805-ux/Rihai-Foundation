@@ -61,6 +61,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [~] Compact role cards, pinned form buttons, language pill, and welcome layout on short screens (`feature/mobile-ui-polish`).
 - [~] ID upload retry, clear upload error, and advocate Terms and Privacy agreement (`feature/36-upload-retry`).
 - [~] Seva Sathi home with name, district, approval status, help contacts and sign out; terms and privacy links on the Seva Sathi form (`feature/37-sathi-home`).
+- [~] Advocate and intern Terms and Privacy links, intern agreement, and a still-waiting message after Check approval (`feature/38-agreement-waiting`).
 
 ## 7. New features
 

@@ -23,7 +23,7 @@ export default function AdvocatePin() {
   const { run, busy } = useSubmit();
   useClearOnBlur(pins.clear);
 
-  if (!phone || !advocate || !peekRegisterCode()) return <Redirect href="/phone" />;
+  if (!phone || !advocate?.idCard || !advocate.agree || !peekRegisterCode()) return <Redirect href="/phone" />;
   const details = advocate;
 
   function submit() {

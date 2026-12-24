@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 import { IdFileField } from "@/components/id-file-field";
 import { LocationFields } from "@/components/location-fields";
-import { Button } from "@/components/ui/button";
+import { Button, TextButton } from "@/components/ui/button";
 import { ListState, PageIntro } from "@/components/ui/display";
 import { SelectField, TextField } from "@/components/ui/fields";
 import { BackHeader, Screen } from "@/components/ui/screen";
@@ -29,6 +29,21 @@ export default function AdvocateDetails() {
   useEffect(() => {
     if (!barState && location.state) setBarState(location.state);
   }, [barState, location.state]);
+
+  // Keep the draft so Terms and Privacy can be opened without losing what was typed.
+  useEffect(() => {
+    update({
+      advocate: {
+        fullName,
+        state: location.state,
+        district: location.district,
+        barState,
+        enrollment,
+        idCard,
+        agree,
+      },
+    });
+  }, [fullName, location.state, location.district, barState, enrollment, idCard, agree]);
 
   if (!phone || !peekRegisterCode()) return <Redirect href="/phone" />;
 
@@ -91,6 +106,18 @@ export default function AdvocateDetails() {
         onChange={setIdCard}
       />
       <CheckboxRow checked={agree} onToggle={() => setAgree(!agree)} label={t.advocate.agree} />
+      <TextButton
+        label={t.advocate.readTerms}
+        underline
+        onPress={() => router.push("/terms-of-use")}
+        className="self-start"
+      />
+      <TextButton
+        label={t.privacy.readPolicy}
+        underline
+        onPress={() => router.push("/info/privacy-policy")}
+        className="mb-2 self-start"
+      />
     </Screen>
   );
 }

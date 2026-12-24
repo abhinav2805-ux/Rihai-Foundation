@@ -182,6 +182,8 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
   if (role === "volunteer" && (!idCard || !input.agree || !input.idKind))
     throw invalid("A photo of your Aadhaar card or driving licence and your agreement are required", "vol_id");
   if (role === "trainee" && (!input.college || !input.course)) throw invalid("College and course are required");
+  if (role === "trainee" && !input.agree)
+    throw invalid("Please accept the Terms and the Privacy Policy", "req");
   if ((role === "trainee" || role === "volunteer") && !input.trainingLanguage)
     throw invalid("Choose the training language", "req");
   let barState: string | null = null;
@@ -261,7 +263,9 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
           ? ["privacy", "volunteer_agreement"]
           : role === "advocate"
             ? ["privacy", "advocate_agreement"]
-            : ["privacy"];
+            : role === "trainee"
+              ? ["privacy", "trainee_agreement"]
+              : ["privacy"];
       for (const kind of agreements) {
         await db.query("insert into consents (account_id, kind, version) values ($1, $2, '1.0') on conflict do nothing", [id, kind]);
       }

@@ -336,11 +336,12 @@ Returns: `{message}`
   "otp": "{{otp}}",
   "college": "{{college}}",
   "course": "LLB",
-  "trainingLanguage": "hi"
+  "trainingLanguage": "hi",
+  "agree": true
 }
 ```
 
-Fields: `role`, `name`, `phone`, `state`, `district`, `pin` (PIN rules), `otp`, `source`; trainee also needs `college`, `course`, `trainingLanguage` (`hi` or `en`)
+Fields: `role`, `name`, `phone`, `state`, `district`, `pin` (PIN rules), `otp`, `source`; trainee also needs `college`, `course`, `trainingLanguage` (`hi` or `en`) and `agree` = true
 
 Returns: `{token, phone, user, profile, hasPin}`. Starts as `pending` until the team approves
 

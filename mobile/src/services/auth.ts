@@ -112,6 +112,7 @@ export async function registerIntern(
         college: details.college,
         course: details.course,
         trainingLanguage: details.trainingLanguage,
+        agree: details.agree,
         pin,
         otp: code,
         source: "mobile_app",
@@ -139,7 +140,7 @@ export async function registerAdvocate(
   form.append("pin", pin);
   form.append("otp", code);
   form.append("source", "mobile_app");
-  appendFiles(form, "idCard", [details.idCard]);
+  if (details.idCard) appendFiles(form, "idCard", [details.idCard]);
   return toSession(await apiRequest<SignedIn>("/auth/register", { method: "POST", body: form }));
 }
 
