@@ -1,0 +1,79 @@
+# Rihai Foundation app: tasks
+
+`[x]` done and tested `[~]` built, waiting for test `[ ]` not started
+
+One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says it works.
+
+## 1. Family registration and PIN sign-in (`feature/auth-pin`)
+
+- [~] Registration, PIN setup, PIN sign-in, forgot PIN (commit `3cb845c`, not pushed)
+- [x] Family sign-in tested in the browser
+- [ ] Test on a phone, including state and district in Edit profile and New case
+- [ ] Code review after the branch is pushed
+
+## 2. Advocate, Seva Sathi and intern registration
+
+- [ ] Private file storage set up and one upload tested (needed for ID uploads)
+- [ ] `feature/02-advocate-registration`: details, Bar Council ID upload, PIN (no minimum years of experience)
+- [ ] `feature/03-sathi-registration`: details, Aadhaar or driving licence upload, agreement tick, training language, PIN
+- [ ] `feature/04-intern-registration`: details, training language, PIN
+- [ ] `feature/05-approval-status`: "waiting for approval" screen and WhatsApp channel link
+
+## 3. Fixes in the family screens
+
+- [ ] Show the case type name, not its code
+- [ ] Remove "Advocate appointed" and "verified advocates" wording
+- [ ] Police station required for criminal matters only
+- [ ] Rename the "Family" choice to case registration
+- [ ] Help screen: call and WhatsApp buttons, with the number from settings
+- [ ] Shrink photos before upload (limit is 5 MB)
+- [ ] Keep attached files in a saved draft
+- [ ] Setting to change WhatsApp updates
+- [ ] Optional court name, case number, CNR and next date
+- [ ] Rewrite the payments section of the terms
+- [ ] Fix the lint error in `onboarding.tsx`
+- [ ] Use the dark round phoenix logo (`Rihai-Profile-Dark-1080.png`) instead of the old logo
+- [ ] Log-out message must mention mobile number and PIN
+- [ ] Remove "Voice recordings" from the privacy screen until that feature exists
+- [ ] Retry and show a clear message when the server cannot reach the database
+
+## 4. Team panel and alerts
+
+- [ ] Alert the team for every new matter
+- [ ] Leads and matters by district, with allotment by case ID
+- [ ] ID checks and approvals
+- [ ] WhatsApp queue and donations
+- [ ] Counts of matters, advocates, volunteers and trainees
+
+## 5. Screens for each role
+
+- [ ] Advocate: assigned matters, accept or decline, send updates
+- [ ] Seva Sathi: assigned matters
+- [ ] Intern: matters and review upload
+
+## 6. Hindi
+
+- [ ] Translate the remaining screens
+
+## 7. New features
+
+- [ ] Phone notification with the foundation logo when a matter is assigned
+- [ ] Training: Seva Sathi 15 days of video, certificate on day 16
+- [ ] Training: interns 27 days, a test every 8th day
+- [ ] A video cannot be skipped until 95% is watched; videos set by district
+- [ ] Seva Sathi ID card, only after training
+- [ ] Visit booking: hourly slots, at least 3 hours ahead, ending by 6 pm
+- [ ] In-app calling and recording, with personal numbers hidden
+- [ ] Voice input and section suggestions
+- [ ] New look (Fibe-style colours, phoenix logo)
+
+## 8. Before release
+
+- [ ] PIN lock must not reveal that a number is registered
+- [ ] Forgot PIN must take the same time for known and unknown numbers
+- [ ] Account deletion in the app and on a web page
+- [ ] Full privacy policy and final terms
+- [ ] Retry and offline view for weak networks
+- [ ] Test server without real people's records
+- [ ] Server on HTTPS, Android package name, release build
+- [ ] Deployment day, only when the owner says: run migrations, import the Sheet again, switch

@@ -28,7 +28,7 @@ Follow these rules in every task in this project.
 4. When a subtask is finished, run the typechecks, commit only that subtask's files, and explain how to test it.
    - Backend: `cd backend && npm run typecheck`
    - App: `cd mobile && npx tsc --noEmit`
-5. Start the next subtask only after the owner says this one works.
+5. After committing a subtask, continue to the next one on a new branch without waiting.
 6. If something from an earlier subtask is wrong, fix it on the latest branch with a new commit. Do not rewrite old commits.
 7. Add files by name. Do not use `git add .`
 8. Do not push unless asked.
