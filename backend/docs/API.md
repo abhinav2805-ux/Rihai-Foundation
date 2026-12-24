@@ -754,4 +754,4 @@ Returns: The file. Only for cases registered before this backend, with the Googl
 
 Returns: `{message}`
 
-When the server cannot reach the database, it retries and then answers 503 `{code: "database", message: "The server cannot reach the database. Please try again."}`
+When the server cannot reach the database, including the first request after a short pause, it retries the connection and then answers 503 `{code: "database", message: "The server cannot reach the database. Please try again."}` The health check and send-code request use the same retry.

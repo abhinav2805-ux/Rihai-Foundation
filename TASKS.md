@@ -38,6 +38,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [~] Log-out message must mention mobile number and PIN (`feature/19-logout-message`)
 - [~] Remove "Voice recordings" from the privacy screen until that feature exists (`feature/20-privacy-voice`)
 - [~] Retry and show a clear message when the server cannot reach the database (`feature/21-database-retry`)
+- [~] First request after a short pause no longer fails while the next one works (`feature/32-database-idle`)
 
 ## 4. Team panel and alerts
 
