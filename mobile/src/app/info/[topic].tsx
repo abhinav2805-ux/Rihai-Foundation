@@ -2,6 +2,7 @@ import { Feather } from "@expo/vector-icons";
 import { useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 
+import { HelpContacts } from "@/components/help-contacts";
 import { PrivacyPoints } from "@/components/privacy-points";
 import { AppText } from "@/components/ui/app-text";
 import { EmptyState, PageIntro } from "@/components/ui/display";
@@ -25,7 +26,7 @@ export default function Info() {
       subtitle: t.family.awarenessSubtitle,
       pending: t.family.awarenessPending,
     },
-    help: { title: t.family.helpSupport, subtitle: t.family.helpSubtitle, pending: t.family.helpPending },
+    help: { title: t.family.helpSupport, subtitle: t.family.helpSubtitle },
     advocate: {
       title: t.family.advocateAccess,
       subtitle: t.family.advocateAccessBody,
@@ -71,6 +72,8 @@ export default function Info() {
           <PrivacyPoints />
         </View>
       ) : null}
+
+      {topic === "help" ? <HelpContacts /> : null}
 
       {content.pending ? (
         <EmptyState icon="clock" title={t.family.comingSoon} message={content.pending} />

@@ -31,6 +31,9 @@ const schema = z.object({
 
   GOOGLE_SERVICE_ACCOUNT_EMAIL: optional,
   GOOGLE_PRIVATE_KEY: optional,
+
+  SUPPORT_PHONE: optional,
+  SUPPORT_WHATSAPP: optional,
 });
 
 const parsed = schema.safeParse(process.env);
@@ -69,4 +72,6 @@ export const env = {
     e.GOOGLE_SERVICE_ACCOUNT_EMAIL && e.GOOGLE_PRIVATE_KEY
       ? { email: e.GOOGLE_SERVICE_ACCOUNT_EMAIL, privateKey: e.GOOGLE_PRIVATE_KEY.replace(/\\n/g, "\n") }
       : null,
+  supportPhone: e.SUPPORT_PHONE,
+  supportWhatsapp: e.SUPPORT_WHATSAPP,
 };

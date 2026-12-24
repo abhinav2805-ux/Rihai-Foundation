@@ -19,6 +19,8 @@ export const caseTypes = async (_req: Request, res: Response) => void res.json(a
 
 export const stats = async (_req: Request, res: Response) => void res.json(await site.publicStats());
 
+export const support = (_req: Request, res: Response) => void res.json(site.supportContacts());
+
 export async function track(req: Request, res: Response) {
   const body = schema.trackEvent.parse(req.body);
   await site.track(body.event, body.src);

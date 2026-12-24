@@ -11,6 +11,7 @@ router.get("/locations/police-stations", c.policeStations);
 router.get("/case-types", c.caseTypes);
 
 router.get("/public/stats", c.stats);
+router.get("/public/support", c.support);
 router.post("/public/track", publicWriteLimit, c.track);
 router.post("/public/leads", publicWriteLimit, c.lead);
 router.post("/public/donations", publicWriteLimit, c.donate);

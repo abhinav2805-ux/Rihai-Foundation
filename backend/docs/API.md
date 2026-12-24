@@ -15,6 +15,7 @@
 | `TWOFACTOR_TEMPLATE` | Your approved OTP template name in 2Factor | 2Factor may deliver the code as a voice call instead of SMS |
 | `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET`, `S3_REGION` | Neon console → same branch → Object Storage: create a bucket and an access credential | File uploads and downloads answer 503 |
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY` | Optional. A Google Cloud service account with the Drive API on; share the foundation's upload folder with its email (view only) | Documents uploaded on the old system cannot be opened |
+| `SUPPORT_PHONE`, `SUPPORT_WHATSAPP` | The foundation's published help numbers, 10-digit Indian mobiles | The help screen shows no call or WhatsApp button |
 | `CORS_ORIGINS` | Your website address(es), comma separated, in production | Any website may call the API from a browser |
 | `TRUST_PROXY` | `1` when hosted behind Render, Railway, Nginx and similar | All visitors may share one rate limit |
 
@@ -393,6 +394,11 @@ No login.
 `GET /api/public/stats` · login: - · success 200
 
 Returns: `{cases, advocates, volunteers, trainees, families}`
+
+### Help contacts
+`GET /api/public/support` · login: - · success 200
+
+Returns: `{phone, whatsapp}`. Each value is a 10-digit number from `SUPPORT_PHONE` or `SUPPORT_WHATSAPP`, or `null` when that setting is blank or not a valid mobile number
 
 ### Count a visit or click
 `POST /api/public/track` · login: - · success 204

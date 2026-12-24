@@ -1519,6 +1519,27 @@
      }
     },
     {
+     "name": "Help contacts",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/public/support",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "public",
+        "support"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `{phone, whatsapp}` from SUPPORT_PHONE and SUPPORT_WHATSAPP. A blank or invalid setting is returned as null.",
+      "auth": {
+       "type": "noauth"
+      }
+     }
+    },
+    {
      "name": "Count a visit or click",
      "request": {
       "method": "POST",

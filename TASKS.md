@@ -25,14 +25,14 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [~] Remove "Advocate appointed" and "verified advocates" wording (`feature/08-advocate-wording`)
 - [~] Police station required for criminal matters only (`feature/09-police-station`)
 - [~] Rename the "Family" choice to case registration (`feature/10-case-registration-label`)
-- [ ] Help screen: call and WhatsApp buttons, with the number from settings. Skipped: the support number was not provided, and it must come from settings.
+- [~] Help screen: call and WhatsApp buttons, with the numbers from `SUPPORT_PHONE` and `SUPPORT_WHATSAPP` (`feature/29-help-contact`). Buttons stay hidden until those values are set.
 - [ ] Shrink photos before upload (limit is 5 MB). Skipped: this needs a new package, and packages are added only after approval.
 - [~] Keep attached files in a saved draft (`feature/13-draft-files`). On the phone, chosen files are copied into app storage. In the browser, a reload cannot restore the files.
 - [~] Setting to change WhatsApp updates (`feature/14-whatsapp-setting`)
 - [~] Optional court name, case number, CNR and next date (`feature/15-court-fields`)
 - [ ] Rewrite the payments section of the terms. Skipped: the new wording was not provided.
 - [~] Fix the lint error in `onboarding.tsx` (`feature/17-onboarding-lint`)
-- [ ] Use the dark round phoenix logo (`Rihai-Profile-Dark-1080.png`) instead of the old logo. Skipped: the file is not in the project, Desktop or Downloads.
+- [ ] Use `mobile/assets/images/rihai-logo.png` everywhere the old logo appears, including app icon and splash. Skipped: that file is not in the project.
 - [~] Log-out message must mention mobile number and PIN (`feature/19-logout-message`)
 - [~] Remove "Voice recordings" from the privacy screen until that feature exists (`feature/20-privacy-voice`)
 - [~] Retry and show a clear message when the server cannot reach the database (`feature/21-database-retry`)

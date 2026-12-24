@@ -1,4 +1,14 @@
 import { one, query } from "../config/db";
+import { env } from "../config/env";
+import { normalizePhone } from "../utils/phone";
+
+/** Help numbers from `.env`. Invalid or blank values are left out; nothing is invented. */
+export function supportContacts() {
+  return {
+    phone: env.supportPhone ? normalizePhone(env.supportPhone) : null,
+    whatsapp: env.supportWhatsapp ? normalizePhone(env.supportWhatsapp) : null,
+  };
+}
 
 export const publicStats = () =>
   one(
