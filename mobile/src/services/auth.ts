@@ -1,6 +1,7 @@
 import { APP_ROLE, DEFAULT_RESEND_SECONDS } from "@/constants/auth";
 import { apiRequest } from "@/services/api";
-import type { AccountState, Session } from "@/types";
+import { appendFiles } from "@/services/files";
+import type { AccountState, AdvocateDetails, InternDetails, Session } from "@/types";
 
 type OtpPurpose = "login" | "register" | "reset_pin";
 type SignedIn = AccountState & {
@@ -76,7 +77,7 @@ export async function registerIntern(
   phone: string,
   code: string,
   pin: string,
-  details: import("@/types").InternDetails
+  details: InternDetails
 ): Promise<Session> {
   return toSession(
     await apiRequest<SignedIn>("/auth/register", {
@@ -96,6 +97,28 @@ export async function registerIntern(
       },
     })
   );
+}
+
+/** Advocate registration. The Bar Council ID is sent as a real file; the server stores it. */
+export async function registerAdvocate(
+  phone: string,
+  code: string,
+  pin: string,
+  details: AdvocateDetails
+): Promise<Session> {
+  const form = new FormData();
+  form.append("role", "advocate");
+  form.append("name", details.fullName);
+  form.append("phone", phone);
+  form.append("state", details.state);
+  form.append("district", details.district);
+  form.append("barState", details.barState);
+  form.append("enrollment", details.enrollment);
+  form.append("pin", pin);
+  form.append("otp", code);
+  form.append("source", "mobile_app");
+  appendFiles(form, "idCard", [details.idCard]);
+  return toSession(await apiRequest<SignedIn>("/auth/register", { method: "POST", body: form }));
 }
 
 /** Ends the session on the server so the token can no longer be used. */

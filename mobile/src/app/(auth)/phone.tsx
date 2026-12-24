@@ -10,6 +10,7 @@ import { BackHeader, Screen } from "@/components/ui/screen";
 import { useOnboarding } from "@/context/onboarding";
 import { useSubmit } from "@/hooks/use-submit";
 import { errorText, useT } from "@/i18n";
+import { holdsRegisterCode } from "@/constants/auth";
 import { sendOtp } from "@/services/auth";
 import { colors } from "@/theme/colors";
 
@@ -25,7 +26,7 @@ export default function PhoneLogin() {
     run(async () => {
       setError(null);
       try {
-        const resendAfterSeconds = await sendOtp(phone, onboarding.role === "trainee" ? "register" : "login");
+        const resendAfterSeconds = await sendOtp(phone, holdsRegisterCode(onboarding.role) ? "register" : "login");
         onboarding.update({ phone, resendAfterSeconds });
         router.push("/otp");
       } catch (cause) {

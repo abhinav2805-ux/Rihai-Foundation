@@ -45,6 +45,11 @@ export function errorText(t: Messages, error: unknown): string {
       return t.errors.checkDetails;
     case "database":
       return t.errors.database;
+    case "storage_off":
+      return t.errors.storageOff;
+    case "bad_file":
+    case "big":
+      return t.errors.badFile;
     default:
       return t.errors.generic;
   }

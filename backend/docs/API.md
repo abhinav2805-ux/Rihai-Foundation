@@ -283,7 +283,7 @@ Returns: `{message}`
 
 Form-data: `role`, `name`, `phone`, `state`, `district`, `pin`, `otp`, `barState`, `enrollment`, `batchYear`, `idCard` (file)
 
-Fields: Common fields plus `barState`, `enrollment`, `batchYear`, `idCard` (all optional)
+Fields: Common fields plus `idCard` (Bar Council ID photo or PDF), which is **required**. `barState`, `enrollment` and `batchYear` are optional. There is no minimum years of experience.
 
 Returns: `{token, user}`. Starts as `pending` until the team approves
 

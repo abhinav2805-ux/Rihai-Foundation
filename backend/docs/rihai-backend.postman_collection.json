@@ -1057,7 +1057,7 @@
        ]
       },
       "header": [],
-      "description": "Common fields plus `barState`, `enrollment`, `batchYear`, `idCard` (all optional)\n\nReturns: `{token, user}`. Starts as `pending` until the team approves",
+      "description": "Common fields plus `idCard` (Bar Council ID), which is required. `barState`, `enrollment` and `batchYear` are optional. There is no minimum years of experience.\n\nReturns: `{token, user}`. Starts as `pending` until the team approves",
       "auth": {
        "type": "noauth"
       },

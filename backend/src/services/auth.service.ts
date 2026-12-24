@@ -170,6 +170,7 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
   if (existing?.approval === "suspended") throw suspended();
   if (existing?.pin_hash) throw conflict("exists", "This number is already registered. Please log in.");
   const place = await resolvePlace(input.state, input.district);
+  if (role === "advocate" && !idCard) throw invalid("A photo of your Bar Council ID is required", "req");
   if (role === "volunteer" && (!idCard || !input.agree))
     throw invalid("A photo of your Aadhaar card or driving licence and your agreement are required", "vol_id");
   if (role === "trainee" && (!input.college || !input.course)) throw invalid("College and course are required");

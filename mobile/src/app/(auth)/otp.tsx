@@ -8,7 +8,7 @@ import { AppText } from "@/components/ui/app-text";
 import { Button, TextButton } from "@/components/ui/button";
 import { ErrorText, Notice, PageIntro } from "@/components/ui/display";
 import { BackHeader, goBack, Screen } from "@/components/ui/screen";
-import { CODE_LENGTH } from "@/constants/auth";
+import { CODE_LENGTH, holdsRegisterCode } from "@/constants/auth";
 import { useOnboarding } from "@/context/onboarding";
 import { useSession } from "@/context/session";
 import { useClearOnBlur } from "@/hooks/use-clear-on-blur";
@@ -36,11 +36,11 @@ export default function OtpVerification() {
     run(async () => {
       setError(null);
       try {
-        if (role === "trainee") {
+        if (holdsRegisterCode(role)) {
           // The code is checked when registration is submitted, so a mistake does not use it up.
           holdRegisterCode(code);
           setCode("");
-          router.push("/intern-details");
+          router.push(role === "advocate" ? "/advocate-details" : "/intern-details");
           return;
         }
         // The root navigator moves on (registration, set PIN or home) as soon as the session exists.
@@ -56,7 +56,7 @@ export default function OtpVerification() {
     setError(null);
     setCode("");
     try {
-      return await sendOtp(phone, role === "trainee" ? "register" : "login");
+      return await sendOtp(phone, holdsRegisterCode(role) ? "register" : "login");
     } catch (cause) {
       setError(errorText(t, cause));
       return null;

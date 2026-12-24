@@ -35,11 +35,12 @@ export function clearDraftFiles() {
 /** Lets the user choose photos or PDFs and adds them to the ones already chosen. */
 export async function pickDocuments(
   current: Attachment[],
-  keepForDraft = false
+  keepForDraft = false,
+  multiple = true
 ): Promise<{ files: Attachment[]; error: string | null }> {
   const result = await DocumentPicker.getDocumentAsync({
     type: ["image/*", "application/pdf"],
-    multiple: true,
+    multiple,
     copyToCacheDirectory: true,
   });
   if (result.canceled) return { files: current, error: null };

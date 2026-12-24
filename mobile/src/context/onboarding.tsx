@@ -2,7 +2,7 @@ import { createContext, ReactNode, useContext, useState } from "react";
 
 import { DEFAULT_RESEND_SECONDS } from "@/constants/auth";
 import { useSession } from "@/context/session";
-import type { Consent, InternDetails, Role, UserProfile } from "@/types";
+import type { AdvocateDetails, Consent, InternDetails, Role, UserProfile } from "@/types";
 
 type OnboardingData = {
   role: Role;
@@ -13,6 +13,7 @@ type OnboardingData = {
   /** Filled on the details screen and sent with the PIN at the end of registration. */
   details: UserProfile | null;
   intern: InternDetails | null;
+  advocate: AdvocateDetails | null;
 };
 
 type OnboardingContextValue = OnboardingData & {
@@ -28,6 +29,7 @@ const initial: OnboardingData = {
   consent: { termsVersion: "", privacyAccepted: false, whatsappUpdates: false },
   details: null,
   intern: null,
+  advocate: null,
 };
 
 /** Holds what the user chooses between the welcome screen and registration. Never holds a PIN or code. */

@@ -1,0 +1,91 @@
+import { Redirect, router } from "expo-router";
+import { useEffect, useState } from "react";
+
+import { IdFileField } from "@/components/id-file-field";
+import { LocationFields } from "@/components/location-fields";
+import { Button } from "@/components/ui/button";
+import { ListState, PageIntro } from "@/components/ui/display";
+import { SelectField, TextField } from "@/components/ui/fields";
+import { BackHeader, Screen } from "@/components/ui/screen";
+import { useOnboarding } from "@/context/onboarding";
+import { useRemoteList } from "@/hooks/use-remote-list";
+import { useT } from "@/i18n";
+import { listStates } from "@/services/locations";
+import { peekRegisterCode } from "@/services/register-code";
+import type { Attachment } from "@/types";
+
+export default function AdvocateDetails() {
+  const t = useT();
+  const { phone, advocate, update } = useOnboarding();
+  const { items: states, isLoading, error, reload } = useRemoteList(listStates);
+  const [fullName, setFullName] = useState(advocate?.fullName ?? "");
+  const [location, setLocation] = useState({ state: advocate?.state ?? "", district: advocate?.district ?? "" });
+  const [barState, setBarState] = useState(advocate?.barState ?? "");
+  const [enrollment, setEnrollment] = useState(advocate?.enrollment ?? "");
+  const [idCard, setIdCard] = useState<Attachment | null>(advocate?.idCard ?? null);
+
+  useEffect(() => {
+    if (!barState && location.state) setBarState(location.state);
+  }, [barState, location.state]);
+
+  if (!phone || !peekRegisterCode()) return <Redirect href="/phone" />;
+
+  const valid =
+    fullName.trim().length > 1 &&
+    !!location.state &&
+    !!location.district &&
+    !!barState &&
+    enrollment.trim().length > 0 &&
+    !!idCard;
+
+  function next() {
+    if (!idCard) return;
+    update({
+      advocate: {
+        fullName: fullName.trim(),
+        state: location.state,
+        district: location.district,
+        barState,
+        enrollment: enrollment.trim(),
+        idCard,
+      },
+    });
+    router.push("/advocate-pin");
+  }
+
+  return (
+    <Screen
+      header={<BackHeader />}
+      footer={<Button label={t.common.continue} trailingIcon="arrow-right" onPress={next} disabled={!valid} />}
+    >
+      <PageIntro title={t.advocate.title} subtitle={t.advocate.subtitle} />
+      <TextField label={t.details.fullName} required value={fullName} onChangeText={setFullName} autoCapitalize="words" />
+      <LocationFields state={location.state} district={location.district} onChange={setLocation} />
+      <ListState isLoading={isLoading} error={error} onRetry={reload}>
+        <SelectField
+          label={t.advocate.barState}
+          required
+          value={barState}
+          placeholder={t.location.statePlaceholder}
+          options={states.map(({ name }) => ({ value: name, label: name }))}
+          onChange={setBarState}
+        />
+      </ListState>
+      <TextField
+        label={t.advocate.enrollment}
+        required
+        placeholder={t.advocate.enrollmentPlaceholder}
+        value={enrollment}
+        onChangeText={setEnrollment}
+        autoCapitalize="characters"
+      />
+      <IdFileField
+        label={t.advocate.idCard}
+        hint={t.advocate.idHint}
+        chooseLabel={t.advocate.chooseId}
+        file={idCard}
+        onChange={setIdCard}
+      />
+    </Screen>
+  );
+}

@@ -50,7 +50,7 @@ export default function RoleSelection() {
         <Button
           label={t.common.continue}
           trailingIcon="arrow-right"
-          onPress={() => router.push(role === "advocate" ? "/info/advocate" : "/phone")}
+          onPress={() => router.push("/phone")}
         />
         <TextButton
           label={t.role.helpChoosing}

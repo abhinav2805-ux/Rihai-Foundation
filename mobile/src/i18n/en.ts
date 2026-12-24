@@ -27,6 +27,8 @@ export const en = {
     checkDetails: "Please check your details and try again.",
     generic: "Something went wrong. Please try again.",
     database: "The server cannot reach the database. Please try again.",
+    storageOff: "File uploads are not set up on the server yet. The ID photo was not stored.",
+    badFile: "Use a photo or PDF of 5 MB or smaller.",
   },
 
   welcome: {
@@ -163,6 +165,20 @@ export const en = {
     trainingLanguage: "Training language",
     hindi: "Hindi",
     english: "English",
+    pinTitle: "Create your PIN",
+    pinSubtitle: "You will sign in with your mobile number and this PIN.",
+    submit: "Register",
+  },
+
+  advocate: {
+    title: "Advocate registration",
+    subtitle: "Tell us where you practise. There is no minimum years of experience.",
+    barState: "Bar Council state",
+    enrollment: "Enrolment number",
+    enrollmentPlaceholder: "Enter your enrolment number",
+    idCard: "Bar Council ID",
+    idHint: "Upload a photo or PDF of your Bar Council ID.",
+    chooseId: "Choose Bar Council ID",
     pinTitle: "Create your PIN",
     pinSubtitle: "You will sign in with your mobile number and this PIN.",
     submit: "Register",

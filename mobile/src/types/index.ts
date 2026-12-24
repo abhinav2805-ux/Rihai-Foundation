@@ -46,6 +46,15 @@ export type InternDetails = {
   trainingLanguage: Language;
 };
 
+export type AdvocateDetails = {
+  fullName: string;
+  state: string;
+  district: string;
+  barState: string;
+  enrollment: string;
+  idCard: Attachment;
+};
+
 export type StateOption = { code: string; name: string };
 
 export type Consent = {
