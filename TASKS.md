@@ -32,7 +32,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [~] Optional court name, case number, CNR and next date (`feature/15-court-fields`)
 - [ ] Rewrite the payments section of the terms. Skipped: the new wording was not provided.
 - [~] Fix the lint error in `onboarding.tsx` (`feature/17-onboarding-lint`)
-- [ ] Use the dark round phoenix logo (`Rihai-Profile-Dark-1080.png`) instead of the old logo
+- [ ] Use the dark round phoenix logo (`Rihai-Profile-Dark-1080.png`) instead of the old logo. Skipped: the file is not in the project, Desktop or Downloads.
 - [ ] Log-out message must mention mobile number and PIN
 - [ ] Remove "Voice recordings" from the privacy screen until that feature exists
 - [ ] Retry and show a clear message when the server cannot reach the database
