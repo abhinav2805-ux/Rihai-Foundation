@@ -57,6 +57,7 @@ export const register = z.object({
   ),
   hours: optionalText(30),
   agree: flag,
+  idKind: z.preprocess(blank, z.enum(["aadhaar", "driving_licence"]).optional()),
 });
 
 const profileFields = { fullName: name, state: text(60), district: text(60) };

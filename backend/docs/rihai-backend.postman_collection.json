@@ -1186,7 +1186,7 @@
        ]
       },
       "header": [],
-      "description": "Common fields plus `agree` = true and `idCard` (Aadhaar or licence photo), both **required**; `occupation`, `skills` (`a; b`), `hours`\n\nReturns: `{token, user}`. Starts as `pending` until the team approves",
+      "description": "Common fields plus `agree` = true, `trainingLanguage` (`hi` or `en`), `idKind` (`aadhaar` or `driving_licence`) and `idCard` (Aadhaar or licence photo), all required; `occupation`, `skills` (`a; b`), `hours`\n\nReturns: `{token, user}`. Starts as `pending` until the team approves",
       "auth": {
        "type": "noauth"
       },
@@ -1232,6 +1232,16 @@
          "key": "agree",
          "type": "text",
          "value": "true"
+        },
+        {
+         "key": "trainingLanguage",
+         "type": "text",
+         "value": "hi"
+        },
+        {
+         "key": "idKind",
+         "type": "text",
+         "value": "aadhaar"
         },
         {
          "key": "occupation",

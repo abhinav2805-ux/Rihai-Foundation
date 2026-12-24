@@ -29,6 +29,7 @@ export const en = {
     database: "The server cannot reach the database. Please try again.",
     storageOff: "File uploads are not set up on the server yet. The ID photo was not stored.",
     badFile: "Use a photo or PDF of 5 MB or smaller.",
+    sathiId: "Upload an Aadhaar card or driving licence and tick the agreement.",
   },
 
   welcome: {
@@ -52,6 +53,8 @@ export const en = {
     advocateDescription: "Join the foundation and help people access legal assistance.",
     internTitle: "I am a law student",
     internDescription: "Register as an intern and review matters assigned to you.",
+    sathiTitle: "I am a Seva Sathi",
+    sathiDescription: "Register as a field volunteer and help with assigned visits.",
     helpChoosing: "Need help choosing?",
   },
 
@@ -179,6 +182,20 @@ export const en = {
     idCard: "Bar Council ID",
     idHint: "Upload a photo or PDF of your Bar Council ID.",
     chooseId: "Choose Bar Council ID",
+    pinTitle: "Create your PIN",
+    pinSubtitle: "You will sign in with your mobile number and this PIN.",
+    submit: "Register",
+  },
+
+  sathi: {
+    title: "Seva Sathi registration",
+    subtitle: "Upload your Aadhaar card or driving licence. This is required.",
+    idKind: "Identity document",
+    aadhaar: "Aadhaar card",
+    licence: "Driving licence",
+    idHint: "Upload a photo or PDF of the document you chose.",
+    chooseId: "Choose Aadhaar or driving licence",
+    agree: "I agree to the Seva Sathi terms and the privacy policy.",
     pinTitle: "Create your PIN",
     pinSubtitle: "You will sign in with your mobile number and this PIN.",
     submit: "Register",
@@ -433,7 +450,7 @@ export const en = {
     minutesAgo: (count: number) => `${count} minute${count === 1 ? "" : "s"} ago`,
     hoursAgo: (count: number) => `${count} hour${count === 1 ? "" : "s"} ago`,
     choosingTitle: "Need help choosing?",
-    choosingBody: "Choose “Case registration” to request support for yourself or a family member. Choose “I am an advocate” to help people as a legal professional.",
+    choosingBody: "Choose “Case registration” to request support for yourself or a family member. Choose “I am an advocate”, “I am a Seva Sathi” or “I am a law student” to register for that role.",
     privacyPolicy: "Privacy Policy",
     privacySummary: "A summary of how your information is handled.",
     privacyPending: "The full Privacy Policy has not been published yet.",

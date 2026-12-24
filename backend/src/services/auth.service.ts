@@ -159,6 +159,7 @@ export type RegisterInput = {
   skills?: string[];
   hours?: string;
   agree?: boolean;
+  idKind?: "aadhaar" | "driving_licence";
 };
 
 export async function register(input: RegisterInput, idCard?: Express.Multer.File) {
@@ -171,7 +172,7 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
   if (existing?.pin_hash) throw conflict("exists", "This number is already registered. Please log in.");
   const place = await resolvePlace(input.state, input.district);
   if (role === "advocate" && !idCard) throw invalid("A photo of your Bar Council ID is required", "req");
-  if (role === "volunteer" && (!idCard || !input.agree))
+  if (role === "volunteer" && (!idCard || !input.agree || !input.idKind))
     throw invalid("A photo of your Aadhaar card or driving licence and your agreement are required", "vol_id");
   if (role === "trainee" && (!input.college || !input.course)) throw invalid("College and course are required");
   if ((role === "trainee" || role === "volunteer") && !input.trainingLanguage)
@@ -242,7 +243,7 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
         const fileId = await saveFileRow(db, stored[0], id);
         await db.query("insert into id_documents (account_id, kind, file_id) values ($1, $2, $3)", [
           id,
-          role === "advocate" ? "bar_council_id" : "photo_id",
+          role === "advocate" ? "bar_council_id" : (input.idKind ?? "photo_id"),
           fileId,
         ]);
       }

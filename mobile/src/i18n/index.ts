@@ -50,6 +50,8 @@ export function errorText(t: Messages, error: unknown): string {
     case "bad_file":
     case "big":
       return t.errors.badFile;
+    case "vol_id":
+      return t.errors.sathiId;
     default:
       return t.errors.generic;
   }

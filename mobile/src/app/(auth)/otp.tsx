@@ -40,7 +40,7 @@ export default function OtpVerification() {
           // The code is checked when registration is submitted, so a mistake does not use it up.
           holdRegisterCode(code);
           setCode("");
-          router.push(role === "advocate" ? "/advocate-details" : "/intern-details");
+          router.push(role === "advocate" ? "/advocate-details" : role === "volunteer" ? "/sathi-details" : "/intern-details");
           return;
         }
         // The root navigator moves on (registration, set PIN or home) as soon as the session exists.

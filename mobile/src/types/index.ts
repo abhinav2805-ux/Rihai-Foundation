@@ -55,6 +55,16 @@ export type AdvocateDetails = {
   idCard: Attachment;
 };
 
+export type SathiDetails = {
+  fullName: string;
+  state: string;
+  district: string;
+  trainingLanguage: Language;
+  idKind: "aadhaar" | "driving_licence";
+  idCard: Attachment;
+  agree: true;
+};
+
 export type StateOption = { code: string; name: string };
 
 export type Consent = {

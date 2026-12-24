@@ -1,7 +1,7 @@
 import { APP_ROLE, DEFAULT_RESEND_SECONDS } from "@/constants/auth";
 import { apiRequest } from "@/services/api";
 import { appendFiles } from "@/services/files";
-import type { AccountState, AdvocateDetails, InternDetails, Session } from "@/types";
+import type { AccountState, AdvocateDetails, InternDetails, SathiDetails, Session } from "@/types";
 
 type OtpPurpose = "login" | "register" | "reset_pin";
 type SignedIn = AccountState & {
@@ -114,6 +114,29 @@ export async function registerAdvocate(
   form.append("district", details.district);
   form.append("barState", details.barState);
   form.append("enrollment", details.enrollment);
+  form.append("pin", pin);
+  form.append("otp", code);
+  form.append("source", "mobile_app");
+  appendFiles(form, "idCard", [details.idCard]);
+  return toSession(await apiRequest<SignedIn>("/auth/register", { method: "POST", body: form }));
+}
+
+/** Seva Sathi registration. The Aadhaar or licence file is sent as a real upload. */
+export async function registerSathi(
+  phone: string,
+  code: string,
+  pin: string,
+  details: SathiDetails
+): Promise<Session> {
+  const form = new FormData();
+  form.append("role", "volunteer");
+  form.append("name", details.fullName);
+  form.append("phone", phone);
+  form.append("state", details.state);
+  form.append("district", details.district);
+  form.append("trainingLanguage", details.trainingLanguage);
+  form.append("idKind", details.idKind);
+  form.append("agree", "true");
   form.append("pin", pin);
   form.append("otp", code);
   form.append("source", "mobile_app");

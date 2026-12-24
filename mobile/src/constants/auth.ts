@@ -17,5 +17,5 @@ export const APP_ROLE = "client";
 
 /** These roles keep the SMS code until registration is submitted, so a mistake does not use it up. */
 export function holdsRegisterCode(role: string) {
-  return role === "trainee" || role === "advocate";
+  return role === "trainee" || role === "advocate" || role === "volunteer";
 }

@@ -302,9 +302,9 @@ Returns: `{message}`
 ### Register volunteer
 `POST /api/auth/register` · login: - · success 201
 
-Form-data: `role`, `name`, `phone`, `state`, `district`, `pin`, `otp`, `agree`, `occupation`, `skills`, `hours`, `idCard` (file)
+Form-data: `role`, `name`, `phone`, `state`, `district`, `pin`, `otp`, `agree`, `trainingLanguage`, `idKind`, `occupation`, `skills`, `hours`, `idCard` (file)
 
-Fields: Common fields plus `agree` = true and `idCard` (Aadhaar or licence photo), both **required**; `occupation`, `skills` (`a; b`), `hours`
+Fields: Common fields plus `agree` = true, `trainingLanguage` (`hi` or `en`), `idKind` (`aadhaar` or `driving_licence`) and `idCard` (Aadhaar or licence photo), all **required**; `occupation`, `skills` (`a; b`), `hours`
 
 Returns: `{token, user}`. Starts as `pending` until the team approves
 

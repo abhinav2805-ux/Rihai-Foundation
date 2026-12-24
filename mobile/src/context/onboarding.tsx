@@ -2,7 +2,7 @@ import { createContext, ReactNode, useContext, useState } from "react";
 
 import { DEFAULT_RESEND_SECONDS } from "@/constants/auth";
 import { useSession } from "@/context/session";
-import type { AdvocateDetails, Consent, InternDetails, Role, UserProfile } from "@/types";
+import type { AdvocateDetails, Consent, InternDetails, Role, SathiDetails, UserProfile } from "@/types";
 
 type OnboardingData = {
   role: Role;
@@ -14,6 +14,7 @@ type OnboardingData = {
   details: UserProfile | null;
   intern: InternDetails | null;
   advocate: AdvocateDetails | null;
+  sathi: SathiDetails | null;
 };
 
 type OnboardingContextValue = OnboardingData & {
@@ -30,6 +31,7 @@ const initial: OnboardingData = {
   details: null,
   intern: null,
   advocate: null,
+  sathi: null,
 };
 
 /** Holds what the user chooses between the welcome screen and registration. Never holds a PIN or code. */

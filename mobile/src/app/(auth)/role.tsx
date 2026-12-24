@@ -45,6 +45,13 @@ export default function RoleSelection() {
         title={t.role.advocateTitle}
         description={t.role.advocateDescription}
       />
+      <OptionCard
+        selected={role === "volunteer"}
+        onPress={() => update({ role: "volunteer" })}
+        icon={<MaterialCommunityIcons name="account-heart-outline" size={34} color={colors.ink} />}
+        title={t.role.sathiTitle}
+        description={t.role.sathiDescription}
+      />
 
       <View className="mt-auto pt-6">
         <Button
