@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
+import { View } from "react-native";
 
-import { SelectField, TextField } from "@/components/ui/fields";
-import { STATES } from "@/constants/options";
-import { listDistricts } from "@/services/locations";
-
-const stateOptions = STATES.map((name) => ({ value: name, label: name }));
+import { AppText } from "@/components/ui/app-text";
+import { TextButton } from "@/components/ui/button";
+import { SelectField } from "@/components/ui/fields";
+import { useT } from "@/i18n";
+import { listDistricts, listStates } from "@/services/locations";
 
 type LocationFieldsProps = {
   state: string;
@@ -12,54 +13,97 @@ type LocationFieldsProps = {
   onChange: (location: { state: string; district: string }) => void;
 };
 
-/** District is a list when the server provides one, otherwise free text. */
-export function LocationFields({ state, district, onChange }: LocationFieldsProps) {
-  const [loaded, setLoaded] = useState<{ state: string; districts: string[] } | null>(null);
-  const districts = loaded?.state === state ? loaded.districts : [];
+/** Loads a list for `key` (null: nothing to load yet). `load` must be a stable function. */
+function useList<T>(key: string | null, load: (key: string) => Promise<T[]>) {
+  const [result, setResult] = useState<{ key: string; items: T[] | null } | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!state) return;
+    if (key === null) return;
     let cancelled = false;
-    listDistricts(state)
-      .catch(() => [])
-      .then((result) => {
-        if (!cancelled) setLoaded({ state, districts: result });
-      });
+    load(key).then(
+      (items) => !cancelled && setResult({ key, items }),
+      () => !cancelled && setResult({ key, items: null })
+    );
     return () => {
       cancelled = true;
     };
-  }, [state]);
+  }, [key, load, attempt]);
+
+  const current = result?.key === key ? result : null;
+  return {
+    items: current?.items ?? [],
+    isLoading: key !== null && !current,
+    failed: !!current && current.items === null,
+    retry: () => {
+      setResult(null);
+      setAttempt(attempt + 1);
+    },
+  };
+}
+
+function LoadFailed({ label, message, onRetry }: { label: string; message: string; onRetry: () => void }) {
+  const t = useT();
+  return (
+    <View className="mb-5">
+      <AppText size="small" weight="medium" className="mb-2">
+        {label} *
+      </AppText>
+      <View className="flex-row items-center rounded-lg border border-danger px-4 py-1">
+        <AppText size="small" tone="danger" className="flex-1" accessibilityRole="alert">
+          {message}
+        </AppText>
+        <TextButton label={t.common.tryAgain} icon="refresh-cw" onPress={onRetry} />
+      </View>
+    </View>
+  );
+}
+
+const loadStates = () => listStates();
+
+/** State and district, both chosen from the server's lists. */
+export function LocationFields({ state, district, onChange }: LocationFieldsProps) {
+  const t = useT();
+  const states = useList("states", loadStates);
+  const districts = useList(state || null, listDistricts);
 
   return (
     <>
-      <SelectField
-        label="State / Union Territory"
-        required
-        value={state}
-        placeholder="Select your state"
-        options={stateOptions}
-        onChange={(next) => {
-          if (next !== state) onChange({ state: next, district: "" });
-        }}
-      />
-      {districts.length > 0 ? (
-        <SelectField
-          label="District"
-          required
-          value={district}
-          placeholder="Select your district"
-          options={districts.map((name) => ({ value: name, label: name }))}
-          onChange={(next) => onChange({ state, district: next })}
-        />
+      {states.failed ? (
+        <LoadFailed label={t.location.state} message={t.location.statesFailed} onRetry={states.retry} />
       ) : (
-        <TextField
-          label="District"
+        <SelectField
+          label={t.location.state}
+          required
+          value={state}
+          placeholder={states.isLoading ? t.common.loading : t.location.statePlaceholder}
+          disabled={states.isLoading}
+          options={states.items.map(({ name }) => ({ value: name, label: name }))}
+          onChange={(next) => {
+            if (next !== state) onChange({ state: next, district: "" });
+          }}
+        />
+      )}
+
+      {districts.failed ? (
+        <LoadFailed label={t.location.district} message={t.location.districtsFailed} onRetry={districts.retry} />
+      ) : state && !districts.isLoading && districts.items.length === 0 ? (
+        <LoadFailed label={t.location.district} message={t.location.noDistricts} onRetry={districts.retry} />
+      ) : (
+        <SelectField
+          label={t.location.district}
           required
           value={district}
-          locked={!state}
-          placeholder={state ? "Enter your district" : "Select a state first"}
-          onChangeText={(next) => onChange({ state, district: next })}
-          autoCapitalize="words"
+          placeholder={
+            !state
+              ? t.location.selectStateFirst
+              : districts.isLoading
+                ? t.common.loading
+                : t.location.districtPlaceholder
+          }
+          disabled={!state || districts.isLoading}
+          options={districts.items.map((name) => ({ value: name, label: name }))}
+          onChange={(next) => onChange({ state, district: next })}
         />
       )}
     </>

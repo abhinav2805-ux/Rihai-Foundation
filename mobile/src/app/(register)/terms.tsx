@@ -8,9 +8,11 @@ import { CheckboxRow } from "@/components/ui/selection";
 import { TERMS_VERSION } from "@/constants/legal";
 import { useOnboarding } from "@/context/onboarding";
 import { useSession } from "@/context/session";
+import { useT } from "@/i18n";
 
 /** COM-07 */
 export default function Terms() {
+  const t = useT();
   const { consent, update } = useOnboarding();
   const { signOut } = useSession();
   const [agreed, setAgreed] = useState(consent.termsVersion === TERMS_VERSION);
@@ -26,23 +28,19 @@ export default function Terms() {
       header={<BackHeader onBack={signOut} />}
       footer={
         <>
-          <CheckboxRow
-            checked={agreed}
-            onToggle={() => setAgreed(!agreed)}
-            label="I have read and agree to the Terms & Conditions."
-          />
+          <CheckboxRow checked={agreed} onToggle={() => setAgreed(!agreed)} label={t.terms.agree} />
           <Button
-            label="Accept & Continue"
+            label={t.terms.accept}
             trailingIcon="arrow-right"
             disabled={!agreed}
             onPress={accept}
             className="mt-2"
           />
-          <TextButton label="Decline & Exit" underline tone="muted" onPress={signOut} />
+          <TextButton label={t.terms.decline} underline tone="muted" onPress={signOut} />
         </>
       }
     >
-      <TermsBody subtitle="Please review our terms before continuing with your registration." />
+      <TermsBody subtitle={t.terms.subtitle} />
     </Screen>
   );
 }

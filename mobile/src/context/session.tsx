@@ -1,9 +1,9 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 
-import { setAuthToken, setUnauthorizedHandler } from "@/services/api";
-import { endSession } from "@/services/auth";
+import { getAuthToken, setAuthToken, setUnauthorizedHandler } from "@/services/api";
+import { endSession, getAccountState } from "@/services/auth";
 import { clearDownloads } from "@/services/files";
-import { storage } from "@/services/storage";
+import { secureStorage, storage } from "@/services/storage";
 import type { Language, Session, UserProfile } from "@/types";
 
 const SESSION_KEY = "rihai.session";
@@ -16,6 +16,8 @@ type SessionContextValue = {
   signIn: (session: Session) => Promise<void>;
   signOut: () => Promise<void>;
   setProfile: (profile: UserProfile) => Promise<void>;
+  /** Changes the signed-in state (profile, PIN) without a new token. */
+  updateSession: (patch: Partial<Omit<Session, "token">>) => Promise<void>;
   setLanguage: (language: Language) => Promise<void>;
 };
 
@@ -26,38 +28,63 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [language, setLanguageState] = useState<Language>("hi");
 
+  async function save(next: Session) {
+    // A sign-out may have happened while a request was on its way.
+    if (getAuthToken() !== next.token) return;
+    setSession(next);
+    await secureStorage.set(SESSION_KEY, next);
+  }
+
   useEffect(() => {
     async function restore() {
-      const [savedSession, savedLanguage] = await Promise.all([
-        storage.get<Session>(SESSION_KEY),
+      const [saved, savedLanguage] = await Promise.all([
+        secureStorage.get<Session>(SESSION_KEY),
         storage.get<Language>(LANGUAGE_KEY),
       ]);
-      setAuthToken(savedSession?.token ?? null);
-      setSession(savedSession);
       if (savedLanguage) setLanguageState(savedLanguage);
+      if (!saved) {
+        setIsLoading(false);
+        return;
+      }
+      // Sessions saved before PINs existed have no `hasPin`; the refresh below fills it in.
+      const restored = { ...saved, hasPin: saved.hasPin ?? true };
+      setAuthToken(restored.token);
+      setSession(restored);
       setIsLoading(false);
+
+      // Offline, the saved session stays. A 401 signs out through the unauthorized handler.
+      try {
+        const state = await getAccountState();
+        await save({ ...restored, ...state });
+      } catch {}
     }
     restore();
   }, []);
 
   async function signIn(next: Session) {
     setAuthToken(next.token);
-    setSession(next);
-    await storage.set(SESSION_KEY, next);
+    await save(next);
+  }
+
+  function forget() {
+    clearDownloads();
+    setAuthToken(null);
+    setSession(null);
+    return secureStorage.remove(SESSION_KEY);
   }
 
   async function signOut() {
     // Sent before the token is dropped. Signing out must work even without a connection.
     endSession().catch(() => {});
-    clearDownloads();
-    setAuthToken(null);
-    setSession(null);
-    await storage.remove(SESSION_KEY);
+    await forget();
+  }
+
+  async function updateSession(patch: Partial<Omit<Session, "token">>) {
+    if (session) await save({ ...session, ...patch });
   }
 
   async function setProfile(profile: UserProfile) {
-    if (!session) return;
-    await signIn({ ...session, profile });
+    await updateSession({ profile });
   }
 
   async function setLanguage(next: Language) {
@@ -67,17 +94,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
-      clearDownloads();
-      setAuthToken(null);
-      setSession(null);
-      storage.remove(SESSION_KEY);
+      forget();
     });
     return () => setUnauthorizedHandler(null);
   }, []);
 
   return (
     <SessionContext.Provider
-      value={{ isLoading, session, language, signIn, signOut, setProfile, setLanguage }}
+      value={{
+        isLoading,
+        session,
+        language,
+        signIn,
+        signOut,
+        setProfile,
+        updateSession,
+        setLanguage,
+      }}
     >
       {children}
     </SessionContext.Provider>

@@ -9,7 +9,9 @@ type RequestOptions = {
 export class ApiError extends Error {
   constructor(
     message: string,
-    readonly status: number
+    readonly status: number,
+    /** The server's error code (see backend/docs/API.md), or "network" when the server was not reached. */
+    readonly code: string
   ) {
     super(message);
     this.name = "ApiError";
@@ -24,6 +26,10 @@ let onUnauthorized: (() => void) | null = null;
 
 export function setAuthToken(token: string | null) {
   authToken = token;
+}
+
+export function getAuthToken() {
+  return authToken;
 }
 
 export function setUnauthorizedHandler(handler: (() => void) | null) {
@@ -52,7 +58,7 @@ export async function apiRequest<T>(
       signal: controller.signal,
     });
   } catch {
-    throw new ApiError("Could not reach the server. Check your connection and try again.", 0);
+    throw new ApiError("Could not reach the server. Check your connection and try again.", 0, "network");
   } finally {
     clearTimeout(timeout);
   }
@@ -61,7 +67,11 @@ export async function apiRequest<T>(
 
   if (!response.ok) {
     if (response.status === 401 && authToken) onUnauthorized?.();
-    throw new ApiError(data?.message ?? "Something went wrong. Please try again.", response.status);
+    throw new ApiError(
+      data?.message ?? "Something went wrong. Please try again.",
+      response.status,
+      typeof data?.code === "string" ? data.code : "unknown"
+    );
   }
 
   return data as T;

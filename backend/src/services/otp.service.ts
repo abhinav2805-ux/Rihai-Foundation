@@ -4,15 +4,21 @@ import { checkOtpCode, sendOtpSms } from "./sms.service";
 
 export type OtpPurpose = "login" | "register" | "reset_pin";
 
-const RESEND_SECONDS = 30;
+export const RESEND_SECONDS = 30;
 const PER_15_MINUTES = 3;
 const PER_DAY = 10;
 const MAX_ATTEMPTS = 5;
 const VALID_MINUTES = 10;
+// Stands in for the provider session when no SMS is sent; no code ever matches it.
+const NOT_SENT = "not_sent";
 
 const limit = (message: string) => new AppError(429, "otp_limit", message);
 
-export async function requestOtp(phone: string, purpose: OtpPurpose, voice: boolean) {
+/**
+ * With `deliver` false the request is recorded and limited exactly like a real one, but no SMS goes out.
+ * Used where the answer must not reveal whether a number is registered.
+ */
+export async function requestOtp(phone: string, purpose: OtpPurpose, voice: boolean, deliver = true) {
   // The lock stops two quick taps from both getting past the limits.
   const id = await transaction(null, async (db) => {
     await db.query("select pg_advisory_xact_lock(hashtext($1))", [`otp:${phone}`]);
@@ -33,7 +39,7 @@ export async function requestOtp(phone: string, purpose: OtpPurpose, voice: bool
     );
     return inserted.rows[0]!.id;
   });
-  const providerSession = await sendOtpSms(phone, voice);
+  const providerSession = deliver ? await sendOtpSms(phone, voice) : NOT_SENT;
   await query("update otp_requests set provider_session = $2 where id = $1", [id, providerSession]);
 }
 
@@ -53,7 +59,8 @@ export async function consumeOtp(phone: string, purpose: OtpPurpose, code: strin
     [latest.id, MAX_ATTEMPTS]
   );
   if (!attempt) throw limit("Too many wrong attempts. Ask for a new code.");
-  if (!(await checkOtpCode(latest.provider_session, code))) throw badRequest("otp_wrong", "Wrong or expired code");
+  const matched = latest.provider_session !== NOT_SENT && (await checkOtpCode(latest.provider_session, code));
+  if (!matched) throw badRequest("otp_wrong", "Wrong or expired code");
   const used = await one("update otp_requests set used_at = now() where id = $1 and used_at is null returning id", [latest.id]);
   if (!used) throw badRequest("otp_wrong", "This code was already used");
 }

@@ -1,0 +1,186 @@
+import { Feather } from "@expo/vector-icons";
+import { useState } from "react";
+import { Pressable, View } from "react-native";
+
+import { CodeField, isValidPhone, PhoneField, PinField, ResendRow } from "@/components/auth-fields";
+import { AppText } from "@/components/ui/app-text";
+import { Button } from "@/components/ui/button";
+import { ErrorText, Notice, PageIntro } from "@/components/ui/display";
+import { BackHeader, Screen } from "@/components/ui/screen";
+import { CODE_LENGTH } from "@/constants/auth";
+import { useOnboarding } from "@/context/onboarding";
+import { useSession } from "@/context/session";
+import { useClearOnBlur } from "@/hooks/use-clear-on-blur";
+import { useNewPin } from "@/hooks/use-new-pin";
+import { useSubmit } from "@/hooks/use-submit";
+import { errorText, useT } from "@/i18n";
+import { ApiError } from "@/services/api";
+import { resetPin, sendOtp } from "@/services/auth";
+import { colors } from "@/theme/colors";
+import { maskPhone } from "@/utils/format";
+
+/** Forgot PIN: number, then SMS code with a new PIN. Signs in when done. */
+export default function ForgotPin() {
+  const t = useT();
+  const { signIn } = useSession();
+  const onboarding = useOnboarding();
+  const [stage, setStage] = useState<"phone" | "code">("phone");
+  const [phone, setPhone] = useState(onboarding.phone);
+  const [code, setCode] = useState("");
+  const [resendAfter, setResendAfter] = useState(0);
+  const pins = useNewPin();
+  const [error, setError] = useState<string | null>(null);
+  const { run, busy } = useSubmit();
+  useClearOnBlur(() => {
+    setCode("");
+    pins.clear();
+  });
+
+  function sendCode() {
+    run(async () => {
+      setError(null);
+      try {
+        setResendAfter(await sendOtp(phone, "reset_pin"));
+        setStage("code");
+      } catch (cause) {
+        setError(errorText(t, cause));
+      }
+    });
+  }
+
+  async function resend() {
+    setError(null);
+    setCode("");
+    try {
+      return await sendOtp(phone, "reset_pin");
+    } catch (cause) {
+      setError(errorText(t, cause));
+      return null;
+    }
+  }
+
+  function submit() {
+    run(async () => {
+      setError(null);
+      try {
+        const session = await resetPin(phone, code, pins.pin);
+        setCode("");
+        pins.clear();
+        await signIn(session);
+      } catch (cause) {
+        if (cause instanceof ApiError && cause.code === "otp_wrong") setCode("");
+        setError(errorText(t, cause));
+      }
+    });
+  }
+
+  function editNumber() {
+    setStage("phone");
+    setCode("");
+    pins.clear();
+    setError(null);
+  }
+
+  if (stage === "phone") {
+    return (
+      <Screen
+        header={<BackHeader />}
+        footer={
+          <>
+            <ErrorText message={error} />
+            <Button
+              label={t.phone.sendCode}
+              trailingIcon="arrow-right"
+              onPress={sendCode}
+              disabled={!isValidPhone(phone)}
+              loading={busy}
+            />
+          </>
+        }
+      >
+        <PageIntro
+          icon={<Feather name="key" size={32} color={colors.ink} />}
+          title={t.forgotPin.title}
+          subtitle={t.forgotPin.subtitle}
+        />
+        <PhoneField
+          value={phone}
+          onChange={(next) => {
+            setPhone(next);
+            setError(null);
+          }}
+          autoFocus
+        />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen
+      header={<BackHeader onBack={editNumber} />}
+      footer={
+        <>
+          <ErrorText message={error} />
+          <Button
+            label={t.forgotPin.submit}
+            trailingIcon="arrow-right"
+            onPress={submit}
+            disabled={code.length !== CODE_LENGTH || !pins.ready}
+            loading={busy}
+          />
+        </>
+      }
+    >
+      <PageIntro
+        icon={<Feather name="shield" size={32} color={colors.ink} />}
+        title={t.forgotPin.title}
+        subtitle={t.forgotPin.codeSubtitle(CODE_LENGTH)}
+      />
+
+      <View className="mb-4 flex-row items-center self-start rounded-lg bg-subtle px-4">
+        <AppText size="small">{maskPhone(phone)}</AppText>
+        <Pressable
+          accessibilityRole="button"
+          onPress={editNumber}
+          className="min-h-[44px] justify-center pl-4 active:opacity-60"
+        >
+          <AppText size="small" weight="semibold" underline>
+            {t.common.editNumber}
+          </AppText>
+        </Pressable>
+      </View>
+      <View className="mb-5">
+        <Notice icon="info" text={t.forgotPin.sentNotice} />
+      </View>
+
+      <CodeField
+        value={code}
+        onChange={(next) => {
+          setCode(next);
+          setError(null);
+        }}
+      />
+      <ResendRow initialSeconds={resendAfter} onResend={resend} />
+
+      <PinField
+        label={t.forgotPin.newPin}
+        value={pins.pin}
+        onChange={(next) => {
+          pins.setPin(next);
+          setError(null);
+        }}
+        error={pins.pinError}
+        showHelper
+      />
+      <PinField
+        label={t.forgotPin.confirmPin}
+        value={pins.confirm}
+        onChange={(next) => {
+          pins.setConfirm(next);
+          setError(null);
+        }}
+        error={pins.confirmError}
+      />
+    </Screen>
+  );
+}

@@ -13,8 +13,8 @@ export async function get(req: Request, res: Response) {
 }
 
 export async function create(req: Request, res: Response) {
-  const { consent, ...fields } = schema.profileCreate.parse(req.body);
-  res.status(201).json(await profile.createProfile(session(req), fields, consent));
+  const { consent, pin, ...fields } = schema.profileCreate.parse(req.body);
+  res.status(201).json(await profile.createProfile(session(req), fields, consent, pin));
 }
 
 export async function update(req: Request, res: Response) {

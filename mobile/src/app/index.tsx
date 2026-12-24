@@ -8,5 +8,6 @@ export default function Index() {
 
   if (!session) return <Redirect href="/welcome" />;
   if (!session.profile) return <Redirect href="/terms" />;
+  if (!session.hasPin) return <Redirect href="/set-pin" />;
   return <Redirect href="/home" />;
 }

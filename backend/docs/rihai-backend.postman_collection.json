@@ -334,7 +334,7 @@
   },
   {
    "name": "2. Family: phone app sign-in and profile",
-   "description": "The phone app signs in with OTP only. Set `familyPhone`, send the code, put it in the `otp` variable, then verify.",
+   "description": "New family: Send OTP, Verify OTP, then Create profile with a `pin`. Returning family: Log in with PIN in folder 4 (no SMS).",
    "item": [
     {
      "name": "Send OTP (sign in)",
@@ -357,7 +357,7 @@
         "value": "application/json"
        }
       ],
-      "description": "`phone`; `purpose` = `login` (default) / `register` / `reset_pin`; `voice` true for a call\n\nReturns: `{message, resendAfterSeconds}`",
+      "description": "`phone`; `purpose` = `login` (default) / `register` / `reset_pin`; `voice` true for a call\n\nReturns: `{message, resendAfterSeconds}`. Wait that many seconds before asking again",
       "auth": {
        "type": "noauth"
       },
@@ -393,7 +393,7 @@
         "value": "application/json"
        }
       ],
-      "description": "`phone`, `code`\n\nReturns: `{token, phone, profile}`. `profile` is null until the number is registered",
+      "description": "`phone`, `code`\n\nReturns: `{token, phone, user, profile, hasPin}`. `profile` is null until the number is registered; `hasPin` false means the app must ask for a PIN (Set first PIN)",
       "auth": {
        "type": "noauth"
       },
@@ -438,7 +438,7 @@
         "value": "application/json"
        }
       ],
-      "description": "`fullName`, `state`, `district`, `consent{termsVersion, privacyAccepted, whatsappUpdates}`\n\nReturns: `{fullName, state, district}`. The same token keeps working",
+      "description": "`fullName`, `state`, `district`, `pin` (4-6 digits, not all the same digit and not a straight run like 1234 or 4321 (staff: exactly 6)), `consent{termsVersion, privacyAccepted, whatsappUpdates}`\n\nReturns: `{profile, hasPin}`. An existing PIN is never replaced here; a deleted account being restored takes the new PIN. The same token keeps working",
       "auth": {
        "type": "bearer",
        "bearer": [
@@ -451,7 +451,7 @@
       },
       "body": {
        "mode": "raw",
-       "raw": "{\n  \"fullName\": \"{{familyName}}\",\n  \"state\": \"Uttar Pradesh\",\n  \"district\": \"Mathura\",\n  \"consent\": {\n    \"termsVersion\": \"1.0\",\n    \"privacyAccepted\": true,\n    \"whatsappUpdates\": true\n  }\n}",
+       "raw": "{\n  \"fullName\": \"{{familyName}}\",\n  \"state\": \"Uttar Pradesh\",\n  \"district\": \"Mathura\",\n  \"pin\": \"{{pin}}\",\n  \"consent\": {\n    \"termsVersion\": \"1.0\",\n    \"privacyAccepted\": true,\n    \"whatsappUpdates\": true\n  }\n}",
        "options": {
         "raw": {
          "language": "json"
@@ -543,7 +543,7 @@
        ]
       },
       "header": [],
-      "description": "Returns: `{phone, user}`. `user` has role, approval, admin, hasId, card",
+      "description": "Returns: `{phone, user, profile, hasPin}`. `user` has role, approval, admin, hasId, card. The app calls this on start to refresh the saved session",
       "auth": {
        "type": "bearer",
        "bearer": [
@@ -553,6 +553,48 @@
          "type": "string"
         }
        ]
+      }
+     }
+    },
+    {
+     "name": "Set first PIN",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/auth/pin",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "auth",
+        "pin"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`pin` (4-6 digits, not all the same digit and not a straight run like 1234 or 4321 (staff: exactly 6))\n\nFor a family member who registered before PINs existed (`hasPin` false). Returns: `{message, hasPin}`. 409 `pin_exists` if a PIN is already set: use Forgot PIN to change it",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"pin\": \"{{pin}}\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
       }
      }
     }
@@ -1261,7 +1303,7 @@
         "value": "application/json"
        }
       ],
-      "description": "Returns: `{message}`; 404 if the number is not registered",
+      "description": "Returns: `{message, resendAfterSeconds}`. An unknown number gets the same answer, but no SMS is sent",
       "auth": {
        "type": "noauth"
       },
@@ -1297,7 +1339,7 @@
         "value": "application/json"
        }
       ],
-      "description": "`role`, `phone`, `pin`, `otp`\n\nReturns: `{message}`. Signs the account out everywhere",
+      "description": "`role`, `phone`, `pin` (4-6 digits, not all the same digit and not a straight run like 1234 or 4321 (staff: exactly 6)), `otp`\n\nReturns: `{message, token, phone, user, profile, hasPin}`. The old PIN stops working and every other session is signed out. An unknown number fails like a wrong code (`otp_wrong`). The PIN is checked before the code is used up",
       "auth": {
        "type": "noauth"
       },
@@ -1310,7 +1352,18 @@
         }
        }
       }
-     }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b.token; if (v) pm.collectionVariables.set('familyToken', v); }"
+        ]
+       }
+      }
+     ]
     },
     {
      "name": "Log in with PIN (family)",
@@ -1332,7 +1385,7 @@
         "value": "application/json"
        }
       ],
-      "description": "`role` (client/advocate/volunteer/trainee/staff), `phone`, `pin`\n\nReturns: `{token, user}`. 5 wrong PINs lock for 15 minutes",
+      "description": "`role` (client/advocate/volunteer/trainee/staff), `phone`, `pin`\n\nReturns: `{token, phone, user, profile, hasPin}`. An unknown number, another role, no PIN and a wrong PIN all give 401 `wrong`. 5 wrong PINs lock for 15 minutes (429 `locked`)",
       "auth": {
        "type": "noauth"
       },
@@ -1596,7 +1649,7 @@
         "value": "application/json"
        }
       ],
-      "description": "Returns: `{message}`",
+      "description": "Returns: `{message, token, phone, user, profile, hasPin}` and signs in. Staff PINs are exactly 6 digits, not a repeated digit or a straight run",
       "auth": {
        "type": "noauth"
       },
@@ -1609,7 +1662,18 @@
         }
        }
       }
-     }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b.token; if (v) pm.collectionVariables.set('staffToken', v); }"
+        ]
+       }
+      }
+     ]
     },
     {
      "name": "Staff log in",
@@ -1631,7 +1695,7 @@
         "value": "application/json"
        }
       ],
-      "description": "Returns: `{token, user}`",
+      "description": "Returns: `{token, phone, user, profile, hasPin}`",
       "auth": {
        "type": "noauth"
       },

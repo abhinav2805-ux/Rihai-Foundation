@@ -1,7 +1,8 @@
 import { one, query, transaction } from "../config/db";
-import { AppError, badRequest, conflict, forbidden, invalid } from "../utils/errors";
-import { hashPin, newCode, verifyPin } from "../utils/crypto";
-import { consumeOtp, requestOtp, type OtpPurpose } from "./otp.service";
+import { AppError, badRequest, conflict, invalid } from "../utils/errors";
+import { hashPin, newCode, newToken, verifyPin } from "../utils/crypto";
+import { assertPinAllowed } from "../utils/pin";
+import { consumeOtp, requestOtp, RESEND_SECONDS, type OtpPurpose } from "./otp.service";
 import { createSession } from "./session.service";
 import { removeFiles, saveFileRow, uploadFiles, type Stored } from "./storage.service";
 import { findAccounts, getUser, upsertPerson, type Role } from "./user.service";
@@ -11,35 +12,53 @@ import { getProfile } from "./profile.service";
 const LOCK_AFTER = 5;
 const LOCK_MINUTES = 15;
 
-const notRegistered = () => new AppError(404, "not_registered", "This number is not registered. Please register first.");
-const wrongRole = () => new AppError(404, "wrong_role", "This number is registered under a different role");
-const suspended = () => forbidden("This account is suspended. Please contact Rihai Foundation.");
+const suspended = () => new AppError(403, "suspended", "This account is suspended. Please contact Rihai Foundation.");
+// One answer for an unknown number, another role, no PIN and a wrong PIN, so nobody can test which numbers are registered.
+const wrongPin = () => new AppError(401, "wrong", "Wrong mobile number or PIN");
+const wrongCode = () => badRequest("otp_wrong", "Wrong or expired code");
 
-async function accountFor(phone: string, role: Role) {
-  const accounts = await findAccounts(phone);
-  const account = accounts.find((a) => a.role === role);
-  if (!account) throw accounts.length ? wrongRole() : notRegistered();
-  return account;
+let decoyHash: Promise<string> | null = null;
+/** Takes as long as a real PIN check, so a missing account cannot be spotted by timing. */
+async function decoyPinCheck(pin: string) {
+  decoyHash ??= hashPin(newToken());
+  await verifyPin(pin, await decoyHash, null, "argon2id");
+}
+
+/** The signed-in state the apps need. `/auth/me` returns it as is; sign-ins add the token. */
+export async function accountState(accountId: string | null, phone: string) {
+  const user = accountId ? await getUser(accountId) : null;
+  const pin = accountId ? await one<{ set: boolean }>("select pin_hash is not null as set from accounts where id = $1", [accountId]) : null;
+  return {
+    phone,
+    user,
+    profile: user?.role === "client" ? await getProfile(phone) : null,
+    hasPin: !!pin?.set,
+  };
 }
 
 export async function sendOtp(phone: string, purpose: OtpPurpose, voice: boolean) {
-  // Do not spend an SMS on a PIN reset for a number that has no account.
-  if (purpose === "reset_pin" && (await findAccounts(phone)).length === 0) throw notRegistered();
-  await requestOtp(phone, purpose, voice);
+  // A PIN reset for a number with no account is recorded and limited the same way, but no SMS is spent on it.
+  const deliver = purpose !== "reset_pin" || (await findAccounts(phone)).length > 0;
+  await requestOtp(phone, purpose, voice, deliver);
+  return { resendAfterSeconds: RESEND_SECONDS };
 }
 
-/** Phone app sign-in: OTP only. `profile` is null until the number has registered. */
+/** Phone app sign-in by SMS code. `profile` is null until the number has registered. */
 export async function verifyAppLogin(phone: string, code: string) {
   await consumeOtp(phone, "login", code);
   const client = (await findAccounts(phone)).find((a) => a.role === "client");
   if (client?.approval === "suspended") throw suspended();
   if (client) await query("update accounts set phone_verified_at = now() where id = $1 and phone_verified_at is null", [client.id]);
   const token = await createSession(client?.id ?? null, phone);
-  return { token, phone, profile: client ? await getProfile(phone) : null };
+  return { token, ...(await accountState(client?.id ?? null, phone)) };
 }
 
 export async function loginWithPin(role: Role, phone: string, pin: string) {
-  const account = await accountFor(phone, role);
+  const account = (await findAccounts(phone)).find((a) => a.role === role);
+  if (!account) {
+    await decoyPinCheck(pin);
+    throw wrongPin();
+  }
   // The row lock makes parallel guesses wait, so the attempt limit cannot be skipped.
   const outcome = await transaction(account.id, async (db) => {
     const { rows } = await db.query(
@@ -48,18 +67,23 @@ export async function loginWithPin(role: Role, phone: string, pin: string) {
     );
     const row = rows[0]!;
     if (row.locked_until && row.locked_until > new Date()) return "locked" as const;
-    if (row.approval === "suspended") return "suspended" as const;
-    if (!row.pin_hash) return "no_pin" as const;
+    if (!row.pin_hash) {
+      await decoyPinCheck(pin);
+      return "wrong" as const;
+    }
     if (!(await verifyPin(pin, row.pin_hash, row.pin_salt, row.pin_algo))) {
-      await db.query(
+      const { rows: after } = await db.query<{ locked: boolean }>(
         `update accounts set
            failed_attempts = case when failed_attempts + 1 >= $2 then 0 else failed_attempts + 1 end,
            locked_until = case when failed_attempts + 1 >= $2 then now() + make_interval(mins => $3) else locked_until end
-         where id = $1`,
+         where id = $1
+         returning coalesce(locked_until > now(), false) as locked`,
         [account.id, LOCK_AFTER, LOCK_MINUTES]
       );
-      return "wrong" as const;
+      return after[0]?.locked ? ("locked" as const) : ("wrong" as const);
     }
+    // Only someone who knows the PIN learns that the account is suspended.
+    if (row.approval === "suspended") return "suspended" as const;
     if (row.pin_algo !== "argon2id") {
       await db.query("update accounts set pin_hash = $2, pin_salt = null, pin_algo = 'argon2id' where id = $1", [
         account.id,
@@ -72,29 +96,46 @@ export async function loginWithPin(role: Role, phone: string, pin: string) {
     return "ok" as const;
   });
 
-  if (outcome === "locked") throw new AppError(429, "locked", "Too many wrong attempts. Try again after 15 minutes.");
+  if (outcome === "locked") throw new AppError(429, "locked", `Too many wrong attempts. Try again after ${LOCK_MINUTES} minutes.`);
   if (outcome === "suspended") throw suspended();
-  if (outcome === "no_pin") throw badRequest("no_pin", "No PIN is set for this account. Use Forgot PIN to create one.");
-  if (outcome === "wrong") throw new AppError(401, "wrong", "Wrong number or PIN");
+  if (outcome === "wrong") throw wrongPin();
   const token = await createSession(account.id, phone);
-  return { token, user: await getUser(account.id) };
+  return { token, ...(await accountState(account.id, phone)) };
 }
 
+/** Forgot PIN. Signs out every other device and returns a new session. */
 export async function resetPin(role: Role, phone: string, pin: string, code: string) {
-  const account = await accountFor(phone, role);
-  if (account.approval === "suspended") throw suspended();
-  // The team login opens everyone's details, so it needs the longer PIN.
-  if (role === "staff" && pin.length < 6) throw invalid("Team accounts need a 6-digit PIN", "bad_pin");
+  assertPinAllowed(pin, role);
+  const account = (await findAccounts(phone)).find((a) => a.role === role);
+  // The code is checked even without an account, so an unknown number fails exactly like a wrong code.
   await consumeOtp(phone, "reset_pin", code);
+  if (!account) throw wrongCode();
+  if (account.approval === "suspended") throw suspended();
   const hash = await hashPin(pin);
-  await transaction(account.id, async (db) => {
+  const token = await transaction(account.id, async (db) => {
     await db.query(
       `update accounts set pin_hash = $2, pin_salt = null, pin_algo = 'argon2id', failed_attempts = 0,
          locked_until = null, phone_verified_at = coalesce(phone_verified_at, now()) where id = $1`,
       [account.id, hash]
     );
-    await db.query("delete from sessions where account_id = $1", [account.id]); // sign out everywhere
+    await db.query("delete from sessions where account_id = $1", [account.id]);
+    return createSession(account.id, phone, db);
   });
+  return { token, ...(await accountState(account.id, phone)) };
+}
+
+/** For a signed-in family member who registered before PINs existed. An existing PIN is never replaced here. */
+export async function setFirstPin(accountId: string, pin: string) {
+  assertPinAllowed(pin, "client");
+  const hash = await hashPin(pin);
+  const updated = await transaction(accountId, (db) =>
+    db.query(
+      `update accounts set pin_hash = $2, pin_salt = null, pin_algo = 'argon2id', failed_attempts = 0, locked_until = null
+       where id = $1 and pin_hash is null returning id`,
+      [accountId, hash]
+    )
+  );
+  if (!updated.rows[0]) throw conflict("pin_exists", "A PIN is already set. Use Forgot PIN to change it.");
 }
 
 export type RegisterInput = {
@@ -121,6 +162,7 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
   const { role, phone } = input;
 
   // Everything is checked before the OTP is used up, so a mistake does not cost a new code.
+  assertPinAllowed(input.pin, role);
   const existing = (await findAccounts(phone)).find((a) => a.role === role);
   if (existing?.approval === "suspended") throw suspended();
   if (existing?.pin_hash) throw conflict("exists", "This number is already registered. Please log in.");

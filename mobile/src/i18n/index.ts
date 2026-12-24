@@ -1,0 +1,55 @@
+import { PIN_MAX_LENGTH, PIN_MIN_LENGTH } from "@/constants/auth";
+import { useSession } from "@/context/session";
+import { en, type Messages } from "@/i18n/en";
+import { hi } from "@/i18n/hi";
+import { ApiError } from "@/services/api";
+import type { PinProblem } from "@/utils/pin";
+
+export type { Messages };
+
+/** Text in the saved language (Hindi until the user picks another). */
+export function useT(): Messages {
+  return useSession().language === "en" ? en : hi;
+}
+
+/** Turns a failed request into text in the user's language, using the server's error code, never its wording. */
+export function errorText(t: Messages, error: unknown): string {
+  if (!(error instanceof ApiError)) return t.errors.generic;
+  switch (error.code) {
+    case "network":
+      return t.errors.network;
+    case "wrong":
+      return t.errors.wrongPin;
+    case "locked":
+      return t.errors.locked;
+    case "suspended":
+      return t.errors.suspended;
+    case "otp_wrong":
+      return t.errors.codeWrong;
+    case "otp_limit":
+      return t.errors.codeLimit;
+    case "otp_fail":
+    case "otp_off":
+      return t.errors.codeSendFailed;
+    case "rate_limit":
+      return t.errors.rateLimit;
+    case "pin_format":
+      return t.errors.pinFormat(PIN_MIN_LENGTH, PIN_MAX_LENGTH);
+    case "pin_weak":
+      return t.errors.pinWeak;
+    case "pin_exists":
+      return t.errors.pinExists;
+    case "auth":
+      return t.errors.signInAgain;
+    case "req":
+      return t.errors.checkDetails;
+    default:
+      return t.errors.generic;
+  }
+}
+
+export function pinProblemText(t: Messages, problem: PinProblem): string | null {
+  if (problem === "format") return t.errors.pinFormat(PIN_MIN_LENGTH, PIN_MAX_LENGTH);
+  if (problem === "weak") return t.errors.pinWeak;
+  return null;
+}

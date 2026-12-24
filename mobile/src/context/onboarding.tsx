@@ -1,12 +1,17 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 
+import { DEFAULT_RESEND_SECONDS } from "@/constants/auth";
 import { useSession } from "@/context/session";
-import type { Consent, Role } from "@/types";
+import type { Consent, Role, UserProfile } from "@/types";
 
 type OnboardingData = {
   role: Role;
   phone: string;
+  /** From the server's answer to the last code request. */
+  resendAfterSeconds: number;
   consent: Consent;
+  /** Filled on the details screen and sent with the PIN at the end of registration. */
+  details: UserProfile | null;
 };
 
 type OnboardingContextValue = OnboardingData & {
@@ -18,10 +23,12 @@ const OnboardingContext = createContext<OnboardingContextValue | null>(null);
 const initial: OnboardingData = {
   role: "client",
   phone: "",
+  resendAfterSeconds: DEFAULT_RESEND_SECONDS,
   consent: { termsVersion: "", privacyAccepted: false, whatsappUpdates: false },
+  details: null,
 };
 
-/** Holds what the user chooses between the welcome screen and registration. */
+/** Holds what the user chooses between the welcome screen and registration. Never holds a PIN or code. */
 export function OnboardingProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState(initial);
   const signedIn = !!useSession().session;

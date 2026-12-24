@@ -1,88 +1,69 @@
 import { Feather } from "@expo/vector-icons";
-import { Redirect } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
 
 import { LocationFields } from "@/components/location-fields";
 import { Button } from "@/components/ui/button";
-import { ErrorText, Notice, PageIntro } from "@/components/ui/display";
+import { Notice, PageIntro } from "@/components/ui/display";
 import { TextField, VerifiedBadge } from "@/components/ui/fields";
 import { BackHeader, Screen } from "@/components/ui/screen";
 import { useOnboarding } from "@/context/onboarding";
 import { useSession } from "@/context/session";
-import { registerProfile } from "@/services/profile";
+import { useT } from "@/i18n";
 import { colors } from "@/theme/colors";
 import { maskPhone } from "@/utils/format";
 
-/** CL-01 */
+/** CL-01. The details are sent together with the PIN on the next screen. */
 export default function Register() {
-  const { session, setProfile } = useSession();
-  const { consent } = useOnboarding();
-  const [fullName, setFullName] = useState("");
-  const [location, setLocation] = useState({ state: "", district: "" });
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const t = useT();
+  const { session } = useSession();
+  const { consent, details, update } = useOnboarding();
+  const [fullName, setFullName] = useState(details?.fullName ?? "");
+  const [location, setLocation] = useState({
+    state: details?.state ?? "",
+    district: details?.district ?? "",
+  });
 
   // Consent lives in memory, so ask again if the app was restarted.
   if (!consent.termsVersion || !consent.privacyAccepted) return <Redirect href="/terms" />;
 
-  const valid = fullName.trim().length > 1 && !!location.state && !!location.district.trim();
+  const valid = fullName.trim().length > 1 && !!location.state && !!location.district;
 
-  async function submit() {
-    setSaving(true);
-    setError(null);
-    try {
-      const profile = await registerProfile(
-        {
-          fullName: fullName.trim(),
-          state: location.state,
-          district: location.district.trim(),
-        },
-        consent
-      );
-      await setProfile(profile);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not complete registration.");
-      setSaving(false);
-    }
+  function next() {
+    update({ details: { fullName: fullName.trim(), ...location } });
+    router.push("/create-pin");
   }
 
   return (
-    <Screen header={<BackHeader />}>
+    <Screen
+      header={<BackHeader />}
+      footer={
+        <Button label={t.common.continue} trailingIcon="arrow-right" onPress={next} disabled={!valid} />
+      }
+    >
       <PageIntro
         icon={<Feather name="user" size={32} color={colors.ink} />}
-        title="Let's get to know you."
-        subtitle="Complete your basic profile to get started with Rihai Foundation."
+        title={t.details.title}
+        subtitle={t.details.subtitle}
       />
 
       <TextField
-        label="Full name"
+        label={t.details.fullName}
         required
-        placeholder="Enter your full name"
+        placeholder={t.details.fullNamePlaceholder}
         autoCapitalize="words"
         autoComplete="name"
         value={fullName}
         onChangeText={setFullName}
       />
       <TextField
-        label="Mobile number"
+        label={t.phoneField.label}
         value={maskPhone(session?.phone ?? "")}
         locked
-        trailing={<VerifiedBadge />}
+        trailing={<VerifiedBadge label={t.common.verified} />}
       />
       <LocationFields state={location.state} district={location.district} onChange={setLocation} />
-      <Notice icon="info" text="Your location helps us coordinate legal assistance in your area." />
-
-      <View className="mt-auto pt-8">
-        <ErrorText message={error} />
-        <Button
-          label="Complete Registration"
-          trailingIcon="arrow-right"
-          onPress={submit}
-          disabled={!valid}
-          loading={saving}
-        />
-      </View>
+      <Notice icon="info" text={t.details.locationNotice} />
     </Screen>
   );
 }

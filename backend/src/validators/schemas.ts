@@ -17,7 +17,8 @@ export const phone = z.coerce
   .transform((v) => normalizePhone(v))
   .refine((v): v is string => v !== null, "Enter a valid 10-digit mobile number");
 
-const pin = z.coerce.string().regex(/^\d{4,6}$/, "PIN must be 4 to 6 digits");
+// Length and strength are checked by assertPinAllowed (utils/pin), which also knows the staff rule.
+const pin = z.coerce.string().regex(/^\d+$/, "Enter a PIN using numbers only");
 const code = z.coerce.string().regex(/^\d{4,6}$/, "Enter the code you received");
 const name = z.string({ error: "Enter the full name" }).trim().min(2, "Enter the full name").max(100);
 const memberRole = z.enum(["client", "advocate", "volunteer", "trainee"]);
@@ -32,6 +33,7 @@ export const otpSend = z.object({
 export const otpVerify = z.object({ phone, code });
 export const login = z.object({ role: loginRole, phone, pin: z.coerce.string().max(6) });
 export const pinReset = z.object({ role: loginRole, phone, pin, otp: code });
+export const pinSet = z.object({ pin });
 
 export const register = z.object({
   role: memberRole,
@@ -60,6 +62,7 @@ const profileFields = { fullName: name, state: text(60), district: text(60) };
 export const profileUpdate = z.object(profileFields);
 export const profileCreate = z.object({
   ...profileFields,
+  pin,
   consent: z.object({
     termsVersion: text(20),
     privacyAccepted: z.boolean(),

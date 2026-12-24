@@ -1,0 +1,165 @@
+/** English text for the sign-in and registration screens. `hi.ts` must have the same keys. */
+export const en = {
+  common: {
+    continue: "Continue",
+    tryAgain: "Try again",
+    signOut: "Sign out",
+    verified: "Verified",
+    editNumber: "Edit number",
+    loading: "Loading…",
+    getStarted: "Get Started",
+  },
+
+  errors: {
+    network: "No internet connection. Check your connection and try again.",
+    wrongPin: "Wrong mobile number or PIN.",
+    locked: "Too many wrong attempts. Try again after 15 minutes.",
+    suspended: "This account is suspended. Please contact Rihai Foundation.",
+    codeWrong: "Wrong or expired code. Check the code or ask for a new one.",
+    codeLimit: "Too many codes requested. Please wait a while and try again.",
+    codeSendFailed: "Could not send the code. Please try again.",
+    rateLimit: "Too many attempts. Please wait a few minutes and try again.",
+    pinFormat: (min: number, max: number) => `Your PIN must be ${min} to ${max} digits.`,
+    pinWeak: "This PIN is too easy to guess. Avoid repeated digits (0000) and sequences (1234).",
+    pinMismatch: "The two PINs do not match.",
+    pinExists: "A PIN is already set for this account.",
+    signInAgain: "Please sign in again.",
+    checkDetails: "Please check your details and try again.",
+    generic: "Something went wrong. Please try again.",
+  },
+
+  welcome: {
+    title: "Justice begins with access.",
+    intro: "Connecting people with legal assistance and verified advocates.",
+    features: [
+      { title: "Seek legal assistance", description: "Submit your concerns and request support." },
+      { title: "Connect with advocates", description: "Connect with verified legal professionals." },
+      { title: "Track your case", description: "Stay informed about your case progress." },
+    ],
+    alreadyRegistered: "Already registered?",
+    signIn: "Sign in",
+  },
+
+  role: {
+    title: "How would you like to continue?",
+    subtitle: "Choose how you want to use Rihai Foundation.",
+    clientTitle: "I need legal assistance",
+    clientDescription: "Request legal support for yourself or a family member.",
+    advocateTitle: "I am an advocate",
+    advocateDescription: "Join the foundation and help people access legal assistance.",
+    helpChoosing: "Need help choosing?",
+  },
+
+  phoneField: {
+    label: "Mobile number",
+    placeholder: "Enter mobile number",
+    helper: (length: number) => `Enter your ${length}-digit mobile number.`,
+    invalid: "Enter a valid Indian mobile number.",
+  },
+
+  phone: {
+    title: "Enter your mobile number",
+    subtitle: "We'll send you a verification code to securely access your account.",
+    sendCode: "Send code",
+    notice: "Your mobile number is used for account verification and essential case-related communication.",
+    help: "Need help signing in?",
+  },
+
+  codeField: {
+    label: "Verification code",
+    ready: "Ready",
+    digitsLeft: (count: number) => `${count} digits left`,
+    resendIn: (time: string) => `Resend code in ${time}`,
+    resend: "Didn't receive the code? Resend",
+    resent: "A new code has been sent.",
+  },
+
+  otp: {
+    title: "Verify your mobile number",
+    subtitle: (length: number) => `Enter the ${length}-digit verification code sent to your mobile number.`,
+    verify: "Verify & Continue",
+    securityNotice:
+      "For your security, never share your verification code with anyone. Rihai Foundation staff will never ask for it.",
+    trouble: "Having trouble receiving the code?",
+  },
+
+  pinField: {
+    show: "Show PIN",
+    hide: "Hide PIN",
+    helper: (min: number, max: number) => `${min} to ${max} digits. Avoid 0000 or 1234.`,
+  },
+
+  signIn: {
+    title: "Sign in",
+    subtitle: "Enter your mobile number and PIN.",
+    pin: "PIN",
+    submit: "Sign in",
+    forgotPin: "Forgot PIN?",
+    noPinYet: "Registered before but never set a PIN? Use Forgot PIN to create one.",
+    newHere: "New to Rihai Foundation?",
+  },
+
+  forgotPin: {
+    title: "Reset your PIN",
+    subtitle: "Enter your registered mobile number. We'll send you a verification code.",
+    codeSubtitle: (length: number) => `Enter the ${length}-digit code we sent, then choose a new PIN.`,
+    sentNotice: "If this number is registered, you will receive a code shortly.",
+    newPin: "New PIN",
+    confirmPin: "Confirm new PIN",
+    submit: "Set new PIN & sign in",
+  },
+
+  createPin: {
+    title: "Create your PIN",
+    subtitle: "Next time, sign in with your mobile number and this PIN. No SMS needed.",
+    pin: "PIN",
+    confirmPin: "Confirm PIN",
+    submit: "Complete Registration",
+    notice: "Never share your PIN with anyone. Rihai Foundation staff will never ask for it.",
+  },
+
+  setPin: {
+    title: "Set your PIN",
+    subtitle: "Your account does not have a PIN yet. Set one to sign in next time without an SMS code.",
+    submit: "Save PIN",
+  },
+
+  terms: {
+    subtitle: "Please review our terms before continuing with your registration.",
+    agree: "I have read and agree to the Terms & Conditions.",
+    accept: "Accept & Continue",
+    decline: "Decline & Exit",
+  },
+
+  privacy: {
+    title: "Your privacy matters.",
+    subtitle: "Understand how we handle your information when you use Rihai Foundation.",
+    readPolicy: "Read full Privacy Policy →",
+    consent: "I have read the Privacy Policy and consent to the necessary processing of my information.",
+    whatsapp: "Receive case updates on WhatsApp.",
+    whatsappHint: "Optional. You can change this later.",
+    agree: "Agree & Continue",
+    decline: "Decline & Exit",
+  },
+
+  details: {
+    title: "Let's get to know you.",
+    subtitle: "Complete your basic profile to get started with Rihai Foundation.",
+    fullName: "Full name",
+    fullNamePlaceholder: "Enter your full name",
+    locationNotice: "Your location helps us coordinate legal assistance in your area.",
+  },
+
+  location: {
+    state: "State / Union Territory",
+    statePlaceholder: "Select your state",
+    district: "District",
+    districtPlaceholder: "Select your district",
+    selectStateFirst: "Select a state first",
+    statesFailed: "Could not load the list of states.",
+    districtsFailed: "Could not load the list of districts.",
+    noDistricts: "No districts found for this state.",
+  },
+};
+
+export type Messages = typeof en;

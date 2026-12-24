@@ -1,6 +1,7 @@
 import { one, transaction } from "../config/db";
 import { AppError, forbidden, invalid, notFoundError } from "../utils/errors";
-import { newCode } from "../utils/crypto";
+import { hashPin, newCode } from "../utils/crypto";
+import { assertPinAllowed } from "../utils/pin";
 import { resolvePlace } from "./location.service";
 import { findAccounts, upsertPerson } from "./user.service";
 import type { Auth } from "./session.service";
@@ -19,15 +20,17 @@ export async function getProfile(phone: string): Promise<Profile | null> {
   );
 }
 
-/** Registration from the phone app, after OTP. */
-export async function createProfile(auth: Auth, profile: Profile, consent: Consent) {
+/** Registration from the phone app, after OTP. Returns whether the account ends up with a PIN. */
+export async function createProfile(auth: Auth, profile: Profile, consent: Consent, pin: string) {
   if (auth.role && auth.role !== "client") throw forbidden("Sign in with your mobile number to register a matter");
   if (!consent.privacyAccepted) throw invalid("Please give consent to continue", "consent");
+  assertPinAllowed(pin, "client");
   const place = await resolvePlace(profile.state, profile.district);
   const current = (await findAccounts(auth.phone)).find((a) => a.role === "client");
-  if (current?.approval === "suspended") throw forbidden("This account is suspended. Please contact Rihai Foundation.");
+  if (current?.approval === "suspended") throw new AppError(403, "suspended", "This account is suspended. Please contact Rihai Foundation.");
+  const pinHash = await hashPin(pin);
 
-  await transaction(current?.id ?? null, async (db) => {
+  const hasPin = await transaction(current?.id ?? null, async (db) => {
     const personId = await upsertPerson(db, {
       phone: auth.phone,
       name: profile.fullName,
@@ -35,12 +38,19 @@ export async function createProfile(auth: Auth, profile: Profile, consent: Conse
       districtOther: place.districtOther,
       stateCode: place.stateCode,
     });
-    const { rows } = await db.query<{ id: string }>(
-      `insert into accounts (person_id, role, user_code, approval, phone_verified_at, source)
-       values ($1, 'client', $2, 'not_needed', now(), 'mobile_app')
-       on conflict (person_id, role) do update set deleted_at = null, phone_verified_at = coalesce(accounts.phone_verified_at, now())
-       returning id`,
-      [personId, newCode("A")]
+    // An existing PIN is kept; a deleted account that is being restored, or one without a PIN, takes the new one.
+    const { rows } = await db.query<{ id: string; has_pin: boolean }>(
+      `insert into accounts (person_id, role, user_code, approval, phone_verified_at, source, pin_hash, pin_algo)
+       values ($1, 'client', $2, 'not_needed', now(), 'mobile_app', $3, 'argon2id')
+       on conflict (person_id, role) do update set
+         pin_hash = case when accounts.deleted_at is not null or accounts.pin_hash is null then excluded.pin_hash else accounts.pin_hash end,
+         pin_salt = case when accounts.deleted_at is not null or accounts.pin_hash is null then null else accounts.pin_salt end,
+         pin_algo = case when accounts.deleted_at is not null or accounts.pin_hash is null then excluded.pin_algo else accounts.pin_algo end,
+         failed_attempts = case when accounts.deleted_at is not null or accounts.pin_hash is null then 0 else accounts.failed_attempts end,
+         locked_until = case when accounts.deleted_at is not null or accounts.pin_hash is null then null else accounts.locked_until end,
+         deleted_at = null, phone_verified_at = coalesce(accounts.phone_verified_at, now())
+       returning id, pin_hash is not null as has_pin`,
+      [personId, newCode("A"), pinHash]
     );
     const accountId = rows[0]!.id;
     const kinds = consent.whatsappUpdates ? ["privacy", "whatsapp_updates"] : ["privacy"];
@@ -53,8 +63,9 @@ export async function createProfile(auth: Auth, profile: Profile, consent: Conse
     }
     await db.query("update sessions set account_id = $1 where token_hash = $2 and account_id is null", [accountId, auth.tokenHash]);
     await db.query("update leads set person_id = $1 where phone = $2 and person_id is null", [personId, auth.phone]);
+    return rows[0]!.has_pin;
   });
-  return (await getProfile(auth.phone))!;
+  return { profile: (await getProfile(auth.phone))!, hasPin };
 }
 
 export async function updateProfile(auth: Auth, profile: Profile) {

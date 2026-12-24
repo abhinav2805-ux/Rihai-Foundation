@@ -1,8 +1,10 @@
+import { COUNTRY_CODE } from "@/constants/auth";
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export function maskPhone(phone: string) {
-  if (phone.length < 5) return `+91 ${phone}`;
-  return `+91 ${phone.slice(0, 2)}••• ••${phone.slice(-3)}`;
+  if (phone.length < 5) return `${COUNTRY_CODE} ${phone}`;
+  return `${COUNTRY_CODE} ${phone.slice(0, 2)}••• ••${phone.slice(-3)}`;
 }
 
 export function firstName(fullName: string) {

@@ -7,44 +7,46 @@ import { Button, TextButton } from "@/components/ui/button";
 import { BackHeader, Screen } from "@/components/ui/screen";
 import { OptionCard } from "@/components/ui/selection";
 import { useOnboarding } from "@/context/onboarding";
+import { useT } from "@/i18n";
 import { colors } from "@/theme/colors";
 
 /** COM-04 */
 export default function RoleSelection() {
+  const t = useT();
   const { role, update } = useOnboarding();
 
   return (
     <Screen header={<BackHeader />}>
       <AppText size="display" tone="ink" className="mt-2" accessibilityRole="header">
-        How would you like to continue?
+        {t.role.title}
       </AppText>
       <AppText tone="secondary" className="mb-7 mt-3">
-        Choose how you want to use Rihai Foundation.
+        {t.role.subtitle}
       </AppText>
 
       <OptionCard
         selected={role === "client"}
         onPress={() => update({ role: "client" })}
         icon={<MaterialCommunityIcons name="hand-heart-outline" size={34} color={colors.ink} />}
-        title="I need legal assistance"
-        description="Request legal support for yourself or a family member."
+        title={t.role.clientTitle}
+        description={t.role.clientDescription}
       />
       <OptionCard
         selected={role === "advocate"}
         onPress={() => update({ role: "advocate" })}
         icon={<MaterialCommunityIcons name="scale-balance" size={34} color={colors.ink} />}
-        title="I am an advocate"
-        description="Join the foundation and help people access legal assistance."
+        title={t.role.advocateTitle}
+        description={t.role.advocateDescription}
       />
 
       <View className="mt-auto pt-6">
         <Button
-          label="Continue"
+          label={t.common.continue}
           trailingIcon="arrow-right"
           onPress={() => router.push(role === "client" ? "/phone" : "/info/advocate")}
         />
         <TextButton
-          label="Need help choosing?"
+          label={t.role.helpChoosing}
           icon="help-circle"
           onPress={() => router.push("/info/choosing")}
           className="mt-2"

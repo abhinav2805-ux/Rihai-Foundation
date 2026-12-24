@@ -19,7 +19,18 @@ export type Session = {
   phone: string;
   /** Null until registration is completed. */
   profile: UserProfile | null;
+  /** False for members who registered before PINs existed; they are asked to set one. */
+  hasPin: boolean;
 };
+
+/** What `/auth/me` returns; sign-in routes return the same with a `token`. */
+export type AccountState = {
+  phone: string;
+  profile: UserProfile | null;
+  hasPin: boolean;
+};
+
+export type StateOption = { code: string; name: string };
 
 export type Consent = {
   termsVersion: string;

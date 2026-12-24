@@ -23,7 +23,7 @@ Check the setup: `GET /api/health/ready` shows true/false for database, OTP, fil
 ## Testing in Postman
 
 1. Import `docs/rihai-backend.postman_collection.json`.
-2. Open the collection → Variables, and fill in real mobile numbers you control, names, a `pin` (4-6 digits), a `staffPin` (6 digits), a `utr` and a future `hearingDate` (YYYY-MM-DD). Each role needs its number only once; one number can hold several roles.
+2. Open the collection → Variables, and fill in real mobile numbers you control, names, a `pin` (4-6 digits, see PIN rules below), a `staffPin` (6 digits), a `utr` and a future `hearingDate` (YYYY-MM-DD). Each role needs its number only once; one number can hold several roles.
 3. Run the requests top to bottom. **Real SMS messages are sent** and cost 2Factor credit. After each "Send OTP", type the code into the `otp` variable.
 4. Tokens, case numbers and ids are saved into the variables for you.
 5. Test against the Neon `test` branch, so test entries never reach real records or the website counters.
@@ -40,16 +40,21 @@ To test voice OTP, send `"voice": true` to `/auth/otp/send` and check that the s
 | --- | --- |
 | `req` (422) | A field is missing or wrong (`field` names it) |
 | `auth` (401) | Sign in again |
-| `not_registered`, `wrong_role`, `wrong`, `locked`, `no_pin` | Login problems |
+| `wrong` (401) | Wrong mobile number or PIN. Also for an unknown number, another role and an account without a PIN, so nobody can test which numbers are registered |
+| `locked` (429), `suspended` (403) | 5 wrong PINs lock the account for 15 minutes. Suspended is only told to someone who knows the PIN (or the SMS code) |
+| `pin_format`, `pin_weak` (422), `pin_exists` (409) | PIN rules (below) not met / a PIN is already set |
+| `not_registered` (403) | A signed-in number that has not registered tried a member-only route |
 | `otp_wrong`, `otp_limit` (429), `otp_fail` | OTP problems. 30 s between codes, 3 per 15 minutes, 10 per day, 5 tries per code |
 | `exists`, `dup_utr`, `vol_id`, `closed`, `not_approved`, `too_many` | Rule conflicts |
 | `big`, `bad_file` | File over 5 MB, or not a photo/PDF |
 | `storage_off`, `otp_off`, `drive_off` (503) | That service is not set in `.env` |
 | `rate_limit` (429), `server` (500) | Too many requests / server problem |
 
+**PIN rules** (one check, `src/utils/pin.ts`, used by every route that sets a PIN): 4 to 6 digits; not the same digit throughout (0000); not a straight run up or down (1234, 4321, 987654). Team (staff) PINs are exactly 6 digits. Where an SMS code is involved, the PIN is checked first, so a weak PIN does not use up the code.
+
 ## Using it from the apps
 
-- **Phone app:** `EXPO_PUBLIC_API_URL=http://<your computer's IP>:5000/api`. Sign-in, profile, case list, notifications and districts use the paths the app already calls. The app does not yet submit a new matter; wire that screen to `POST /api/cases`.
+- **Phone app:** `EXPO_PUBLIC_API_URL=http://<your computer's IP>:5000/api`. A new family verifies the number by SMS once and creates a PIN at the end of registration; after that it signs in with mobile number and PIN (`POST /auth/login`, role `client`). Forgot PIN uses `reset_pin`. Profile, case list, notifications and locations use the paths the app already calls. The app does not yet submit a new matter; wire that screen to `POST /api/cases`.
 - **Live website:** it still talks to Google Apps Script. Nothing changes for current users until the website is pointed at this API.
 
 ## Before switching real users
@@ -98,7 +103,7 @@ Returns: `[{code, nameEn, nameHi, group, isSensitive}]`. Send `code` as `caseTyp
 
 ## 2. Family: phone app sign-in and profile
 
-The phone app signs in with OTP only. Set `familyPhone`, send the code, put it in the `otp` variable, then verify.
+New family: set `familyPhone`, send the code, put it in the `otp` variable, verify, then create the profile with a `pin`. Returning family: **Log in with PIN** (section 4), no SMS. Every sign-in answers with the same shape: `{token, phone, user, profile, hasPin}`.
 
 ### Send OTP (sign in)
 `POST /api/auth/otp/send` · login: - · success 200
@@ -112,7 +117,7 @@ The phone app signs in with OTP only. Set `familyPhone`, send the code, put it i
 
 Fields: `phone`; `purpose` = `login` (default) / `register` / `reset_pin`; `voice` true for a call
 
-Returns: `{message, resendAfterSeconds}`
+Returns: `{message, resendAfterSeconds}`. Wait that many seconds before asking again
 
 ### Verify OTP
 `POST /api/auth/otp/verify` · login: - · success 200
@@ -126,7 +131,7 @@ Returns: `{message, resendAfterSeconds}`
 
 Fields: `phone`, `code`
 
-Returns: `{token, phone, profile}`. `profile` is null until the number is registered
+Returns: `{token, phone, user, profile, hasPin}`. `profile` is null until the number is registered; `hasPin` false means the app must ask for a PIN (**Set first PIN**)
 
 ### Create profile
 `POST /api/profile` · login: Family · success 201
@@ -136,6 +141,7 @@ Returns: `{token, phone, profile}`. `profile` is null until the number is regist
   "fullName": "{{familyName}}",
   "state": "Uttar Pradesh",
   "district": "Mathura",
+  "pin": "{{pin}}",
   "consent": {
     "termsVersion": "1.0",
     "privacyAccepted": true,
@@ -144,9 +150,9 @@ Returns: `{token, phone, profile}`. `profile` is null until the number is regist
 }
 ```
 
-Fields: `fullName`, `state`, `district`, `consent{termsVersion, privacyAccepted, whatsappUpdates}`
+Fields: `fullName`, `state`, `district` (from the lists), `pin` (PIN rules), `consent{termsVersion, privacyAccepted, whatsappUpdates}`
 
-Returns: `{fullName, state, district}`. The same token keeps working
+Returns: `{profile: {fullName, state, district}, hasPin}`. The PIN is stored with argon2id. An existing PIN is never replaced here; a deleted account being restored takes the new PIN. The same token keeps working
 
 ### Get profile
 `GET /api/profile` · login: Family · success 200
@@ -171,7 +177,20 @@ Returns: `{fullName, state, district}`
 ### Who am I
 `GET /api/auth/me` · login: Family · success 200
 
-Returns: `{phone, user}`. `user` has role, approval, admin, hasId, card
+Returns: `{phone, user, profile, hasPin}`. `user` has role, approval, admin, hasId, card. The app calls this on start to refresh the saved session
+
+### Set first PIN
+`POST /api/auth/pin` · login: Family · success 200
+
+```json
+{
+  "pin": "{{pin}}"
+}
+```
+
+Fields: `pin` (PIN rules)
+
+Returns: `{message, hasPin}`. Only for a family member who has no PIN yet (registered before PINs existed). 409 `pin_exists` if a PIN is already set: change it with Forgot PIN
 
 ## 3. Family: matters and notifications
 
@@ -300,7 +319,7 @@ Returns: `{message}`
 }
 ```
 
-Fields: `role`, `name`, `phone`, `state`, `district`, `pin` (4-6 digits), `otp`, `source`; trainee also needs `college`, `course`
+Fields: `role`, `name`, `phone`, `state`, `district`, `pin` (PIN rules), `otp`, `source`; trainee also needs `college`, `course`
 
 Returns: `{token, user}`
 
@@ -314,7 +333,7 @@ Returns: `{token, user}`
 }
 ```
 
-Returns: `{message}`; 404 if the number is not registered
+Returns: `{message, resendAfterSeconds}`. An unknown number gets the same answer (and the same limits), but no SMS is sent
 
 ### Set new PIN
 `POST /api/auth/pin/reset` · login: - · success 200
@@ -328,9 +347,9 @@ Returns: `{message}`; 404 if the number is not registered
 }
 ```
 
-Fields: `role`, `phone`, `pin`, `otp`
+Fields: `role`, `phone`, `pin` (PIN rules), `otp`
 
-Returns: `{message}`. Signs the account out everywhere
+Returns: `{message, token, phone, user, profile, hasPin}`: signed in with the new PIN. The old PIN stops working and every other session is signed out. An unknown number fails exactly like a wrong code (`otp_wrong`)
 
 ### Log in with PIN (family)
 `POST /api/auth/login` · login: - · success 200
@@ -345,7 +364,7 @@ Returns: `{message}`. Signs the account out everywhere
 
 Fields: `role` (client/advocate/volunteer/trainee/staff), `phone`, `pin`
 
-Returns: `{token, user}`. 5 wrong PINs lock for 15 minutes
+Returns: `{token, phone, user, profile, hasPin}`. An unknown number, another role, no PIN and a wrong PIN all give the same 401 `wrong` "Wrong mobile number or PIN". 5 wrong PINs lock for 15 minutes (429 `locked`)
 
 ## 5. Public website
 
@@ -438,7 +457,7 @@ Returns: `{message}`
 }
 ```
 
-Returns: `{message}`
+Returns: `{message, token, phone, user, profile, hasPin}` (signed in). Exactly 6 digits, not a repeated digit or a straight run
 
 ### Staff log in
 `POST /api/auth/login` · login: - · success 200
@@ -451,7 +470,7 @@ Returns: `{message}`
 }
 ```
 
-Returns: `{token, user}`
+Returns: `{token, phone, user, profile, hasPin}`
 
 ### Dashboard numbers
 `GET /api/admin/stats` · login: Staff · success 200

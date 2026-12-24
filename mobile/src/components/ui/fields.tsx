@@ -91,12 +91,12 @@ export function TextField({
   );
 }
 
-export function VerifiedBadge() {
+export function VerifiedBadge({ label = "Verified" }: { label?: string }) {
   return (
     <View className="flex-row items-center">
       <Feather name="check" size={16} color={colors.ink} />
       <AppText size="small" weight="medium" className="ml-1">
-        Verified
+        {label}
       </AppText>
     </View>
   );
