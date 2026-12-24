@@ -28,7 +28,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [ ] Help screen: call and WhatsApp buttons, with the number from settings. Skipped: the support number was not provided, and it must come from settings.
 - [ ] Shrink photos before upload (limit is 5 MB). Skipped: this needs a new package, and packages are added only after approval.
 - [~] Keep attached files in a saved draft (`feature/13-draft-files`). On the phone, chosen files are copied into app storage. In the browser, a reload cannot restore the files.
-- [ ] Setting to change WhatsApp updates
+- [~] Setting to change WhatsApp updates (`feature/14-whatsapp-setting`)
 - [ ] Optional court name, case number, CNR and next date
 - [ ] Rewrite the payments section of the terms
 - [ ] Fix the lint error in `onboarding.tsx`

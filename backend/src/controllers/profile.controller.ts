@@ -21,6 +21,17 @@ export async function update(req: Request, res: Response) {
   res.json(await profile.updateProfile(session(req), schema.profileUpdate.parse(req.body)));
 }
 
+export async function getWhatsapp(req: Request, res: Response) {
+  const accountId = session(req).accountId;
+  if (!accountId) throw notFoundError("No profile yet");
+  res.json(await profile.getWhatsappUpdates(accountId));
+}
+
+export async function setWhatsapp(req: Request, res: Response) {
+  const { whatsappUpdates } = schema.whatsappConsent.parse(req.body);
+  res.json(await profile.setWhatsappUpdates(session(req), whatsappUpdates, "1.0"));
+}
+
 export async function idDocument(req: Request, res: Response) {
   const body = schema.idDocument.parse(req.body ?? {});
   res.status(201).json({ user: await uploadIdDocument(session(req), req.file, body) });

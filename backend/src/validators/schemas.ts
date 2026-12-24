@@ -61,6 +61,7 @@ export const register = z.object({
 
 const profileFields = { fullName: name, state: text(60), district: text(60) };
 export const profileUpdate = z.object(profileFields);
+export const whatsappConsent = z.object({ whatsappUpdates: z.boolean() });
 export const profileCreate = z.object({
   ...profileFields,
   pin,

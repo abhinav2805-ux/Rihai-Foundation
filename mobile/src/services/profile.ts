@@ -13,3 +13,11 @@ export async function registerProfile(
 export async function updateProfile(profile: UserProfile): Promise<UserProfile> {
   return apiRequest<UserProfile>("/profile", { method: "PUT", body: profile });
 }
+
+export async function getWhatsappUpdates(): Promise<{ whatsappUpdates: boolean }> {
+  return apiRequest("/profile/whatsapp");
+}
+
+export async function setWhatsappUpdates(whatsappUpdates: boolean): Promise<{ whatsappUpdates: boolean }> {
+  return apiRequest("/profile/whatsapp", { method: "PUT", body: { whatsappUpdates } });
+}

@@ -13,6 +13,8 @@ const member = [requireSession, requireRole("advocate", "volunteer", "trainee")]
 router.get("/profile", requireSession, profile.get);
 router.post("/profile", requireSession, profile.create);
 router.put("/profile", requireSession, profile.update);
+router.get("/profile/whatsapp", client, profile.getWhatsapp);
+router.put("/profile/whatsapp", client, profile.setWhatsapp);
 
 router.get("/cases", client, cases.list);
 router.post("/cases", client, manyFiles("documents"), cases.create);

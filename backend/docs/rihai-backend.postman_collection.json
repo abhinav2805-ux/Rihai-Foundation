@@ -529,6 +529,76 @@
      }
     },
     {
+     "name": "Get WhatsApp updates setting",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/profile/whatsapp",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "profile",
+        "whatsapp"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `{whatsappUpdates}`",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Change WhatsApp updates",
+     "request": {
+      "method": "PUT",
+      "url": {
+       "raw": "{{baseUrl}}/profile/whatsapp",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "profile",
+        "whatsapp"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`whatsappUpdates`\n\nReturns: `{whatsappUpdates}`. Turning this off stops new WhatsApp messages for that family. In-app updates still appear",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"whatsappUpdates\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
      "name": "Who am I",
      "request": {
       "method": "GET",

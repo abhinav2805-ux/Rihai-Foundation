@@ -192,6 +192,17 @@ export const en = {
     districtsFailed: "Could not load the list of districts.",
     noDistricts: "No districts found for this state.",
   },
+
+  whatsappSetting: {
+    title: "WhatsApp updates",
+    subtitle: "Choose whether the team may send case updates to your WhatsApp.",
+    on: "On",
+    off: "Off",
+    toggle: "Receive case updates on WhatsApp.",
+    hint: "In-app updates still appear when this is off.",
+    save: "Save",
+    saved: "Your WhatsApp setting is saved.",
+  },
 };
 
 export type Messages = typeof en;

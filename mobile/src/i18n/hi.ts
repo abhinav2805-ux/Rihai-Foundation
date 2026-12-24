@@ -194,4 +194,15 @@ export const hi: Messages = {
     districtsFailed: "ज़िलों की सूची लोड नहीं हो सकी।",
     noDistricts: "इस राज्य के लिए कोई ज़िला नहीं मिला।",
   },
+
+  whatsappSetting: {
+    title: "WhatsApp अपडेट",
+    subtitle: "चुनें कि टीम आपके WhatsApp पर मामले की जानकारी भेज सकती है या नहीं।",
+    on: "चालू",
+    off: "बंद",
+    toggle: "मामले की जानकारी WhatsApp पर पाएँ।",
+    hint: "यह बंद होने पर भी ऐप में अपडेट दिखते रहेंगे।",
+    save: "सहेजें",
+    saved: "आपकी WhatsApp सेटिंग सहेज ली गई है।",
+  },
 };

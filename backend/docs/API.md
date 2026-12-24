@@ -174,6 +174,24 @@ Fields: `fullName`, `state`, `district`
 
 Returns: `{fullName, state, district}`
 
+### Get WhatsApp updates setting
+`GET /api/profile/whatsapp` · login: Family · success 200
+
+Returns: `{whatsappUpdates}`
+
+### Change WhatsApp updates
+`PUT /api/profile/whatsapp` · login: Family · success 200
+
+```json
+{
+  "whatsappUpdates": true
+}
+```
+
+Fields: `whatsappUpdates`
+
+Returns: `{whatsappUpdates}`. Turning this off stops new WhatsApp messages for that family. In-app updates still appear
+
 ### Who am I
 `GET /api/auth/me` · login: Family · success 200
 

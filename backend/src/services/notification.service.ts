@@ -32,7 +32,10 @@ export async function notify(
   if (!input.whatsapp) return;
   const { rows } = await db.query<{ full_name: string; phone: string }>(
     `select p.full_name, p.phone from accounts a join people p on p.id = a.person_id
-     where a.id = $1 and not p.do_not_contact`,
+     where a.id = $1 and not p.do_not_contact
+       and (a.role <> 'client' or exists (
+         select 1 from consents c where c.account_id = a.id and c.kind = 'whatsapp_updates'
+       ))`,
     [input.accountId]
   );
   const to = rows[0];

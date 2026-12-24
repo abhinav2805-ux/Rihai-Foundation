@@ -68,6 +68,30 @@ export async function createProfile(auth: Auth, profile: Profile, consent: Conse
   return { profile: (await getProfile(auth.phone))!, hasPin };
 }
 
+export async function getWhatsappUpdates(accountId: string) {
+  const row = await one<{ on: boolean }>(
+    "select exists (select 1 from consents where account_id = $1 and kind = 'whatsapp_updates') as on",
+    [accountId]
+  );
+  return { whatsappUpdates: !!row?.on };
+}
+
+export async function setWhatsappUpdates(auth: Auth, whatsappUpdates: boolean, version: string) {
+  if (!auth.accountId) throw new AppError(403, "not_registered", "Complete your registration first");
+  if (auth.role !== "client") throw forbidden("Only a family account can change WhatsApp updates");
+  await transaction(auth.accountId, async (db) => {
+    if (whatsappUpdates) {
+      await db.query(
+        "insert into consents (account_id, kind, version) values ($1, 'whatsapp_updates', $2) on conflict do nothing",
+        [auth.accountId, version]
+      );
+    } else {
+      await db.query("delete from consents where account_id = $1 and kind = 'whatsapp_updates'", [auth.accountId]);
+    }
+  });
+  return getWhatsappUpdates(auth.accountId);
+}
+
 export async function updateProfile(auth: Auth, profile: Profile) {
   if (!auth.accountId) throw new AppError(403, "not_registered", "Complete your registration first");
   const place = await resolvePlace(profile.state, profile.district);

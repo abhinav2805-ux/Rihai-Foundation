@@ -10,6 +10,7 @@ import { ListRow, PageIntro, SectionLabel } from "@/components/ui/display";
 import { VerifiedBadge } from "@/components/ui/fields";
 import { Screen } from "@/components/ui/screen";
 import { useSession } from "@/context/session";
+import { useT } from "@/i18n";
 import { colors } from "@/theme/colors";
 import { maskPhone } from "@/utils/format";
 
@@ -26,6 +27,7 @@ function Group({ children }: { children: ReactNode }) {
 /** CL-05 */
 export default function Profile() {
   const { session, language, signOut } = useSession();
+  const t = useT();
   const profile = session?.profile;
   const phone = maskPhone(session?.phone ?? "");
 
@@ -101,6 +103,12 @@ export default function Profile() {
           title="Application language"
           subtitle={language === "hi" ? "हिन्दी (Hindi)" : "English"}
           onPress={() => router.push("/app-language")}
+        />
+        <ListRow
+          icon="message-circle"
+          title={t.whatsappSetting.title}
+          subtitle={t.whatsappSetting.subtitle}
+          onPress={() => router.push("/whatsapp-updates")}
         />
         <ListRow
           icon="bell"
