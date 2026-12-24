@@ -12,15 +12,17 @@ import type { Attachment } from "@/types";
 export function AttachmentPicker({
   files,
   onChange,
+  keepForDraft = false,
 }: {
   files: Attachment[];
   onChange: (files: Attachment[]) => void;
+  keepForDraft?: boolean;
 }) {
   const [error, setError] = useState<string | null>(null);
 
   async function add() {
     try {
-      const result = await pickDocuments(files);
+      const result = await pickDocuments(files, keepForDraft);
       setError(result.error);
       onChange(result.files);
     } catch {

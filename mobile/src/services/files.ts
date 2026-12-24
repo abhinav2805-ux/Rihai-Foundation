@@ -34,7 +34,8 @@ export function clearDraftFiles() {
 
 /** Lets the user choose photos or PDFs and adds them to the ones already chosen. */
 export async function pickDocuments(
-  current: Attachment[]
+  current: Attachment[],
+  keepForDraft = false
 ): Promise<{ files: Attachment[]; error: string | null }> {
   const result = await DocumentPicker.getDocumentAsync({
     type: ["image/*", "application/pdf"],
@@ -51,7 +52,9 @@ export async function pickDocuments(
     file: asset.file,
   }));
   const allowed = picked.filter((file) => file.size <= MAX_FILE_BYTES);
-  const kept = await Promise.all(allowed.map((file) => keepDraftFile(file).catch(() => file)));
+  const kept = keepForDraft
+    ? await Promise.all(allowed.map((file) => keepDraftFile(file).catch(() => file)))
+    : allowed;
   const files = [...current, ...kept].slice(0, MAX_FILES);
 
   let error: string | null = null;

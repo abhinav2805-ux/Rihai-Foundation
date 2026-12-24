@@ -28,7 +28,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 export default function ReviewCase() {
-  const { draft, save, clear } = useCaseDraft();
+  const { draft, update, save, clear } = useCaseDraft();
   const { language } = useSession();
   const { items: caseTypes } = useRemoteList(listCaseTypes);
   const chosen = caseTypes.find((type) => type.code === draft.incident?.caseType);
@@ -48,7 +48,7 @@ export default function ReviewCase() {
     setSubmitting(true);
     setError(null);
     try {
-      await save();
+      await save(update({ documents: files }));
       const created = await submitCase(draft, files);
       router.dismissTo("/home");
       router.push({ pathname: "/case/[id]", params: { id: created.id, submitted: "1" } });
@@ -83,9 +83,10 @@ export default function ReviewCase() {
       <SectionLabel>Documents (optional)</SectionLabel>
       <AttachmentPicker
         files={files}
+        keepForDraft
         onChange={(next) => {
           setFiles(next);
-          save(update({ documents: next }));
+          void save(update({ documents: next.map(({ file: _file, ...rest }) => rest) }));
         }}
       />
 
@@ -95,7 +96,7 @@ export default function ReviewCase() {
         label="Save draft and exit"
         tone="muted"
         onPress={async () => {
-          await save();
+          await save(update({ documents: files.map(({ file: _file, ...rest }) => rest) }));
           router.dismissTo("/home");
         }}
         className="mt-2"
