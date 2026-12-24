@@ -71,9 +71,11 @@ export async function appendFiles(form: FormData, field: string, files: Attachme
         form.append(field, item.file, item.name);
         continue;
       }
-      // Name and type come from the picker. bytes() reads the content:// URI Expo Go can open.
+      // React Native cannot build a Blob from bytes. expo/fetch sends any part that has bytes(),
+      // using its name and type. bytes() reads the content:// URI that Expo Go can open.
       const bytes = await new File(item.uri).bytes();
-      form.append(field, new Blob([bytes], { type: item.mimeType }), item.name);
+      const part = { name: item.name, type: item.mimeType, bytes: async () => bytes };
+      form.append(field, part as unknown as Blob);
     } catch (cause) {
       if (__DEV__) console.error("Could not read the upload file", cause);
       throw fileReadError();
