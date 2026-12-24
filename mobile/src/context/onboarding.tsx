@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useContext, useEffect, useState } from "react";
+import { createContext, ReactNode, useContext, useState } from "react";
 
 import { DEFAULT_RESEND_SECONDS } from "@/constants/auth";
 import { useSession } from "@/context/session";
@@ -34,11 +34,13 @@ const initial: OnboardingData = {
 export function OnboardingProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState(initial);
   const signedIn = !!useSession().session;
+  const [wasSignedIn, setWasSignedIn] = useState(signedIn);
 
   // Signing out forgets the number and consent, so the next person starts clean.
-  useEffect(() => {
+  if (wasSignedIn !== signedIn) {
+    setWasSignedIn(signedIn);
     if (!signedIn) setData(initial);
-  }, [signedIn]);
+  }
 
   function update(patch: Partial<OnboardingData>) {
     setData((current) => ({ ...current, ...patch }));

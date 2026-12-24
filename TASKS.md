@@ -31,7 +31,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [~] Setting to change WhatsApp updates (`feature/14-whatsapp-setting`)
 - [~] Optional court name, case number, CNR and next date (`feature/15-court-fields`)
 - [ ] Rewrite the payments section of the terms. Skipped: the new wording was not provided.
-- [ ] Fix the lint error in `onboarding.tsx`
+- [~] Fix the lint error in `onboarding.tsx` (`feature/17-onboarding-lint`)
 - [ ] Use the dark round phoenix logo (`Rihai-Profile-Dark-1080.png`) instead of the old logo
 - [ ] Log-out message must mention mobile number and PIN
 - [ ] Remove "Voice recordings" from the privacy screen until that feature exists
