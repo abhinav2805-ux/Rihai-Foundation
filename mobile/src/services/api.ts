@@ -40,6 +40,15 @@ export function authHeaders(): Record<string, string> {
   return authToken ? { Authorization: `Bearer ${authToken}` } : {};
 }
 
+/** True only when the server was not reached. Request-building errors are not a missing connection. */
+function isNetworkFailure(cause: unknown) {
+  if (cause instanceof Error && cause.name === "AbortError") return true;
+  const message = cause instanceof Error ? cause.message : String(cause ?? "");
+  if (/FormData|BodyInit|Unsupported FormDataPart/i.test(message)) return false;
+  if (cause instanceof TypeError) return true;
+  return /network request failed|failed to fetch|network error|internet/i.test(message);
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestOptions = {},
@@ -59,8 +68,12 @@ export async function apiRequest<T>(
       body: upload ? body : body ? JSON.stringify(body) : undefined,
       signal: controller.signal,
     });
-  } catch {
-    throw new ApiError("Could not reach the server. Check your connection and try again.", 0, "network");
+  } catch (cause) {
+    if (__DEV__) console.error(`API request to ${path} failed`, cause);
+    if (isNetworkFailure(cause)) {
+      throw new ApiError("Could not reach the server. Check your connection and try again.", 0, "network");
+    }
+    throw new ApiError("Something went wrong. Please try again.", 0, "unknown");
   } finally {
     clearTimeout(timeout);
   }

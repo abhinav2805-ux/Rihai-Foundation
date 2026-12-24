@@ -62,6 +62,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [~] ID upload retry, clear upload error, and advocate Terms and Privacy agreement (`feature/36-upload-retry`).
 - [~] Seva Sathi home with name, district, approval status, help contacts and sign out; terms and privacy links on the Seva Sathi form (`feature/37-sathi-home`).
 - [~] Advocate and intern Terms and Privacy links, intern agreement, and a still-waiting message after Check approval (`feature/38-agreement-waiting`).
+- [~] Phone ID and case uploads send a real file, and a request-building error is not shown as no internet (`feature/39-phone-upload`).
 
 ## 7. New features
 

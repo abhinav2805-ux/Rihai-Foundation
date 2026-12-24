@@ -66,13 +66,19 @@ export async function pickDocuments(
 
 export function appendFiles(form: FormData, field: string, files: Attachment[]) {
   for (const item of files) {
-    if (item.file) {
-      form.append(field, item.file, item.name);
-      continue;
+    try {
+      if (Platform.OS === "web") {
+        // The browser picker gives a real File. expo-file-system is not available on web.
+        if (!item.file) throw new Error("The chosen file is not available.");
+        form.append(field, item.file, item.name);
+        continue;
+      }
+      // Expo SDK 58 fetch accepts a Blob or a File with bytes(), not { uri, name, type }.
+      form.append(field, new File(item.uri), item.name);
+    } catch (cause) {
+      if (__DEV__) console.error("Could not attach the upload file", cause);
+      throw cause;
     }
-    // Expo's fetch reads the file through `bytes()` while it builds the request.
-    const part = { name: item.name, type: item.mimeType, bytes: () => new File(item.uri).bytes() };
-    form.append(field, part as unknown as Blob);
   }
 }
 
