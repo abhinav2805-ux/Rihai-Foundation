@@ -17,7 +17,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [ ] `feature/03-advocate-registration`: details, Bar Council ID upload, PIN (no minimum years of experience). Skipped: needs private file storage.
 - [ ] `feature/04-sathi-registration`: details, Aadhaar or driving licence upload, agreement tick, training language, PIN. Skipped: needs private file storage.
 - [~] `feature/05-intern-registration`: details, training language, PIN
-- [ ] `feature/06-approval-status`: "waiting for approval" screen and WhatsApp channel link
+- [~] `feature/06-approval-status`: "waiting for approval" screen. WhatsApp channel link skipped: the link was not provided.
 
 ## 3. Fixes in the family screens
 

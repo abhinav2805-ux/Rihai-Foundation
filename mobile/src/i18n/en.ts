@@ -171,6 +171,9 @@ export const en = {
     title: "Waiting for approval",
     subtitle: "Your registration is with the team. You can sign in again after it is approved.",
     rejected: "This registration was not approved. Please contact Rihai Foundation.",
+    check: "Check approval",
+    approvedTitle: "Approved",
+    approved: "Your registration is approved.",
   },
 
   signInRole: {

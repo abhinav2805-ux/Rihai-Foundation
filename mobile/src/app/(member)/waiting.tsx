@@ -1,20 +1,47 @@
+import { useState } from "react";
+
 import { Button } from "@/components/ui/button";
-import { PageIntro } from "@/components/ui/display";
+import { ErrorText, PageIntro } from "@/components/ui/display";
 import { Screen } from "@/components/ui/screen";
 import { useSession } from "@/context/session";
-import { useT } from "@/i18n";
+import { useSubmit } from "@/hooks/use-submit";
+import { errorText, useT } from "@/i18n";
+import { getAccountState } from "@/services/auth";
 
 /** Shown until the team approves an advocate, Seva Sathi or intern. */
 export default function Waiting() {
   const t = useT();
-  const { session, signOut } = useSession();
+  const { session, signOut, updateSession } = useSession();
+  const [error, setError] = useState<string | null>(null);
+  const { run, busy } = useSubmit();
   const rejected = session?.approval === "rejected";
+  const approved = session?.approval === "approved";
+
+  function refresh() {
+    run(async () => {
+      setError(null);
+      try {
+        await updateSession(await getAccountState());
+      } catch (cause) {
+        setError(errorText(t, cause));
+      }
+    });
+  }
 
   return (
     <Screen
-      footer={<Button label={t.common.signOut} onPress={signOut} />}
+      footer={
+        <>
+          <ErrorText message={error} />
+          <Button label={t.waiting.check} onPress={refresh} loading={busy} />
+          <Button label={t.common.signOut} onPress={signOut} variant="inverse" className="mt-2" />
+        </>
+      }
     >
-      <PageIntro title={t.waiting.title} subtitle={rejected ? t.waiting.rejected : t.waiting.subtitle} />
+      <PageIntro
+        title={approved ? t.waiting.approvedTitle : t.waiting.title}
+        subtitle={rejected ? t.waiting.rejected : approved ? t.waiting.approved : t.waiting.subtitle}
+      />
     </Screen>
   );
 }
