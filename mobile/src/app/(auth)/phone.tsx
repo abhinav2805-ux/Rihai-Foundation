@@ -25,7 +25,7 @@ export default function PhoneLogin() {
     run(async () => {
       setError(null);
       try {
-        const resendAfterSeconds = await sendOtp(phone, "login");
+        const resendAfterSeconds = await sendOtp(phone, onboarding.role === "trainee" ? "register" : "login");
         onboarding.update({ phone, resendAfterSeconds });
         router.push("/otp");
       } catch (cause) {

@@ -1,0 +1,65 @@
+import { Redirect, router } from "expo-router";
+import { useState } from "react";
+
+import { LocationFields } from "@/components/location-fields";
+import { Button } from "@/components/ui/button";
+import { PageIntro } from "@/components/ui/display";
+import { SelectField, TextField } from "@/components/ui/fields";
+import { BackHeader, Screen } from "@/components/ui/screen";
+import { useOnboarding } from "@/context/onboarding";
+import { useT } from "@/i18n";
+import { peekRegisterCode } from "@/services/register-code";
+import type { Language } from "@/types";
+
+export default function InternDetails() {
+  const t = useT();
+  const { phone, intern, update } = useOnboarding();
+  const [fullName, setFullName] = useState(intern?.fullName ?? "");
+  const [location, setLocation] = useState({ state: intern?.state ?? "", district: intern?.district ?? "" });
+  const [college, setCollege] = useState(intern?.college ?? "");
+  const [course, setCourse] = useState(intern?.course ?? "");
+  const [trainingLanguage, setTrainingLanguage] = useState<Language>(intern?.trainingLanguage ?? "hi");
+
+  if (!phone || !peekRegisterCode()) return <Redirect href="/phone" />;
+
+  const valid =
+    fullName.trim().length > 1 && !!location.state && !!location.district && college.trim().length > 1 && course.trim().length > 1;
+
+  function next() {
+    update({
+      intern: {
+        fullName: fullName.trim(),
+        state: location.state,
+        district: location.district,
+        college: college.trim(),
+        course: course.trim(),
+        trainingLanguage,
+      },
+    });
+    router.push("/intern-pin");
+  }
+
+  return (
+    <Screen
+      header={<BackHeader />}
+      footer={<Button label={t.common.continue} trailingIcon="arrow-right" onPress={next} disabled={!valid} />}
+    >
+      <PageIntro title={t.intern.title} subtitle={t.intern.subtitle} />
+      <TextField label={t.details.fullName} required value={fullName} onChangeText={setFullName} autoCapitalize="words" />
+      <LocationFields state={location.state} district={location.district} onChange={setLocation} />
+      <TextField label={t.intern.college} required placeholder={t.intern.collegePlaceholder} value={college} onChangeText={setCollege} />
+      <TextField label={t.intern.course} required placeholder={t.intern.coursePlaceholder} value={course} onChangeText={setCourse} />
+      <SelectField
+        label={t.intern.trainingLanguage}
+        required
+        value={trainingLanguage}
+        placeholder={t.intern.trainingLanguage}
+        options={[
+          { value: "hi", label: t.intern.hindi },
+          { value: "en", label: t.intern.english },
+        ]}
+        onChange={(value) => setTrainingLanguage(value as Language)}
+      />
+    </Screen>
+  );
+}

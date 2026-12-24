@@ -33,6 +33,8 @@ export async function accountState(accountId: string | null, phone: string) {
     user,
     profile: user?.role === "client" ? await getProfile(phone) : null,
     hasPin: !!pin?.set,
+    role: user?.role ?? null,
+    approval: user?.approval ?? null,
   };
 }
 
@@ -152,6 +154,7 @@ export type RegisterInput = {
   batchYear?: number;
   college?: string;
   course?: string;
+  trainingLanguage?: "hi" | "en";
   occupation?: string;
   skills?: string[];
   hours?: string;
@@ -170,6 +173,8 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
   if (role === "volunteer" && (!idCard || !input.agree))
     throw invalid("A photo of your Aadhaar card or driving licence and your agreement are required", "vol_id");
   if (role === "trainee" && (!input.college || !input.course)) throw invalid("College and course are required");
+  if ((role === "trainee" || role === "volunteer") && !input.trainingLanguage)
+    throw invalid("Choose the training language", "req");
   let barState: string | null = null;
   if (role === "advocate") {
     if (input.barState) barState = (await resolvePlace(input.barState, "-")).stateCode;
@@ -219,16 +224,17 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
         );
       } else if (role === "volunteer") {
         await db.query(
-          `insert into volunteer_profiles (account_id, occupation, skills, hours_per_week) values ($1, $2, $3, $4)
+          `insert into volunteer_profiles (account_id, occupation, skills, hours_per_week, training_language) values ($1, $2, $3, $4, $5)
            on conflict (account_id) do update set occupation = excluded.occupation, skills = excluded.skills,
-             hours_per_week = excluded.hours_per_week`,
-          [id, input.occupation || null, input.skills ?? [], input.hours || null]
+             hours_per_week = excluded.hours_per_week, training_language = excluded.training_language`,
+          [id, input.occupation || null, input.skills ?? [], input.hours || null, input.trainingLanguage]
         );
       } else if (role === "trainee") {
         await db.query(
-          `insert into trainee_profiles (account_id, college, course) values ($1, $2, $3)
-           on conflict (account_id) do update set college = excluded.college, course = excluded.course`,
-          [id, input.college, input.course]
+          `insert into trainee_profiles (account_id, college, course, training_language) values ($1, $2, $3, $4)
+           on conflict (account_id) do update set college = excluded.college, course = excluded.course,
+             training_language = excluded.training_language`,
+          [id, input.college, input.course, input.trainingLanguage]
         );
       }
       if (stored[0]) {
@@ -247,7 +253,7 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
       return id;
     });
     const token = await createSession(accountId, phone);
-    return { token, user: await getUser(accountId) };
+    return { token, ...(await accountState(accountId, phone)) };
   } catch (error) {
     await removeFiles(stored);
     throw error;

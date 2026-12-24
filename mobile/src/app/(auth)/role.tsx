@@ -32,6 +32,13 @@ export default function RoleSelection() {
         description={t.role.clientDescription}
       />
       <OptionCard
+        selected={role === "trainee"}
+        onPress={() => update({ role: "trainee" })}
+        icon={<MaterialCommunityIcons name="school-outline" size={34} color={colors.ink} />}
+        title={t.role.internTitle}
+        description={t.role.internDescription}
+      />
+      <OptionCard
         selected={role === "advocate"}
         onPress={() => update({ role: "advocate" })}
         icon={<MaterialCommunityIcons name="scale-balance" size={34} color={colors.ink} />}
@@ -43,7 +50,7 @@ export default function RoleSelection() {
         <Button
           label={t.common.continue}
           trailingIcon="arrow-right"
-          onPress={() => router.push(role === "client" ? "/phone" : "/info/advocate")}
+          onPress={() => router.push(role === "advocate" ? "/info/advocate" : "/phone")}
         />
         <TextButton
           label={t.role.helpChoosing}

@@ -47,7 +47,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         return;
       }
       // Sessions saved before PINs existed have no `hasPin`; the refresh below fills it in.
-      const restored = { ...saved, hasPin: saved.hasPin ?? true };
+      const restored = {
+        ...saved,
+        hasPin: saved.hasPin ?? true,
+        role: saved.role ?? (saved.profile ? "client" : null),
+        approval: saved.approval ?? null,
+      };
       setAuthToken(restored.token);
       setSession(restored);
       setIsLoading(false);

@@ -16,13 +16,14 @@ import { useSubmit } from "@/hooks/use-submit";
 import { errorText, useT } from "@/i18n";
 import { ApiError } from "@/services/api";
 import { sendOtp, verifyOtp } from "@/services/auth";
+import { holdRegisterCode } from "@/services/register-code";
 import { colors } from "@/theme/colors";
 import { maskPhone } from "@/utils/format";
 
 /** COM-06 */
 export default function OtpVerification() {
   const t = useT();
-  const { phone, resendAfterSeconds } = useOnboarding();
+  const { phone, resendAfterSeconds, role } = useOnboarding();
   const { signIn } = useSession();
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +36,13 @@ export default function OtpVerification() {
     run(async () => {
       setError(null);
       try {
+        if (role === "trainee") {
+          // The code is checked when registration is submitted, so a mistake does not use it up.
+          holdRegisterCode(code);
+          setCode("");
+          router.push("/intern-details");
+          return;
+        }
         // The root navigator moves on (registration, set PIN or home) as soon as the session exists.
         await signIn(await verifyOtp(phone, code));
       } catch (cause) {
@@ -48,7 +56,7 @@ export default function OtpVerification() {
     setError(null);
     setCode("");
     try {
-      return await sendOtp(phone, "login");
+      return await sendOtp(phone, role === "trainee" ? "register" : "login");
     } catch (cause) {
       setError(errorText(t, cause));
       return null;

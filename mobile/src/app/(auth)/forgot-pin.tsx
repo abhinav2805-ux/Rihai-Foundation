@@ -6,6 +6,7 @@ import { CodeField, isValidPhone, PhoneField, PinField, ResendRow } from "@/comp
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { ErrorText, Notice, PageIntro } from "@/components/ui/display";
+import { SelectField } from "@/components/ui/fields";
 import { BackHeader, Screen } from "@/components/ui/screen";
 import { CODE_LENGTH } from "@/constants/auth";
 import { useOnboarding } from "@/context/onboarding";
@@ -18,6 +19,7 @@ import { ApiError } from "@/services/api";
 import { resetPin, sendOtp } from "@/services/auth";
 import { colors } from "@/theme/colors";
 import { maskPhone } from "@/utils/format";
+import type { Role } from "@/types";
 
 /** Forgot PIN: number, then SMS code with a new PIN. Signs in when done. */
 export default function ForgotPin() {
@@ -26,6 +28,7 @@ export default function ForgotPin() {
   const onboarding = useOnboarding();
   const [stage, setStage] = useState<"phone" | "code">("phone");
   const [phone, setPhone] = useState(onboarding.phone);
+  const [role, setRole] = useState<Role>("client");
   const [code, setCode] = useState("");
   const [resendAfter, setResendAfter] = useState(0);
   const pins = useNewPin();
@@ -63,7 +66,7 @@ export default function ForgotPin() {
     run(async () => {
       setError(null);
       try {
-        const session = await resetPin(phone, code, pins.pin);
+        const session = await resetPin(phone, code, pins.pin, role);
         setCode("");
         pins.clear();
         await signIn(session);
@@ -102,6 +105,16 @@ export default function ForgotPin() {
           icon={<Feather name="key" size={32} color={colors.ink} />}
           title={t.forgotPin.title}
           subtitle={t.forgotPin.subtitle}
+        />
+        <SelectField
+          label={t.signInRole.label}
+          value={role}
+          placeholder={t.signInRole.label}
+          options={[
+            { value: "client", label: t.signInRole.client },
+            { value: "trainee", label: t.signInRole.trainee },
+          ]}
+          onChange={(value) => setRole(value as Role)}
         />
         <PhoneField
           value={phone}

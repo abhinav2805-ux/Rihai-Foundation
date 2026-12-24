@@ -2,12 +2,22 @@ import { APP_ROLE, DEFAULT_RESEND_SECONDS } from "@/constants/auth";
 import { apiRequest } from "@/services/api";
 import type { AccountState, Session } from "@/types";
 
-type OtpPurpose = "login" | "reset_pin";
-type SignedIn = AccountState & { token: string };
+type OtpPurpose = "login" | "register" | "reset_pin";
+type SignedIn = AccountState & {
+  token: string;
+  user?: { role: Session["role"]; approval: Session["approval"] } | null;
+};
 
-/** Keeps only what the app stores; the server also sends `user`. */
-function toSession({ token, phone, profile, hasPin }: SignedIn): Session {
-  return { token, phone, profile, hasPin };
+/** Keeps only what the app stores. */
+function toSession({ token, phone, profile, hasPin, role, approval, user }: SignedIn): Session {
+  return {
+    token,
+    phone,
+    profile,
+    hasPin,
+    role: role ?? user?.role ?? null,
+    approval: approval ?? user?.approval ?? null,
+  };
 }
 
 /** Returns how many seconds to wait before another code may be asked for. */
@@ -24,18 +34,23 @@ export async function verifyOtp(phone: string, code: string): Promise<Session> {
   return toSession(await apiRequest<SignedIn>("/auth/otp/verify", { method: "POST", body: { phone, code } }));
 }
 
-export async function signInWithPin(phone: string, pin: string): Promise<Session> {
+export async function signInWithPin(phone: string, pin: string, role: Session["role"] = APP_ROLE): Promise<Session> {
   return toSession(
-    await apiRequest<SignedIn>("/auth/login", { method: "POST", body: { role: APP_ROLE, phone, pin } })
+    await apiRequest<SignedIn>("/auth/login", { method: "POST", body: { role: role ?? APP_ROLE, phone, pin } })
   );
 }
 
 /** Forgot PIN. Signs out other devices and returns a new session. */
-export async function resetPin(phone: string, code: string, pin: string): Promise<Session> {
+export async function resetPin(
+  phone: string,
+  code: string,
+  pin: string,
+  role: Session["role"] = APP_ROLE
+): Promise<Session> {
   return toSession(
     await apiRequest<SignedIn>("/auth/pin/reset", {
       method: "POST",
-      body: { role: APP_ROLE, phone, otp: code, pin },
+      body: { role: role ?? APP_ROLE, phone, otp: code, pin },
     })
   );
 }
@@ -46,8 +61,41 @@ export async function setPin(pin: string): Promise<void> {
 }
 
 export async function getAccountState(): Promise<AccountState> {
-  const { phone, profile, hasPin } = await apiRequest<AccountState>("/auth/me");
-  return { phone, profile, hasPin };
+  const data = await apiRequest<AccountState & { user?: { role: Session["role"]; approval: Session["approval"] } | null }>("/auth/me");
+  return {
+    phone: data.phone,
+    profile: data.profile,
+    hasPin: data.hasPin,
+    role: data.role ?? data.user?.role ?? null,
+    approval: data.approval ?? data.user?.approval ?? null,
+  };
+}
+
+/** Intern registration. The SMS code is sent only in this request and is not kept afterwards. */
+export async function registerIntern(
+  phone: string,
+  code: string,
+  pin: string,
+  details: import("@/types").InternDetails
+): Promise<Session> {
+  return toSession(
+    await apiRequest<SignedIn>("/auth/register", {
+      method: "POST",
+      body: {
+        role: "trainee",
+        name: details.fullName,
+        phone,
+        state: details.state,
+        district: details.district,
+        college: details.college,
+        course: details.course,
+        trainingLanguage: details.trainingLanguage,
+        pin,
+        otp: code,
+        source: "mobile_app",
+      },
+    })
+  );
 }
 
 /** Ends the session on the server so the token can no longer be used. */

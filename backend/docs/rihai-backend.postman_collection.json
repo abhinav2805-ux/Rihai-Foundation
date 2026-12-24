@@ -1255,13 +1255,13 @@
         "value": "application/json"
        }
       ],
-      "description": "`role`, `name`, `phone`, `state`, `district`, `pin` (4-6 digits), `otp`, `source`; trainee also needs `college`, `course`\n\nReturns: `{token, user}`",
+      "description": "`role`, `name`, `phone`, `state`, `district`, `pin` (4-6 digits), `otp`, `source`; trainee also needs `college`, `course`, `trainingLanguage` (`hi` or `en`)\n\nReturns: `{token, phone, user, profile, hasPin}`",
       "auth": {
        "type": "noauth"
       },
       "body": {
        "mode": "raw",
-       "raw": "{\n  \"role\": \"trainee\",\n  \"name\": \"{{traineeName}}\",\n  \"phone\": \"{{traineePhone}}\",\n  \"state\": \"Uttar Pradesh\",\n  \"district\": \"Mathura\",\n  \"pin\": \"{{pin}}\",\n  \"otp\": \"{{otp}}\",\n  \"college\": \"{{college}}\",\n  \"course\": \"LLB\"\n}",
+       "raw": "{\n  \"role\": \"trainee\",\n  \"name\": \"{{traineeName}}\",\n  \"phone\": \"{{traineePhone}}\",\n  \"state\": \"Uttar Pradesh\",\n  \"district\": \"Mathura\",\n  \"pin\": \"{{pin}}\",\n  \"otp\": \"{{otp}}\",\n  \"college\": \"{{college}}\",\n  \"course\": \"LLB\",\n  \"trainingLanguage\": \"hi\"\n}",
        "options": {
         "raw": {
          "language": "json"

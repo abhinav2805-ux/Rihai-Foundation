@@ -7,6 +7,7 @@ import { isValidPhone, PhoneField, PinField } from "@/components/auth-fields";
 import { AppText } from "@/components/ui/app-text";
 import { Button, TextButton } from "@/components/ui/button";
 import { ErrorText, Notice, PageIntro } from "@/components/ui/display";
+import { SelectField } from "@/components/ui/fields";
 import { BackHeader, Screen } from "@/components/ui/screen";
 import { PIN_MIN_LENGTH } from "@/constants/auth";
 import { useOnboarding } from "@/context/onboarding";
@@ -16,6 +17,7 @@ import { useSubmit } from "@/hooks/use-submit";
 import { errorText, useT } from "@/i18n";
 import { signInWithPin } from "@/services/auth";
 import { colors } from "@/theme/colors";
+import type { Role } from "@/types";
 
 /** Returning family: mobile number and PIN, no SMS. */
 export default function SignIn() {
@@ -23,6 +25,7 @@ export default function SignIn() {
   const { signIn } = useSession();
   const onboarding = useOnboarding();
   const [phone, setPhone] = useState(onboarding.phone);
+  const [role, setRole] = useState<Role>("client");
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { run, busy } = useSubmit();
@@ -35,7 +38,7 @@ export default function SignIn() {
       setError(null);
       try {
         // The root navigator moves on as soon as the session exists.
-        await signIn(await signInWithPin(phone, pin));
+        await signIn(await signInWithPin(phone, pin, role));
       } catch (cause) {
         setPin("");
         setError(errorText(t, cause));
@@ -82,6 +85,16 @@ export default function SignIn() {
         icon={<Feather name="log-in" size={32} color={colors.ink} />}
         title={t.signIn.title}
         subtitle={t.signIn.subtitle}
+      />
+      <SelectField
+        label={t.signInRole.label}
+        value={role}
+        placeholder={t.signInRole.label}
+        options={[
+          { value: "client", label: t.signInRole.client },
+          { value: "trainee", label: t.signInRole.trainee },
+        ]}
+        onChange={(value) => setRole(value as Role)}
       />
       <PhoneField
         value={phone}

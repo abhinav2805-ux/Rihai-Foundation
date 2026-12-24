@@ -53,13 +53,16 @@ function RootNavigator() {
 function SessionStack() {
   const { session } = useSession();
   // The one group this session may see; a closed group is replaced by it.
+  const member = !!session?.role && session.role !== "client";
   const group = !session
     ? "(auth)"
-    : !session.profile
-      ? "(register)"
-      : !session.hasPin
-        ? "(pin)"
-        : "(app)";
+    : member
+      ? "(member)"
+      : !session.profile
+        ? "(register)"
+        : !session.hasPin
+          ? "(pin)"
+          : "(app)";
 
   return (
     <Stack
@@ -73,6 +76,9 @@ function SessionStack() {
       </Stack.Protected>
       <Stack.Protected guard={group === "(pin)"} redirectTo={group}>
         <Stack.Screen name="(pin)" />
+      </Stack.Protected>
+      <Stack.Protected guard={group === "(member)"} redirectTo={group}>
+        <Stack.Screen name="(member)" />
       </Stack.Protected>
       <Stack.Protected guard={group === "(app)"} redirectTo={group}>
         <Stack.Screen name="(app)" />

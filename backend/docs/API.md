@@ -315,13 +315,14 @@ Returns: `{message}`
   "pin": "{{pin}}",
   "otp": "{{otp}}",
   "college": "{{college}}",
-  "course": "LLB"
+  "course": "LLB",
+  "trainingLanguage": "hi"
 }
 ```
 
-Fields: `role`, `name`, `phone`, `state`, `district`, `pin` (PIN rules), `otp`, `source`; trainee also needs `college`, `course`
+Fields: `role`, `name`, `phone`, `state`, `district`, `pin` (PIN rules), `otp`, `source`; trainee also needs `college`, `course`, `trainingLanguage` (`hi` or `en`)
 
-Returns: `{token, user}`
+Returns: `{token, phone, user, profile, hasPin}`. Starts as `pending` until the team approves
 
 ### Send OTP (forgot PIN)
 `POST /api/auth/otp/send` · login: - · success 200

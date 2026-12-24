@@ -5,7 +5,9 @@
 
 export type Language = "hi" | "en";
 
-export type Role = "client" | "advocate";
+export type Role = "client" | "advocate" | "volunteer" | "trainee";
+
+export type Approval = "not_needed" | "pending" | "approved" | "rejected" | "suspended";
 
 export type UserProfile = {
   fullName: string;
@@ -21,6 +23,9 @@ export type Session = {
   profile: UserProfile | null;
   /** False for members who registered before PINs existed; they are asked to set one. */
   hasPin: boolean;
+  /** Null until the number has registered. */
+  role: Role | null;
+  approval: Approval | null;
 };
 
 /** What `/auth/me` returns; sign-in routes return the same with a `token`. */
@@ -28,6 +33,17 @@ export type AccountState = {
   phone: string;
   profile: UserProfile | null;
   hasPin: boolean;
+  role: Role | null;
+  approval: Approval | null;
+};
+
+export type InternDetails = {
+  fullName: string;
+  state: string;
+  district: string;
+  college: string;
+  course: string;
+  trainingLanguage: Language;
 };
 
 export type StateOption = { code: string; name: string };

@@ -47,6 +47,8 @@ export const en = {
     clientDescription: "Request legal support for yourself or a family member.",
     advocateTitle: "I am an advocate",
     advocateDescription: "Join the foundation and help people access legal assistance.",
+    internTitle: "I am a law student",
+    internDescription: "Register as an intern and review matters assigned to you.",
     helpChoosing: "Need help choosing?",
   },
 
@@ -148,6 +150,33 @@ export const en = {
     fullName: "Full name",
     fullNamePlaceholder: "Enter your full name",
     locationNotice: "Your location helps us coordinate legal assistance in your area.",
+  },
+
+  intern: {
+    title: "Intern registration",
+    subtitle: "Tell us where you study and which language you want for training.",
+    college: "College",
+    collegePlaceholder: "Enter your college",
+    course: "Course",
+    coursePlaceholder: "For example LLB",
+    trainingLanguage: "Training language",
+    hindi: "Hindi",
+    english: "English",
+    pinTitle: "Create your PIN",
+    pinSubtitle: "You will sign in with your mobile number and this PIN.",
+    submit: "Register",
+  },
+
+  waiting: {
+    title: "Waiting for approval",
+    subtitle: "Your registration is with the team. You can sign in again after it is approved.",
+    rejected: "This registration was not approved. Please contact Rihai Foundation.",
+  },
+
+  signInRole: {
+    label: "Sign in as",
+    client: "Case registration",
+    trainee: "Intern",
   },
 
   location: {
