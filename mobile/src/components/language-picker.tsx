@@ -26,7 +26,7 @@ export function LanguagePicker({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <Screen header={<BackHeader />}>
+    <Screen header={<BackHeader />} languageSwitch={false}>
       <MaterialIcons name="translate" size={34} color={colors.ink} />
       <AppText size="title" className="mt-3" accessibilityRole="header">
         अपनी भाषा चुनें

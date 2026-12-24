@@ -11,6 +11,8 @@ export const en = {
     cancel: "Cancel",
     done: "Done",
     clear: "Clear",
+    switchLanguage: "हिन्दी",
+    switchLanguageLabel: "Switch to Hindi",
   },
 
   date: {

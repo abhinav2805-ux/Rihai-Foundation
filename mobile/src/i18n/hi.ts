@@ -13,6 +13,8 @@ export const hi: Messages = {
     cancel: "रद्द करें",
     done: "हो गया",
     clear: "हटाएँ",
+    switchLanguage: "English",
+    switchLanguageLabel: "अंग्रेज़ी में बदलें",
   },
 
   date: {

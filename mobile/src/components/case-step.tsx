@@ -15,7 +15,7 @@ export function CaseStep({ step, children }: { step: number; children: ReactNode
       header={
         <BackHeader
           right={
-            <AppText size="small" tone="muted">
+            <AppText size="small" tone="muted" numberOfLines={1}>
               {t.family.stepOf(step, TOTAL_STEPS)}
             </AppText>
           }

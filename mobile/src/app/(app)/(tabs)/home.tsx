@@ -3,6 +3,7 @@ import { Href, router } from "expo-router";
 import { Pressable, View } from "react-native";
 
 import { CaseCard } from "@/components/case-card";
+import { LanguageSwitch } from "@/components/language-switch";
 import { Logo } from "@/components/logo";
 import { AppText } from "@/components/ui/app-text";
 import { Button, TextButton } from "@/components/ui/button";
@@ -46,10 +47,12 @@ export default function Home() {
   return (
     <Screen
       tabbed
+      languageSwitch={false}
       header={
         <View className="h-16 flex-row items-center justify-between border-b border-line px-5">
           <Logo size={48} />
-          <View className="flex-row">
+          <View className="min-w-0 flex-row items-center">
+            <LanguageSwitch />
             <HeaderIcon icon="bell" label={t.family.updates} href="/updates" />
             <HeaderIcon icon="user" label={t.family.profile} href="/profile" />
           </View>

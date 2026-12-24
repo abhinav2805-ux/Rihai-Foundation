@@ -4,6 +4,7 @@ import { ReactNode } from "react";
 import { KeyboardAvoidingView, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { LanguageSwitch } from "@/components/language-switch";
 import { useT } from "@/i18n";
 import { colors } from "@/theme/colors";
 
@@ -42,15 +43,26 @@ type ScreenProps = {
   footer?: ReactNode;
   /** Set inside tabs, where the tab bar already covers the bottom inset. */
   tabbed?: boolean;
+  /** Language selection already offers both languages. Home places the switch in its own header. */
+  languageSwitch?: boolean;
 };
 
-export function Screen({ children, header, footer, tabbed }: ScreenProps) {
+export function Screen({ children, header, footer, tabbed, languageSwitch = true }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const bottom = tabbed ? 0 : insets.bottom;
 
   return (
     <View className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
-      {header}
+      {languageSwitch ? (
+        <View className="flex-row items-center">
+          <View className="min-w-0 flex-1">{header ?? <View className="h-14" />}</View>
+          <View className="pr-3">
+            <LanguageSwitch />
+          </View>
+        </View>
+      ) : (
+        header
+      )}
       <KeyboardAvoidingView behavior="padding" className="flex-1">
         <ScrollView
           keyboardShouldPersistTaps="handled"
