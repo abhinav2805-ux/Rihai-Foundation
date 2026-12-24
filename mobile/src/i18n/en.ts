@@ -185,7 +185,7 @@ export const en = {
 
   advocate: {
     title: "Advocate registration",
-    subtitle: "Tell us where you practise. There is no minimum years of experience.",
+    subtitle: "Tell us where you practise.",
     barState: "Bar Council state",
     enrollment: "Enrolment number",
     enrollmentPlaceholder: "Enter your enrolment number",

@@ -14,7 +14,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 ## 2. Advocate, Seva Sathi and intern registration
 
 - [ ] Private file storage set up and one upload tested (needed for ID uploads). Skipped: `GET /api/health/ready` reports `fileStorage: false`. `backend/.env` has the access keys under `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, but the server reads `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`.
-- [~] `feature/26-advocate-registration`: details, Bar Council ID upload, PIN (no minimum years of experience). Upload still needs the missing `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` in `backend/.env`.
+- [~] `feature/26-advocate-registration`: details, Bar Council ID upload, PIN (no minimum years of experience). The screen no longer says there is no minimum (`feature/33-advocate-copy`). Upload still needs private file storage.
 - [~] `feature/27-sathi-registration`: fourth role choice, details, Aadhaar or driving licence upload, agreement tick, training language, PIN. Upload still needs the missing `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` in `backend/.env`.
 - [~] `feature/05-intern-registration`: details, training language, PIN
 - [~] `feature/06-approval-status`: "waiting for approval" screen. WhatsApp channel link skipped: the link was not provided.

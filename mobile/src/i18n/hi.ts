@@ -187,7 +187,7 @@ export const hi: Messages = {
 
   advocate: {
     title: "अधिवक्ता पंजीकरण",
-    subtitle: "बताएँ कि आप कहाँ वकालत करते हैं। अनुभव के वर्षों की कोई न्यूनतम सीमा नहीं है।",
+    subtitle: "बताएँ कि आप कहाँ वकालत करते हैं।",
     barState: "बार काउंसिल राज्य",
     enrollment: "नामांकन संख्या",
     enrollmentPlaceholder: "अपनी नामांकन संख्या दर्ज करें",
