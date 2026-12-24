@@ -15,11 +15,6 @@ export const PRIVACY_POINTS = [
     body: "For reviewing and managing your case.",
   },
   {
-    icon: "mic",
-    title: "Voice recordings",
-    body: "To understand your concerns when you choose to record them.",
-  },
-  {
     icon: "users",
     title: "Information sharing",
     body: "With authorized team members and relevant legal professionals.",
