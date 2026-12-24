@@ -8,8 +8,8 @@ export const FEATURES = [
   },
   {
     icon: "users",
-    title: "Connect with advocates",
-    description: "Connect with verified legal professionals.",
+    title: "Arrange a discussion",
+    description: "The foundation can arrange a discussion with an advocate.",
   },
   {
     icon: "git-commit",
@@ -21,7 +21,7 @@ export const FEATURES = [
 export const CASE_STATUS_LABELS = {
   submitted: "Submitted",
   under_review: "Under review",
-  advocate_appointed: "Advocate appointed",
+  advocate_appointed: "In progress",
   closed: "Closed",
 } as const;
 

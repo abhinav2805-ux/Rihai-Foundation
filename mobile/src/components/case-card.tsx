@@ -16,9 +16,7 @@ export function StatusBadge({
   status: LegalCase["status"];
   hasAdvocate: boolean;
 }) {
-  // The server also reports "advocate_appointed" for hearings and other progress without one.
-  const label =
-    status === "advocate_appointed" && !hasAdvocate ? "In progress" : CASE_STATUS_LABELS[status];
+  const label = CASE_STATUS_LABELS[status];
 
   return (
     <View className="rounded bg-subtle px-2 py-1">

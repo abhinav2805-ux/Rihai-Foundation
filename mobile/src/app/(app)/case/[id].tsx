@@ -120,7 +120,7 @@ function Details({ data, onChanged }: { data: CaseDetail; onChanged: () => void 
           ))}
       </View>
 
-      <SectionLabel>Advocate</SectionLabel>
+      <SectionLabel>Discussion with an advocate</SectionLabel>
       {advocate ? (
         <View className="rounded-xl border border-line">
           <ListRow
@@ -134,7 +134,7 @@ function Details({ data, onChanged }: { data: CaseDetail; onChanged: () => void 
         </View>
       ) : (
         <AppText size="small" tone="muted">
-          No advocate has been appointed yet.
+          No discussion with an advocate has been arranged yet.
         </AppText>
       )}
 

@@ -30,10 +30,10 @@ export const en = {
 
   welcome: {
     title: "Justice begins with access.",
-    intro: "Connecting people with legal assistance and verified advocates.",
+    intro: "Connecting people with legal assistance.",
     features: [
       { title: "Seek legal assistance", description: "Submit your concerns and request support." },
-      { title: "Connect with advocates", description: "Connect with verified legal professionals." },
+      { title: "Arrange a discussion", description: "The foundation can arrange a discussion with an advocate." },
       { title: "Track your case", description: "Stay informed about your case progress." },
     ],
     alreadyRegistered: "Already registered?",
