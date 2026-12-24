@@ -77,6 +77,10 @@ export default function ReviewCase() {
         <Row label="Police station" value={incident.policeStation} />
         <Row label="FIR number" value={incident.firNumber} />
         <Row label="Sections" value={incident.sections} />
+        <Row label="Court name" value={incident.courtName} />
+        <Row label="Case number" value={incident.courtCaseNo} />
+        <Row label="CNR number" value={incident.cnrNumber} />
+        <Row label="Next date" value={incident.nextDate} />
         <Row label="What happened" value={incident.description} />
       </View>
 

@@ -50,6 +50,10 @@ export type NewCase = {
   firNumber?: string;
   sections?: string;
   description: string;
+  courtName?: string;
+  courtCaseNo?: string;
+  cnrNumber?: string;
+  nextDate?: string;
   inCustody?: "yes" | "no" | "not_sure";
   jailName?: string;
   guardianName?: string;
@@ -99,10 +103,10 @@ export async function createCase(clientAccountId: string, input: NewCase, files:
       const { rows } = await db.query<{ id: string; case_code: string }>(
         `insert into cases (client_account_id, contact_name, contact_phone, district_id, police_station_id, police_station_text,
            case_type, person_concerned, relation, in_custody, jail_name, fir_number, fir_year, sections_text, description,
-           source, guardian_name, alt_phone)
+           source, guardian_name, alt_phone, court_name, court_case_no, cnr_number, next_date)
          values ($1,$2,$3,$4,
            (select id from police_stations where district_id = $4 and lower(name) = lower($5::text) limit 1), $5,
-           $6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+           $6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
          returning id, case_code`,
         [
           clientAccountId, client.full_name, client.phone, place.districtId, input.policeStation?.trim() || null,
@@ -110,6 +114,7 @@ export async function createCase(clientAccountId: string, input: NewCase, files:
           input.inCustody === "yes" ? true : input.inCustody === "no" ? false : null,
           input.jailName || null, fir, fir ? firYear(fir) : null, input.sections || null, input.description,
           input.source || "direct", input.guardianName || null, input.alternatePhone || null,
+          input.courtName || null, input.courtCaseNo || null, input.cnrNumber || null, input.nextDate || null,
         ]
       );
       const created = rows[0]!;
@@ -149,8 +154,12 @@ export async function listClientCases(accountId: string) {
      join districts d on d.id = c.district_id join states s on s.code = d.state_code
      left join lateral (select note, created_at from case_updates where case_id = c.id and visible_to_family
                         order by created_at desc limit 1) u on true
-     left join lateral (select min(hearing_date) as next_hearing from case_updates
-                        where case_id = c.id and visible_to_family and hearing_date >= ${TODAY}) h on true
+     left join lateral (select min(d) as next_hearing from (
+                          select hearing_date as d from case_updates
+                          where case_id = c.id and visible_to_family and hearing_date >= ${TODAY}
+                          union all
+                          select c.next_date where c.next_date >= ${TODAY}
+                        ) dates) h on true
      left join lateral (select p.full_name, p.phone, a.share_contact from case_assignments a
                         join accounts x on x.id = a.account_id join people p on p.id = x.person_id
                         where a.case_id = c.id and a.role = 'advocate' and a.status in ('offered','accepted')) adv on true
@@ -190,8 +199,12 @@ export async function listMemberCases(auth: Auth) {
             h.next_hearing
      from member_cases m
      join cases c on c.id = m.case_id join districts d on d.id = c.district_id join states s on s.code = d.state_code
-     left join lateral (select min(hearing_date) as next_hearing from case_updates
-                        where case_id = c.id and hearing_date >= ${TODAY}) h on true
+     left join lateral (select min(d) as next_hearing from (
+                          select hearing_date as d from case_updates
+                          where case_id = c.id and hearing_date >= ${TODAY}
+                          union all
+                          select c.next_date where c.next_date >= ${TODAY}
+                        ) dates) h on true
      where m.account_id = $1 order by c.created_at desc`,
     [auth.accountId]
   );
@@ -286,7 +299,12 @@ export async function caseDetail(auth: Auth, ref: string) {
     [row.id]
   );
   const next = await one<{ d: string | null }>(
-    `select min(hearing_date) as d from case_updates where case_id = $1 and ($2 or visible_to_family) and hearing_date >= ${TODAY}`,
+    `select min(d) as d from (
+       select hearing_date as d from case_updates
+       where case_id = $1 and ($2 or visible_to_family) and hearing_date >= ${TODAY}
+       union all
+       select next_date from cases where id = $1 and next_date >= ${TODAY}
+     ) dates`,
     [row.id, viewer !== "family"]
   );
   const type = (await one<{ is_sensitive: boolean; name_en: string; name_hi: string }>(
@@ -310,6 +328,10 @@ export async function caseDetail(auth: Auth, ref: string) {
       policeStation: trainee ? null : row.police_station_text,
       firNumber: trainee ? null : row.fir_number,
       sections: row.sections_text,
+      courtName: trainee ? null : row.court_name,
+      courtCaseNo: trainee ? null : row.court_case_no,
+      cnrNumber: trainee ? null : row.cnr_number,
+      nextDate: row.next_date,
       description: trainee ? row.trainee_summary : row.description,
       personConcerned: seesName ? row.person_concerned : null,
       clientName: seesName ? row.contact_name : null,

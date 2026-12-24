@@ -33,6 +33,10 @@ export async function submitCase(
     firNumber: incident.firNumber,
     sections: incident.sections,
     description: incident.description,
+    courtName: incident.courtName,
+    courtCaseNo: incident.courtCaseNo,
+    cnrNumber: incident.cnrNumber,
+    nextDate: incident.nextDate,
     alternatePhone: applicant.alternatePhone,
     source: "mobile_app",
     ...(forSelf || !beneficiary

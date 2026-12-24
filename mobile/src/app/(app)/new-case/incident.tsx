@@ -24,16 +24,20 @@ export default function IncidentDetails() {
   const { language } = useSession();
   const { items: caseTypes, isLoading, error, reload } = useRemoteList(listCaseTypes);
   const [form, setForm] = useState<Incident>(
-    () =>
-      draft.incident ?? {
-        caseType: "",
-        state: draft.applicant?.state ?? "",
-        district: draft.applicant?.district ?? "",
-        policeStation: "",
-        firNumber: "",
-        sections: "",
-        description: "",
-      }
+    () => ({
+      caseType: "",
+      state: draft.applicant?.state ?? "",
+      district: draft.applicant?.district ?? "",
+      policeStation: "",
+      firNumber: "",
+      sections: "",
+      description: "",
+      courtName: "",
+      courtCaseNo: "",
+      cnrNumber: "",
+      nextDate: "",
+      ...draft.incident,
+    })
   );
 
   const set = useCallback((patch: Partial<Incident>) => {
@@ -48,7 +52,8 @@ export default function IncidentDetails() {
     !!form.state &&
     !!form.district.trim() &&
     (!criminal || !!form.policeStation.trim()) &&
-    !!form.description.trim();
+    !!form.description.trim() &&
+    (!form.nextDate.trim() || /^\d{4}-\d{2}-\d{2}$/.test(form.nextDate.trim()));
 
   async function next() {
     await save(update({ incident: form }));
@@ -119,6 +124,36 @@ export default function IncidentDetails() {
         maxLength={300}
         value={form.sections}
         onChangeText={(sections) => set({ sections })}
+      />
+      <TextField
+        label="Court name"
+        optional
+        placeholder="If the matter is already in court"
+        maxLength={200}
+        value={form.courtName}
+        onChangeText={(courtName) => set({ courtName })}
+      />
+      <TextField
+        label="Case number"
+        optional
+        maxLength={100}
+        value={form.courtCaseNo}
+        onChangeText={(courtCaseNo) => set({ courtCaseNo })}
+      />
+      <TextField
+        label="CNR number"
+        optional
+        maxLength={30}
+        value={form.cnrNumber}
+        onChangeText={(cnrNumber) => set({ cnrNumber })}
+      />
+      <TextField
+        label="Next date"
+        optional
+        placeholder="YYYY-MM-DD"
+        maxLength={10}
+        value={form.nextDate}
+        onChangeText={(nextDate) => set({ nextDate })}
       />
 
       <Button

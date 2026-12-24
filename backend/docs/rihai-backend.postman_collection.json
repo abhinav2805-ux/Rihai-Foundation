@@ -688,7 +688,7 @@
        ]
       },
       "header": [],
-      "description": "Required: `caseType`, `personInCustody`, `state`, `district` (from the list), `description`. `policeStation` is required only for a criminal case type. Optional: `relation`, `firNumber`, `sections`, `inCustody` (yes/no/not_sure), `jailName`, `guardianName`, `alternatePhone`, `source`, `documents` (up to 5 JPG/PNG/WEBP/HEIC/PDF, 5 MB each). Form-data, or JSON when there are no files\n\nReturns: `{id, caseId}`. Pressing Submit twice within 2 minutes returns the same case",
+      "description": "Required: `caseType`, `personInCustody`, `state`, `district` (from the list), `description`. `policeStation` is required only for a criminal case type. Optional: `relation`, `firNumber`, `sections`, `courtName`, `courtCaseNo`, `cnrNumber`, `nextDate` (YYYY-MM-DD), `inCustody` (yes/no/not_sure), `jailName`, `guardianName`, `alternatePhone`, `source`, `documents` (up to 5 JPG/PNG/WEBP/HEIC/PDF, 5 MB each). Form-data, or JSON when there are no files\n\nReturns: `{id, caseId}`. Pressing Submit twice within 2 minutes returns the same case",
       "auth": {
        "type": "bearer",
        "bearer": [

@@ -116,6 +116,10 @@ export type CaseDraft = {
     firNumber: string;
     sections: string;
     description: string;
+    courtName: string;
+    courtCaseNo: string;
+    cnrNumber: string;
+    nextDate: string;
   } | null;
   /** Files chosen for this draft. On the phone they are copied into app storage. */
   documents?: Attachment[];
@@ -161,6 +165,10 @@ export type CaseDetail = {
     policeStation: string | null;
     firNumber: string | null;
     sections: string | null;
+    courtName: string | null;
+    courtCaseNo: string | null;
+    cnrNumber: string | null;
+    nextDate: string | null;
     description: string | null;
     personConcerned: string | null;
     created: string;

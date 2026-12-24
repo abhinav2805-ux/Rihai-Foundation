@@ -95,6 +95,10 @@ function Details({ data, onChanged }: { data: CaseDetail; onChanged: () => void 
     { icon: "home", caption: "Police station", title: caseInfo.policeStation },
     { icon: "hash", caption: "FIR number", title: caseInfo.firNumber },
     { icon: "book-open", caption: "Sections", title: caseInfo.sections },
+    { icon: "home", caption: "Court name", title: caseInfo.courtName },
+    { icon: "hash", caption: "Case number", title: caseInfo.courtCaseNo },
+    { icon: "hash", caption: "CNR number", title: caseInfo.cnrNumber },
+    { icon: "calendar", caption: "Next date", title: caseInfo.nextDate && formatDate(caseInfo.nextDate) },
     { icon: "clock", caption: "Submitted", title: formatDate(caseInfo.created) },
   ] as const;
 

@@ -29,7 +29,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [ ] Shrink photos before upload (limit is 5 MB). Skipped: this needs a new package, and packages are added only after approval.
 - [~] Keep attached files in a saved draft (`feature/13-draft-files`). On the phone, chosen files are copied into app storage. In the browser, a reload cannot restore the files.
 - [~] Setting to change WhatsApp updates (`feature/14-whatsapp-setting`)
-- [ ] Optional court name, case number, CNR and next date
+- [~] Optional court name, case number, CNR and next date (`feature/15-court-fields`)
 - [ ] Rewrite the payments section of the terms
 - [ ] Fix the lint error in `onboarding.tsx`
 - [ ] Use the dark round phoenix logo (`Rihai-Profile-Dark-1080.png`) instead of the old logo
