@@ -3,6 +3,7 @@ import { AppError, forbidden, invalid, notFoundError } from "../utils/errors";
 import { hashPin, newCode } from "../utils/crypto";
 import { assertPinAllowed } from "../utils/pin";
 import { resolvePlace } from "./location.service";
+import { importFromSheet, mirrorMember } from "./sheet.service";
 import { findAccounts, upsertPerson } from "./user.service";
 import type { Auth } from "./session.service";
 
@@ -26,11 +27,12 @@ export async function createProfile(auth: Auth, profile: Profile, consent: Conse
   if (!consent.privacyAccepted) throw invalid("Please give consent to continue", "consent");
   assertPinAllowed(pin, "client");
   const place = await resolvePlace(profile.state, profile.district);
+  await importFromSheet("client", auth.phone);
   const current = (await findAccounts(auth.phone)).find((a) => a.role === "client");
   if (current?.approval === "suspended") throw new AppError(403, "suspended", "This account is suspended. Please contact Rihai Foundation.");
   const pinHash = await hashPin(pin);
 
-  const hasPin = await transaction(current?.id ?? null, async (db) => {
+  const saved = await transaction(current?.id ?? null, async (db) => {
     const personId = await upsertPerson(db, {
       phone: auth.phone,
       name: profile.fullName,
@@ -63,8 +65,11 @@ export async function createProfile(auth: Auth, profile: Profile, consent: Conse
     }
     await db.query("update sessions set account_id = $1 where token_hash = $2 and account_id is null", [accountId, auth.tokenHash]);
     await db.query("update leads set person_id = $1 where phone = $2 and person_id is null", [personId, auth.phone]);
-    return rows[0]!.has_pin;
+    return rows[0]!;
   });
+  // Only when this PIN is the one now in use: an existing PIN is kept above.
+  if (!current?.pin_hash) await mirrorMember(saved.id, pin);
+  const hasPin = saved.has_pin;
   return { profile: (await getProfile(auth.phone))!, hasPin };
 }
 

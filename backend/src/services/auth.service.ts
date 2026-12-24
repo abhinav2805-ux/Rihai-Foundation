@@ -8,6 +8,7 @@ import { removeFiles, saveFileRow, uploadFiles, type Stored } from "./storage.se
 import { findAccounts, getUser, upsertPerson, type Role } from "./user.service";
 import { resolvePlace } from "./location.service";
 import { getProfile } from "./profile.service";
+import { importFromSheet, mirrorMember } from "./sheet.service";
 
 const LOCK_AFTER = 5;
 const LOCK_MINUTES = 15;
@@ -61,7 +62,11 @@ export async function verifyAppLogin(phone: string, code: string) {
 }
 
 export async function loginWithPin(role: Role, phone: string, pin: string) {
-  const account = (await findAccounts(phone)).find((a) => a.role === role);
+  let account = (await findAccounts(phone)).find((a) => a.role === role);
+  // Signed up in the old app: bring the account (and its PIN hash) over from the Sheet first.
+  if (!account?.pin_hash && (await importFromSheet(role, phone))) {
+    account = (await findAccounts(phone)).find((a) => a.role === role);
+  }
   if (!account) {
     await decoyPinCheck(pin);
     throw wrongPin();
@@ -128,6 +133,7 @@ export async function resetPin(role: Role, phone: string, pin: string, code: str
     await db.query("delete from sessions where account_id = $1", [account.id]);
     return createSession(account.id, phone, db);
   });
+  await mirrorMember(account.id, pin);
   return { token, ...(await accountState(account.id, phone)) };
 }
 
@@ -143,6 +149,7 @@ export async function setFirstPin(accountId: string, pin: string) {
     )
   );
   if (!updated.rows[0]) throw conflict("pin_exists", "A PIN is already set. Use Forgot PIN to change it.");
+  await mirrorMember(accountId, pin);
 }
 
 export type RegisterInput = {
@@ -172,6 +179,7 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
 
   // Everything is checked before the OTP is used up, so a mistake does not cost a new code.
   assertPinAllowed(input.pin, role);
+  await importFromSheet(role, phone);
   const existing = (await findAccounts(phone)).find((a) => a.role === role);
   if (existing?.approval === "suspended") throw suspended();
   if (existing?.pin_hash) throw conflict("exists", "This number is already registered. Please log in.");
@@ -273,6 +281,7 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
       return id;
     });
     await markOtpUsed(otpId);
+    await mirrorMember(accountId, input.pin);
     const token = await createSession(accountId, phone);
     return { token, ...(await accountState(accountId, phone)) };
   } catch (error) {

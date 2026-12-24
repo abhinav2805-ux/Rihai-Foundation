@@ -13,7 +13,7 @@ import dotenv from "dotenv";
 
 const ENV_FILE = path.resolve(__dirname, "../../.env");
 const FOLDER_NAME = "Rihai App Uploads - TEST";
-const SCOPE = "https://www.googleapis.com/auth/drive.file";
+const SCOPE = "https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets";
 const WAIT_MS = 5 * 60_000;
 
 dotenv.config({ path: ENV_FILE, quiet: true });

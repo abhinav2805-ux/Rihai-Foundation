@@ -79,7 +79,7 @@ function uploadSettings() {
   return env.driveUpload;
 }
 
-async function userToken(): Promise<string> {
+export async function userToken(): Promise<string> {
   const settings = uploadSettings();
   if (userCached && userCached.expires > Date.now() + 60_000) return userCached.token;
   const res = await fetch("https://oauth2.googleapis.com/token", {

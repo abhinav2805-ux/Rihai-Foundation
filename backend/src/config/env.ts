@@ -37,6 +37,7 @@ const schema = z.object({
   GOOGLE_OAUTH_CLIENT_SECRET: optional,
   GOOGLE_OAUTH_REFRESH_TOKEN: optional,
   GOOGLE_DRIVE_FOLDER_ID: optional,
+  SHEET_ID: optional,
 
   SUPPORT_PHONE: optional,
   SUPPORT_WHATSAPP: optional,
@@ -89,6 +90,8 @@ export const env = {
           folderId: e.GOOGLE_DRIVE_FOLDER_ID,
         }
       : null,
+  /** The old app's Google Sheet. Set it to keep members the same in both places. */
+  sheetId: e.SHEET_ID,
   supportPhone: e.SUPPORT_PHONE,
   supportWhatsapp: e.SUPPORT_WHATSAPP,
 };

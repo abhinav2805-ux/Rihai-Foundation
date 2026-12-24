@@ -28,3 +28,17 @@ Sign in with the same Google account and press Allow. `GET /api/health/ready` sh
 - Files are private. Share the folder **Rihai App Uploads - TEST** only with team members who verify
   documents. Never use "Anyone with the link": these are ID cards and case papers.
 - To go back, set `FILE_STORAGE=neon` in `.env`.
+
+## Keeping the old app's Sheet in step
+
+While both apps are in use, the backend can share members with the old Google Sheet:
+
+1. In the same Google Cloud project, enable **Google Sheets API**.
+2. Run `npm run drive:setup` again and press Allow. This now also asks to read and edit Google Sheets.
+3. In `.env` set `SHEET_ID=` to the ID in the Sheet's address, then restart `npm run dev`.
+
+A sign-up or new PIN in the new app is written to the Sheet, and a member who signed up in the old app
+is copied over at their first sign-in. PINs are stored only as hashes. A PIN changed in the old app
+after that copy is not picked up: use **Forgot PIN** in the new app. Cases are not shared yet.
+This writes to whichever Sheet `SHEET_ID` names, including the live one.
+Until the 2Factor key is set, a PIN already in the Sheet is never changed; new members are still added.
