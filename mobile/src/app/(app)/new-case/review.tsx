@@ -14,6 +14,7 @@ import { useSession } from "@/context/session";
 import { useRemoteList } from "@/hooks/use-remote-list";
 import { useT } from "@/i18n";
 import { colors } from "@/theme/colors";
+import { formatDayMonthYear } from "@/utils/format";
 import type { Attachment } from "@/types";
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -82,7 +83,7 @@ export default function ReviewCase() {
         <Row label={t.family.courtName} value={incident.courtName} />
         <Row label={t.family.caseNumber} value={incident.courtCaseNo} />
         <Row label={t.family.cnr} value={incident.cnrNumber} />
-        <Row label={t.family.nextDate} value={incident.nextDate} />
+        <Row label={t.family.nextDate} value={formatDayMonthYear(incident.nextDate)} />
         <Row label={t.family.whatHappened} value={incident.description} />
       </View>
 

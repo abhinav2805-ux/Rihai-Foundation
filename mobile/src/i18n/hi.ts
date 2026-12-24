@@ -10,6 +10,16 @@ export const hi: Messages = {
     editNumber: "नंबर बदलें",
     loading: "लोड हो रहा है…",
     getStarted: "शुरू करें",
+    cancel: "रद्द करें",
+    done: "हो गया",
+    clear: "हटाएँ",
+  },
+
+  date: {
+    placeholder: "DD-MM-YYYY",
+    day: "दिन",
+    month: "महीना",
+    year: "वर्ष",
   },
 
   errors: {

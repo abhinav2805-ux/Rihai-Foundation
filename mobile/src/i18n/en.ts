@@ -8,6 +8,16 @@ export const en = {
     editNumber: "Edit number",
     loading: "Loading…",
     getStarted: "Get Started",
+    cancel: "Cancel",
+    done: "Done",
+    clear: "Clear",
+  },
+
+  date: {
+    placeholder: "DD-MM-YYYY",
+    day: "Day",
+    month: "Month",
+    year: "Year",
   },
 
   errors: {

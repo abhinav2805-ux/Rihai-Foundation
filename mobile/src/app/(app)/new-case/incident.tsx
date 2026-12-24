@@ -7,6 +7,7 @@ import { LocationFields } from "@/components/location-fields";
 import { PoliceStationField } from "@/components/police-station-field";
 import { Button, TextButton } from "@/components/ui/button";
 import { ListState, PageIntro } from "@/components/ui/display";
+import { DateField } from "@/components/ui/date-field";
 import { SelectField, TextField } from "@/components/ui/fields";
 import { useCaseDraft } from "@/context/case-draft";
 import { useSession } from "@/context/session";
@@ -149,13 +150,11 @@ export default function IncidentDetails() {
         value={form.cnrNumber}
         onChangeText={(cnrNumber) => set({ cnrNumber })}
       />
-      <TextField
+      <DateField
         label={t.family.nextDate}
         optional
-        placeholder="YYYY-MM-DD"
-        maxLength={10}
         value={form.nextDate}
-        onChangeText={(nextDate) => set({ nextDate })}
+        onChange={(nextDate) => set({ nextDate })}
       />
 
       <Button

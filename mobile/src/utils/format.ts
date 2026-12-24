@@ -23,6 +23,13 @@ export function formatDate(iso: string) {
   return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
 }
 
+/** Turns YYYY-MM-DD into DD-MM-YYYY for the screen. */
+export function formatDayMonthYear(iso: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+  if (!match) return "";
+  return `${match[3]}-${match[2]}-${match[1]}`;
+}
+
 export function formatTime(iso: string) {
   const date = new Date(iso);
   const hours = date.getHours() % 12 || 12;

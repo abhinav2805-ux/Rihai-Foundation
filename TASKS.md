@@ -30,6 +30,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [~] Keep attached files in a saved draft (`feature/13-draft-files`). On the phone, chosen files are copied into app storage. In the browser, a reload cannot restore the files.
 - [~] Setting to change WhatsApp updates (`feature/14-whatsapp-setting`)
 - [~] Optional court name, case number, CNR and next date (`feature/15-court-fields`)
+- [~] Next date uses a date picker showing DD-MM-YYYY (`feature/30-date-picker`)
 - [ ] Rewrite the payments section of the terms. Skipped: the new wording was not provided.
 - [~] Fix the lint error in `onboarding.tsx` (`feature/17-onboarding-lint`)
 - [ ] Use `mobile/assets/images/rihai-logo.png` everywhere the old logo appears, including app icon and splash. Skipped: that file is not in the project.
