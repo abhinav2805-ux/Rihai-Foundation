@@ -34,7 +34,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [~] Date picker fits a small screen, columns scroll, and only today or later can be chosen (`feature/31-date-picker-fit`)
 - [ ] Rewrite the payments section of the terms. Skipped: the new wording was not provided.
 - [~] Fix the lint error in `onboarding.tsx` (`feature/17-onboarding-lint`)
-- [ ] Use `mobile/assets/images/rihai-logo.png` everywhere the old logo appears, including app icon and splash. Skipped: that file is not in the project.
+- [~] Use `mobile/assets/images/rihai-logo.png` everywhere the old logo appears, including app icon, splash and favicon (`feature/34-rihai-logo`). The app icon has a solid black background.
 - [~] Log-out message must mention mobile number and PIN (`feature/19-logout-message`)
 - [~] Remove "Voice recordings" from the privacy screen until that feature exists (`feature/20-privacy-voice`)
 - [~] Retry and show a clear message when the server cannot reach the database (`feature/21-database-retry`)
