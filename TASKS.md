@@ -24,7 +24,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [~] Show the case type name, not its code (`feature/07-case-type-name`)
 - [~] Remove "Advocate appointed" and "verified advocates" wording (`feature/08-advocate-wording`)
 - [~] Police station required for criminal matters only (`feature/09-police-station`)
-- [ ] Rename the "Family" choice to case registration
+- [~] Rename the "Family" choice to case registration (`feature/10-case-registration-label`)
 - [ ] Help screen: call and WhatsApp buttons, with the number from settings
 - [ ] Shrink photos before upload (limit is 5 MB)
 - [ ] Keep attached files in a saved draft

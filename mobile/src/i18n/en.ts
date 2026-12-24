@@ -43,7 +43,7 @@ export const en = {
   role: {
     title: "How would you like to continue?",
     subtitle: "Choose how you want to use Rihai Foundation.",
-    clientTitle: "I need legal assistance",
+    clientTitle: "Case registration",
     clientDescription: "Request legal support for yourself or a family member.",
     advocateTitle: "I am an advocate",
     advocateDescription: "Join the foundation and help people access legal assistance.",

@@ -24,7 +24,7 @@ const TOPICS: Record<string, Topic> = {
   choosing: {
     title: "Need help choosing?",
     subtitle:
-      "Choose “I need legal assistance” to request support for yourself or a family member. Choose “I am an advocate” to help people as a legal professional.",
+      "Choose “Case registration” to request support for yourself or a family member. Choose “I am an advocate” to help people as a legal professional.",
   },
   "privacy-policy": {
     title: "Privacy Policy",
