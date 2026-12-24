@@ -31,20 +31,20 @@ export function OptionCard({ selected, onPress, icon, title, description }: Opti
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
       onPress={onPress}
-      className={`mb-4 rounded-xl border-2 p-5 ${
+      className={`mb-2 min-h-[64px] flex-row items-center rounded-xl border-2 px-4 py-2 ${
         selected ? "border-ink bg-canvas" : "border-line bg-white"
       }`}
     >
-      <View className="flex-row items-start justify-between">
-        {icon}
-        <RadioDot selected={selected} />
+      <View className="mr-3">{icon}</View>
+      <View className="min-w-0 flex-1 pr-3">
+        <AppText weight="semibold" numberOfLines={1}>
+          {title}
+        </AppText>
+        <AppText size="caption" tone="secondary" className="mt-0.5" numberOfLines={2}>
+          {description}
+        </AppText>
       </View>
-      <AppText size="heading" className="mt-4">
-        {title}
-      </AppText>
-      <AppText size="small" tone="secondary" className="mt-1">
-        {description}
-      </AppText>
+      <RadioDot selected={selected} />
     </Pressable>
   );
 }

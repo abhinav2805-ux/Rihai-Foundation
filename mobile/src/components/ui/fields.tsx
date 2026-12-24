@@ -1,6 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import { ReactNode, useState } from "react";
-import { FlatList, Modal, Pressable, TextInput, TextInputProps, View } from "react-native";
+import { FlatList, Modal, Platform, Pressable, TextInput, TextInputProps, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText } from "@/components/ui/app-text";
@@ -71,9 +71,13 @@ export function TextField({
           selectionColor={colors.ink}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          className="flex-1 py-3 font-inter text-foreground"
-          style={{ fontSize: 16 }}
+          className="min-w-0 flex-1 py-3 font-inter text-foreground"
           {...input}
+          style={[
+            { fontSize: 16, minWidth: 0 },
+            Platform.OS === "web" ? ({ outlineStyle: "none", outlineWidth: 0 } as object) : null,
+            input.style,
+          ]}
         />
         {trailing}
       </View>

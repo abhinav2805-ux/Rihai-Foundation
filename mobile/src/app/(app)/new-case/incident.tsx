@@ -71,7 +71,20 @@ export default function IncidentDetails() {
   }
 
   return (
-    <CaseStep step={2}>
+    <CaseStep
+      step={2}
+      footer={
+        <>
+          <Button
+            label={t.family.continueReview}
+            trailingIcon="arrow-right"
+            onPress={next}
+            disabled={!valid}
+          />
+          <TextButton label={t.family.saveDraft} tone="muted" onPress={saveAndExit} className="mt-1" />
+        </>
+      }
+    >
       <PageIntro
         icon={<Feather name="file-text" size={32} color={colors.ink} />}
         title={t.family.incidentTitle}
@@ -158,15 +171,6 @@ export default function IncidentDetails() {
         value={form.nextDate}
         onChange={(nextDate) => set({ nextDate })}
       />
-
-      <Button
-        label={t.family.continueReview}
-        trailingIcon="arrow-right"
-        onPress={next}
-        disabled={!valid}
-        className="mt-3"
-      />
-      <TextButton label={t.family.saveDraft} tone="muted" onPress={saveAndExit} className="mt-2" />
     </CaseStep>
   );
 }

@@ -57,7 +57,20 @@ export default function BeneficiaryDetails() {
   }
 
   return (
-    <CaseStep step={1}>
+    <CaseStep
+      step={1}
+      footer={
+        <>
+          <Button
+            label={t.common.continue}
+            trailingIcon="arrow-right"
+            onPress={next}
+            disabled={!valid}
+          />
+          <TextButton label={t.family.saveDraft} tone="muted" onPress={saveAndExit} className="mt-1" />
+        </>
+      }
+    >
       <PageIntro
         icon={<Feather name="users" size={32} color={colors.ink} />}
         title={t.family.beneficiaryTitle}
@@ -145,14 +158,6 @@ export default function BeneficiaryDetails() {
       ) : null}
 
       <Notice icon="info" text={t.family.bestKnowledge} />
-      <Button
-        label={t.common.continue}
-        trailingIcon="arrow-right"
-        onPress={next}
-        disabled={!valid}
-        className="mt-5"
-      />
-      <TextButton label={t.family.saveDraft} tone="muted" onPress={saveAndExit} className="mt-2" />
     </CaseStep>
   );
 }

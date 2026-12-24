@@ -54,7 +54,20 @@ export default function ApplicantDetails() {
   }
 
   return (
-    <CaseStep step={1}>
+    <CaseStep
+      step={1}
+      footer={
+        <>
+          <Button
+            label={forSelf ? t.family.continueIncident : t.common.continue}
+            trailingIcon="arrow-right"
+            onPress={next}
+            disabled={!valid}
+          />
+          <TextButton label={t.family.saveDraft} tone="muted" onPress={saveAndExit} className="mt-1" />
+        </>
+      }
+    >
       <PageIntro
         icon={<Feather name="user" size={32} color={colors.ink} />}
         title={t.family.applicantTitle}
@@ -113,15 +126,6 @@ export default function ApplicantDetails() {
         }
       />
       <LocationFields state={location.state} district={location.district} onChange={setLocation} />
-
-      <Button
-        label={forSelf ? t.family.continueIncident : t.common.continue}
-        trailingIcon="arrow-right"
-        onPress={next}
-        disabled={!valid}
-        className="mt-3"
-      />
-      <TextButton label={t.family.saveDraft} tone="muted" onPress={saveAndExit} className="mt-2" />
     </CaseStep>
   );
 }

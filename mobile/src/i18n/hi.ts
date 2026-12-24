@@ -47,6 +47,7 @@ export const hi: Messages = {
   },
 
   welcome: {
+    brand: "रिहाई फाउंडेशन / Rihai Foundation",
     title: "न्याय की ओर पहला कदम।",
     intro: "लोगों को कानूनी सहायता से जोड़ना।",
     features: [

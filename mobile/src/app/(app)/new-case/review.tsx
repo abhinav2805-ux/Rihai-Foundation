@@ -63,7 +63,24 @@ export default function ReviewCase() {
   }
 
   return (
-    <CaseStep step={3}>
+    <CaseStep
+      step={3}
+      footer={
+        <>
+          <ErrorText message={error} />
+          <Button label={t.family.submit} icon="send" onPress={submit} loading={submitting} />
+          <TextButton
+            label={t.family.saveDraft}
+            tone="muted"
+            onPress={async () => {
+              await save(update({ documents: files.map(({ file: _file, ...rest }) => rest) }));
+              router.dismissTo("/home");
+            }}
+            className="mt-1"
+          />
+        </>
+      }
+    >
       <PageIntro
         icon={<Feather name="check-square" size={32} color={colors.ink} />}
         title={t.family.reviewTitle}
@@ -97,17 +114,6 @@ export default function ReviewCase() {
         }}
       />
 
-      <ErrorText message={error} />
-      <Button label={t.family.submit} icon="send" onPress={submit} loading={submitting} />
-      <TextButton
-        label={t.family.saveDraft}
-        tone="muted"
-        onPress={async () => {
-          await save(update({ documents: files.map(({ file: _file, ...rest }) => rest) }));
-          router.dismissTo("/home");
-        }}
-        className="mt-2"
-      />
     </CaseStep>
   );
 }

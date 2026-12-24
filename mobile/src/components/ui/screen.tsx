@@ -1,7 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { ReactNode } from "react";
-import { KeyboardAvoidingView, Pressable, ScrollView, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LanguageSwitch } from "@/components/language-switch";
@@ -43,7 +43,7 @@ type ScreenProps = {
   footer?: ReactNode;
   /** Set inside tabs, where the tab bar already covers the bottom inset. */
   tabbed?: boolean;
-  /** Language selection already offers both languages. Home places the switch in its own header. */
+  /** Language selection already offers both languages. */
   languageSwitch?: boolean;
 };
 
@@ -56,17 +56,22 @@ export function Screen({ children, header, footer, tabbed, languageSwitch = true
       {languageSwitch ? (
         <View className="flex-row items-center">
           <View className="min-w-0 flex-1">{header ?? <View className="h-14" />}</View>
-          <View className="pr-3">
+          <View className="pr-3" style={{ flexShrink: 0 }}>
             <LanguageSwitch />
           </View>
         </View>
       ) : (
         header
       )}
-      <KeyboardAvoidingView behavior="padding" className="flex-1">
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : Platform.OS === "android" ? "height" : undefined}
+        className="flex-1"
+      >
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: footer ? 0 : bottom }}
+          keyboardDismissMode="on-drag"
+          automaticallyAdjustKeyboardInsets
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: footer ? 16 : bottom }}
         >
           <View className="w-full max-w-xl flex-1 self-center px-5 pb-6">{children}</View>
         </ScrollView>

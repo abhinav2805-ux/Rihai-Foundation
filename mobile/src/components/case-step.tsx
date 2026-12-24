@@ -8,7 +8,15 @@ import { useT } from "@/i18n";
 const TOTAL_STEPS = 3;
 
 /** Shared frame for the new-case form (CL-07 to CL-09). */
-export function CaseStep({ step, children }: { step: number; children: ReactNode }) {
+export function CaseStep({
+  step,
+  children,
+  footer,
+}: {
+  step: number;
+  children: ReactNode;
+  footer?: ReactNode;
+}) {
   const t = useT();
   return (
     <Screen
@@ -21,6 +29,7 @@ export function CaseStep({ step, children }: { step: number; children: ReactNode
           }
         />
       }
+      footer={footer}
     >
       <StepProgress current={step} total={TOTAL_STEPS} />
       {children}

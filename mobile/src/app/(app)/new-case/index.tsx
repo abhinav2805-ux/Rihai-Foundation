@@ -1,6 +1,5 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { View } from "react-native";
 
 import { CaseStep } from "@/components/case-step";
 import { Button } from "@/components/ui/button";
@@ -16,7 +15,17 @@ export default function WhoNeedsHelp() {
   const t = useT();
 
   return (
-    <CaseStep step={1}>
+    <CaseStep
+      step={1}
+      footer={
+        <Button
+          label={t.common.continue}
+          trailingIcon="arrow-right"
+          disabled={!draft.beneficiaryKind}
+          onPress={() => router.push("/new-case/applicant")}
+        />
+      }
+    >
       <PageIntro
         icon={<MaterialCommunityIcons name="hand-heart-outline" size={34} color={colors.ink} />}
         title={t.family.whoNeedsHelp}
@@ -42,15 +51,6 @@ export default function WhoNeedsHelp() {
         icon="shield"
         text={t.family.privacyUse}
       />
-
-      <View className="mt-auto pt-6">
-        <Button
-          label={t.common.continue}
-          trailingIcon="arrow-right"
-          disabled={!draft.beneficiaryKind}
-          onPress={() => router.push("/new-case/applicant")}
-        />
-      </View>
     </CaseStep>
   );
 }

@@ -24,7 +24,7 @@ export async function listPoliceStations(state: string, district: string) {
 export const listCaseTypes = () =>
   query(
     `select code, name_en as "nameEn", name_hi as "nameHi", grp as "group", is_sensitive as "isSensitive"
-     from case_types order by grp, name_en`
+     from case_types order by (code in ('Other','Other crime')), grp, name_en`
   );
 
 /** Turns the names the apps send into database ids. A district typed by hand has no id. */

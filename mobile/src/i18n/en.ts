@@ -45,6 +45,7 @@ export const en = {
   },
 
   welcome: {
+    brand: "रिहाई फाउंडेशन / Rihai Foundation",
     title: "Justice begins with access.",
     intro: "Connecting people with legal assistance.",
     features: [

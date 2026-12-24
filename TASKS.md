@@ -58,6 +58,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 
 - [~] Translate the remaining screens (`feature/25-hindi`). Terms section bodies stay in English until the foundation supplies Hindi legal text.
 - [~] Language switch on every screen except language selection (`feature/35-language-switch`). One tap changes Hindi and English and keeps typed, selected and uploaded values.
+- [~] Compact role cards, pinned form buttons, language pill, and welcome layout on short screens (`feature/mobile-ui-polish`).
 
 ## 7. New features
 

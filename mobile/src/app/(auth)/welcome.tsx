@@ -1,6 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { Pressable, View } from "react-native";
+import { Pressable, useWindowDimensions, View } from "react-native";
 
 import { Logo } from "@/components/logo";
 import { AppText } from "@/components/ui/app-text";
@@ -13,20 +13,25 @@ import { colors } from "@/theme/colors";
 /** COM-02 */
 export default function Welcome() {
   const t = useT();
+  const { height } = useWindowDimensions();
+  const compact = height < 700;
 
   return (
     <Screen>
-      <View className="items-center pt-6">
-        <Logo size={120} />
-        <AppText size="title" className="mt-8 text-center" accessibilityRole="header">
+      <View className={`items-center ${compact ? "pt-1" : "pt-6"}`}>
+        <Logo size={compact ? 72 : 120} />
+        <AppText size="small" weight="semibold" tone="ink" className="mt-2 text-center">
+          {t.welcome.brand}
+        </AppText>
+        <AppText size="title" className={`${compact ? "mt-3" : "mt-8"} text-center`} accessibilityRole="header">
           {t.welcome.title}
         </AppText>
-        <AppText size="small" tone="muted" className="mt-3 text-center">
+        <AppText size="small" tone="muted" className="mt-2 text-center">
           {t.welcome.intro}
         </AppText>
       </View>
 
-      <View className="mt-8 gap-5">
+      <View className={`${compact ? "mt-4 gap-3" : "mt-8 gap-5"}`}>
         {FEATURES.map((feature, index) => (
           <View key={feature.icon} className="flex-row">
             <Feather name={feature.icon} size={24} color={colors.ink} />
@@ -40,7 +45,7 @@ export default function Welcome() {
         ))}
       </View>
 
-      <View className="mt-auto pt-10">
+      <View className={`mt-auto ${compact ? "pt-4" : "pt-10"}`}>
         <Button
           label={t.common.getStarted}
           trailingIcon="arrow-right"
