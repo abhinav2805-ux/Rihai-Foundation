@@ -12,6 +12,25 @@ export const MAX_FILES = 5;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 const downloads = () => new Directory(Paths.cache, "documents");
+const draftFiles = () => new Directory(Paths.document, "case-draft");
+
+/** Copies a chosen file into app storage so a saved draft can still open it later. */
+export async function keepDraftFile(file: Attachment): Promise<Attachment> {
+  if (Platform.OS === "web") return file;
+  draftFiles().create({ idempotent: true, intermediates: true });
+  const target = new File(draftFiles(), `${Date.now()}-${file.name}`);
+  await new File(file.uri).copy(target);
+  return { ...file, uri: target.uri, file: undefined };
+}
+
+export function clearDraftFiles() {
+  if (Platform.OS === "web") return;
+  try {
+    if (draftFiles().exists) draftFiles().delete();
+  } catch {
+    // A leftover copy is removed the next time a draft is cleared.
+  }
+}
 
 /** Lets the user choose photos or PDFs and adds them to the ones already chosen. */
 export async function pickDocuments(
@@ -32,7 +51,8 @@ export async function pickDocuments(
     file: asset.file,
   }));
   const allowed = picked.filter((file) => file.size <= MAX_FILE_BYTES);
-  const files = [...current, ...allowed].slice(0, MAX_FILES);
+  const kept = await Promise.all(allowed.map((file) => keepDraftFile(file).catch(() => file)));
+  const files = [...current, ...kept].slice(0, MAX_FILES);
 
   let error: string | null = null;
   if (allowed.length < picked.length) error = "Each file must be 5 MB or smaller.";

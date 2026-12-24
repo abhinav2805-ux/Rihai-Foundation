@@ -33,7 +33,7 @@ export default function ReviewCase() {
   const { items: caseTypes } = useRemoteList(listCaseTypes);
   const chosen = caseTypes.find((type) => type.code === draft.incident?.caseType);
   const caseTypeName = chosen ? (language === "hi" ? chosen.nameHi : chosen.nameEn) : "";
-  const [files, setFiles] = useState<Attachment[]>([]);
+  const [files, setFiles] = useState<Attachment[]>(draft.documents ?? []);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { applicant, beneficiary, incident } = draft;
@@ -81,7 +81,13 @@ export default function ReviewCase() {
       </View>
 
       <SectionLabel>Documents (optional)</SectionLabel>
-      <AttachmentPicker files={files} onChange={setFiles} />
+      <AttachmentPicker
+        files={files}
+        onChange={(next) => {
+          setFiles(next);
+          save(update({ documents: next }));
+        }}
+      />
 
       <ErrorText message={error} />
       <Button label="Submit case" icon="send" onPress={submit} loading={submitting} />

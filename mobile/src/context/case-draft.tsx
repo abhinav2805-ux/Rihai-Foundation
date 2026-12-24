@@ -1,6 +1,7 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 
 import { useSession } from "@/context/session";
+import { clearDraftFiles } from "@/services/files";
 import { storage } from "@/services/storage";
 import type { CaseDraft } from "@/types";
 
@@ -9,6 +10,7 @@ const emptyDraft: CaseDraft = {
   applicant: null,
   beneficiary: null,
   incident: null,
+  documents: [],
 };
 
 type CaseDraftContextValue = {
@@ -47,6 +49,7 @@ export function CaseDraftProvider({ children }: { children: ReactNode }) {
 
   async function clear() {
     setDraft(emptyDraft);
+    clearDraftFiles();
     await storage.remove(draftKey);
   }
 

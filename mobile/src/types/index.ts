@@ -117,6 +117,8 @@ export type CaseDraft = {
     sections: string;
     description: string;
   } | null;
+  /** Files chosen for this draft. On the phone they are copied into app storage. */
+  documents?: Attachment[];
 };
 
 export type CaseType = { code: string; nameEn: string; nameHi: string; group: "criminal" | "civil_family" };

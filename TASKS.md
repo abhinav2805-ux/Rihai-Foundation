@@ -27,7 +27,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [~] Rename the "Family" choice to case registration (`feature/10-case-registration-label`)
 - [ ] Help screen: call and WhatsApp buttons, with the number from settings. Skipped: the support number was not provided, and it must come from settings.
 - [ ] Shrink photos before upload (limit is 5 MB). Skipped: this needs a new package, and packages are added only after approval.
-- [ ] Keep attached files in a saved draft
+- [~] Keep attached files in a saved draft (`feature/13-draft-files`)
 - [ ] Setting to change WhatsApp updates
 - [ ] Optional court name, case number, CNR and next date
 - [ ] Rewrite the payments section of the terms
