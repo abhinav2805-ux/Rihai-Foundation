@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ListState, PageIntro } from "@/components/ui/display";
 import { SelectField, TextField } from "@/components/ui/fields";
 import { BackHeader, Screen } from "@/components/ui/screen";
+import { CheckboxRow } from "@/components/ui/selection";
 import { useOnboarding } from "@/context/onboarding";
 import { useRemoteList } from "@/hooks/use-remote-list";
 import { useT } from "@/i18n";
@@ -23,6 +24,7 @@ export default function AdvocateDetails() {
   const [barState, setBarState] = useState(advocate?.barState ?? "");
   const [enrollment, setEnrollment] = useState(advocate?.enrollment ?? "");
   const [idCard, setIdCard] = useState<Attachment | null>(advocate?.idCard ?? null);
+  const [agree, setAgree] = useState(!!advocate?.agree);
 
   useEffect(() => {
     if (!barState && location.state) setBarState(location.state);
@@ -36,10 +38,11 @@ export default function AdvocateDetails() {
     !!location.district &&
     !!barState &&
     enrollment.trim().length > 0 &&
-    !!idCard;
+    !!idCard &&
+    agree;
 
   function next() {
-    if (!idCard) return;
+    if (!idCard || !agree) return;
     update({
       advocate: {
         fullName: fullName.trim(),
@@ -48,6 +51,7 @@ export default function AdvocateDetails() {
         barState,
         enrollment: enrollment.trim(),
         idCard,
+        agree: true,
       },
     });
     router.push("/advocate-pin");
@@ -86,6 +90,7 @@ export default function AdvocateDetails() {
         file={idCard}
         onChange={setIdCard}
       />
+      <CheckboxRow checked={agree} onToggle={() => setAgree(!agree)} label={t.advocate.agree} />
     </Screen>
   );
 }

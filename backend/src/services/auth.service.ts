@@ -2,7 +2,7 @@ import { one, query, transaction } from "../config/db";
 import { AppError, badRequest, conflict, invalid } from "../utils/errors";
 import { hashPin, newCode, newToken, verifyPin } from "../utils/crypto";
 import { assertPinAllowed } from "../utils/pin";
-import { consumeOtp, requestOtp, RESEND_SECONDS, type OtpPurpose } from "./otp.service";
+import { consumeOtp, markOtpUsed, requestOtp, RESEND_SECONDS, verifyOtp, type OtpPurpose } from "./otp.service";
 import { createSession } from "./session.service";
 import { removeFiles, saveFileRow, uploadFiles, type Stored } from "./storage.service";
 import { findAccounts, getUser, upsertPerson, type Role } from "./user.service";
@@ -172,6 +172,8 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
   if (existing?.pin_hash) throw conflict("exists", "This number is already registered. Please log in.");
   const place = await resolvePlace(input.state, input.district);
   if (role === "advocate" && !idCard) throw invalid("A photo of your Bar Council ID is required", "req");
+  if (role === "advocate" && !input.agree)
+    throw invalid("Please accept the Terms and the Privacy Policy", "req");
   if (role === "volunteer" && (!idCard || !input.agree || !input.idKind))
     throw invalid("A photo of your Aadhaar card or driving licence and your agreement are required", "vol_id");
   if (role === "trainee" && (!input.college || !input.course)) throw invalid("College and course are required");
@@ -189,7 +191,9 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
     }
   }
 
-  await consumeOtp(phone, "register", input.otp);
+  // Check the code before any file is stored. Keep it unused until registration succeeds,
+  // so a failed upload or save can be retried with the same code from the same phone.
+  const otpId = await verifyOtp(phone, "register", input.otp);
   const pinHash = await hashPin(input.pin);
   const takesId = role === "advocate" || role === "volunteer";
   const stored: Stored[] = takesId && idCard ? await uploadFiles([idCard], "id-documents") : [];
@@ -247,13 +251,19 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
           fileId,
         ]);
       }
-      const agreements = role === "volunteer" ? ["privacy", "volunteer_agreement"] : ["privacy"];
+      const agreements =
+        role === "volunteer"
+          ? ["privacy", "volunteer_agreement"]
+          : role === "advocate"
+            ? ["privacy", "advocate_agreement"]
+            : ["privacy"];
       for (const kind of agreements) {
         await db.query("insert into consents (account_id, kind, version) values ($1, $2, '1.0') on conflict do nothing", [id, kind]);
       }
       await db.query("update leads set person_id = $1 where phone = $2 and person_id is null", [personId, phone]);
       return id;
     });
+    await markOtpUsed(otpId);
     const token = await createSession(accountId, phone);
     return { token, ...(await accountState(accountId, phone)) };
   } catch (error) {

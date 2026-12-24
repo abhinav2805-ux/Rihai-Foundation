@@ -114,6 +114,7 @@ export async function registerAdvocate(
   form.append("district", details.district);
   form.append("barState", details.barState);
   form.append("enrollment", details.enrollment);
+  form.append("agree", "true");
   form.append("pin", pin);
   form.append("otp", code);
   form.append("source", "mobile_app");

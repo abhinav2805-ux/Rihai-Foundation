@@ -49,6 +49,7 @@ To test voice OTP, send `"voice": true` to `/auth/otp/send` and check that the s
 | `exists`, `dup_utr`, `vol_id`, `closed`, `not_approved`, `too_many` | Rule conflicts |
 | `big`, `bad_file` | File over 5 MB, or not a photo/PDF |
 | `storage_off`, `otp_off`, `drive_off` (503) | That service is not set in `.env` |
+| `upload_failed` (502) | The file could not be saved |
 | `rate_limit` (429), `server` (500) | Too many requests / server problem |
 
 **PIN rules** (one check, `src/utils/pin.ts`, used by every route that sets a PIN): 4 to 6 digits; not the same digit throughout (0000); not a straight run up or down (1234, 4321, 987654). Team (staff) PINs are exactly 6 digits. Where an SMS code is involved, the PIN is checked first, so a weak PIN does not use up the code.
@@ -282,9 +283,9 @@ Returns: `{message}`
 ### Register advocate
 `POST /api/auth/register` · login: - · success 201
 
-Form-data: `role`, `name`, `phone`, `state`, `district`, `pin`, `otp`, `barState`, `enrollment`, `batchYear`, `idCard` (file)
+Form-data: `role`, `name`, `phone`, `state`, `district`, `pin`, `otp`, `agree`, `barState`, `enrollment`, `batchYear`, `idCard` (file)
 
-Fields: Common fields plus `idCard` (Bar Council ID photo or PDF), which is **required**. `barState`, `enrollment` and `batchYear` are optional. There is no minimum years of experience.
+Fields: Common fields plus `idCard` (Bar Council ID photo or PDF) and `agree` = true, both **required**. `barState`, `enrollment` and `batchYear` are optional. There is no minimum years of experience. The SMS code is checked before the file is stored, and it stays valid for a retry from the same phone until it expires if the upload or save fails.
 
 Returns: `{token, user}`. Starts as `pending` until the team approves
 
@@ -305,7 +306,7 @@ Returns: `{message}`
 
 Form-data: `role`, `name`, `phone`, `state`, `district`, `pin`, `otp`, `agree`, `trainingLanguage`, `idKind`, `occupation`, `skills`, `hours`, `idCard` (file)
 
-Fields: Common fields plus `agree` = true, `trainingLanguage` (`hi` or `en`), `idKind` (`aadhaar` or `driving_licence`) and `idCard` (Aadhaar or licence photo), all **required**; `occupation`, `skills` (`a; b`), `hours`
+Fields: Common fields plus `agree` = true, `trainingLanguage` (`hi` or `en`), `idKind` (`aadhaar` or `driving_licence`) and `idCard` (Aadhaar or licence photo), all **required**; `occupation`, `skills` (`a; b`), `hours`. The SMS code is checked before the file is stored, and it stays valid for a retry from the same phone until it expires if the upload or save fails.
 
 Returns: `{token, user}`. Starts as `pending` until the team approves
 

@@ -53,6 +53,7 @@ export type AdvocateDetails = {
   barState: string;
   enrollment: string;
   idCard: Attachment;
+  agree: true;
 };
 
 export type SathiDetails = {

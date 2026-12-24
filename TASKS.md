@@ -13,9 +13,9 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 
 ## 2. Advocate, Seva Sathi and intern registration
 
-- [ ] Private file storage set up and one upload tested (needed for ID uploads). Skipped: `GET /api/health/ready` reports `fileStorage: false`. `backend/.env` has the access keys under `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, but the server reads `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`.
+- [~] Private file storage: the S3 settings are present, but the Neon branch had no bucket, so ID uploads failed with `upload_failed`. The missing `rihai-documents` bucket was created on the test branch (`feature/36-upload-retry`).
 - [~] `feature/26-advocate-registration`: details, Bar Council ID upload, PIN (no minimum years of experience). The screen no longer says there is no minimum (`feature/33-advocate-copy`). Upload still needs private file storage.
-- [~] `feature/27-sathi-registration`: fourth role choice, details, Aadhaar or driving licence upload, agreement tick, training language, PIN. Upload still needs the missing `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` in `backend/.env`.
+- [~] `feature/27-sathi-registration`: fourth role choice, details, Aadhaar or driving licence upload, agreement tick, training language, PIN. Upload uses the S3 settings in `backend/.env`.
 - [~] `feature/05-intern-registration`: details, training language, PIN
 - [~] `feature/06-approval-status`: "waiting for approval" screen. WhatsApp channel link skipped: the link was not provided.
 
@@ -59,6 +59,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [~] Translate the remaining screens (`feature/25-hindi`). Terms section bodies stay in English until the foundation supplies Hindi legal text.
 - [~] Language switch on every screen except language selection (`feature/35-language-switch`). One tap changes Hindi and English and keeps typed, selected and uploaded values.
 - [~] Compact role cards, pinned form buttons, language pill, and welcome layout on short screens (`feature/mobile-ui-polish`).
+- [~] ID upload retry, clear upload error, and advocate Terms and Privacy agreement (`feature/36-upload-retry`).
 
 ## 7. New features
 

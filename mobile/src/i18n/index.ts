@@ -47,6 +47,8 @@ export function errorText(t: Messages, error: unknown): string {
       return t.errors.database;
     case "storage_off":
       return t.errors.storageOff;
+    case "upload_failed":
+      return t.errors.uploadFailed;
     case "bad_file":
     case "big":
       return t.errors.badFile;

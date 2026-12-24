@@ -43,24 +43,44 @@ export async function requestOtp(phone: string, purpose: OtpPurpose, voice: bool
   await query("update otp_requests set provider_session = $2 where id = $1", [id, providerSession]);
 }
 
-/** Checks the latest code sent to this number for this purpose. A code works only once. */
-export async function consumeOtp(phone: string, purpose: OtpPurpose, code: string) {
-  if (!/^\d{4,6}$/.test(code)) throw badRequest("otp_wrong", "Wrong or expired code");
-  const latest = await one<{ id: string; provider_session: string }>(
-    `select id, provider_session from otp_requests
+async function latestOpenOtp(phone: string, purpose: OtpPurpose) {
+  return one<{ id: string; provider_session: string; attempts: number }>(
+    `select id, provider_session, attempts from otp_requests
      where phone = $1 and purpose = $2 and used_at is null and provider_session is not null
        and created_at > now() - make_interval(mins => $3)
      order by created_at desc limit 1`,
     [phone, purpose, VALID_MINUTES]
   );
-  if (!latest) throw badRequest("otp_wrong", "Wrong or expired code. Ask for a new code.");
+}
+
+async function rejectWrongOtp(id: string) {
   const attempt = await one(
     "update otp_requests set attempts = attempts + 1 where id = $1 and attempts < $2 returning id",
-    [latest.id, MAX_ATTEMPTS]
+    [id, MAX_ATTEMPTS]
   );
   if (!attempt) throw limit("Too many wrong attempts. Ask for a new code.");
+  throw badRequest("otp_wrong", "Wrong or expired code");
+}
+
+/** Checks the latest code without using it up, so a later failure can retry with the same code. */
+export async function verifyOtp(phone: string, purpose: OtpPurpose, code: string) {
+  if (!/^\d{4,6}$/.test(code)) throw badRequest("otp_wrong", "Wrong or expired code");
+  const latest = await latestOpenOtp(phone, purpose);
+  if (!latest) throw badRequest("otp_wrong", "Wrong or expired code. Ask for a new code.");
+  if (latest.attempts >= MAX_ATTEMPTS) throw limit("Too many wrong attempts. Ask for a new code.");
   const matched = latest.provider_session !== NOT_SENT && (await checkOtpCode(latest.provider_session, code));
-  if (!matched) throw badRequest("otp_wrong", "Wrong or expired code");
-  const used = await one("update otp_requests set used_at = now() where id = $1 and used_at is null returning id", [latest.id]);
+  if (!matched) await rejectWrongOtp(latest.id);
+  return latest.id;
+}
+
+/** Marks a verified code as used. Call this only after the work that needed the code has succeeded. */
+export async function markOtpUsed(id: string) {
+  const used = await one("update otp_requests set used_at = now() where id = $1 and used_at is null returning id", [id]);
   if (!used) throw badRequest("otp_wrong", "This code was already used");
+}
+
+/** Checks the latest code sent to this number for this purpose. A code works only once. */
+export async function consumeOtp(phone: string, purpose: OtpPurpose, code: string) {
+  const id = await verifyOtp(phone, purpose, code);
+  await markOtpUsed(id);
 }
