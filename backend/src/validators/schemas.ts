@@ -86,7 +86,15 @@ const caseFields = {
   courtName: optionalText(200),
   courtCaseNo: optionalText(100),
   cnrNumber: optionalText(30),
-  nextDate: z.preprocess(blank, z.iso.date("Next date must be YYYY-MM-DD").optional()),
+  nextDate: z.preprocess(
+    blank,
+    z.iso
+      .date("Next date must be YYYY-MM-DD")
+      .refine((value) => value >= new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }), {
+        message: "Next date must be today or later",
+      })
+      .optional()
+  ),
   inCustody: z.preprocess(blank, z.enum(["yes", "no", "not_sure"]).optional()),
   jailName: optionalText(120),
   guardianName: optionalText(100),

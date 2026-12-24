@@ -15,6 +15,7 @@ import { useRemoteList } from "@/hooks/use-remote-list";
 import { useT } from "@/i18n";
 import { listCaseTypes } from "@/services/cases";
 import { colors } from "@/theme/colors";
+import { todayIso } from "@/utils/format";
 import type { CaseDraft } from "@/types";
 
 type Incident = NonNullable<CaseDraft["incident"]>;
@@ -56,7 +57,8 @@ export default function IncidentDetails() {
     !!form.district.trim() &&
     (!criminal || !!form.policeStation.trim()) &&
     !!form.description.trim() &&
-    (!form.nextDate.trim() || /^\d{4}-\d{2}-\d{2}$/.test(form.nextDate.trim()));
+    (!form.nextDate.trim() ||
+      (/^\d{4}-\d{2}-\d{2}$/.test(form.nextDate.trim()) && form.nextDate.trim() >= todayIso()));
 
   async function next() {
     await save(update({ incident: form }));

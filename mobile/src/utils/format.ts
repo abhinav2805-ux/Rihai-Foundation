@@ -30,6 +30,14 @@ export function formatDayMonthYear(iso: string) {
   return `${match[3]}-${match[2]}-${match[1]}`;
 }
 
+/** Today's date as YYYY-MM-DD in the device's local calendar. */
+export function todayIso() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
 export function formatTime(iso: string) {
   const date = new Date(iso);
   const hours = date.getHours() % 12 || 12;

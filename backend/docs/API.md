@@ -220,7 +220,7 @@ Uses `familyToken`. In **Register a matter**, choose your own files in the `docu
 
 Form-data: `caseType`, `personInCustody`, `relation`, `state`, `district`, `policeStation`, `firNumber`, `sections`, `description`, `inCustody`, `documents` (file)
 
-Fields: Required: `caseType`, `personInCustody`, `state`, `district` (from the list), `description`. `policeStation` is required only when the case type group is `criminal`. Optional: `relation`, `firNumber`, `sections`, `courtName`, `courtCaseNo`, `cnrNumber`, `nextDate` (YYYY-MM-DD), `inCustody` (yes/no/not_sure), `jailName`, `guardianName`, `alternatePhone`, `source`, `documents` (up to 5 JPG/PNG/WEBP/HEIC/PDF, 5 MB each). Form-data, or JSON when there are no files
+Fields: Required: `caseType`, `personInCustody`, `state`, `district` (from the list), `description`. `policeStation` is required only when the case type group is `criminal`. Optional: `relation`, `firNumber`, `sections`, `courtName`, `courtCaseNo`, `cnrNumber`, `nextDate` (YYYY-MM-DD, today or later), `inCustody` (yes/no/not_sure), `jailName`, `guardianName`, `alternatePhone`, `source`, `documents` (up to 5 JPG/PNG/WEBP/HEIC/PDF, 5 MB each). Form-data, or JSON when there are no files
 
 Returns: `{id, caseId}`. Pressing Submit twice within 2 minutes returns the same case
 
