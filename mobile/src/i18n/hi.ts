@@ -205,4 +205,11 @@ export const hi: Messages = {
     save: "सहेजें",
     saved: "आपकी WhatsApp सेटिंग सहेज ली गई है।",
   },
+
+  logout: {
+    title: "लॉग आउट करें?",
+    message: "फिर से साइन इन करने के लिए आपको अपना मोबाइल नंबर और PIN चाहिए होगा।",
+    confirm: "लॉग आउट",
+    cancel: "रद्द करें",
+  },
 };

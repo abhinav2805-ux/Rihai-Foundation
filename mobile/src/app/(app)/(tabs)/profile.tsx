@@ -32,15 +32,15 @@ export default function Profile() {
   const phone = maskPhone(session?.phone ?? "");
 
   function confirmLogout() {
-    const message = "You will need your mobile number to sign in again.";
+    const message = t.logout.message;
     // Alert has no buttons in the browser.
     if (Platform.OS === "web") {
-      if (window.confirm(`Log out? ${message}`)) signOut();
+      if (window.confirm(`${t.logout.title} ${message}`)) signOut();
       return;
     }
-    Alert.alert("Log out?", message, [
-      { text: "Cancel", style: "cancel" },
-      { text: "Log out", style: "destructive", onPress: () => signOut() },
+    Alert.alert(t.logout.title, message, [
+      { text: t.logout.cancel, style: "cancel" },
+      { text: t.logout.confirm, style: "destructive", onPress: () => signOut() },
     ]);
   }
 

@@ -203,6 +203,13 @@ export const en = {
     save: "Save",
     saved: "Your WhatsApp setting is saved.",
   },
+
+  logout: {
+    title: "Log out?",
+    message: "You will need your mobile number and PIN to sign in again.",
+    confirm: "Log out",
+    cancel: "Cancel",
+  },
 };
 
 export type Messages = typeof en;
