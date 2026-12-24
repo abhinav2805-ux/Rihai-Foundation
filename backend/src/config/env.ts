@@ -32,6 +32,12 @@ const schema = z.object({
   GOOGLE_SERVICE_ACCOUNT_EMAIL: optional,
   GOOGLE_PRIVATE_KEY: optional,
 
+  FILE_STORAGE: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["neon", "drive"]).default("neon")),
+  GOOGLE_OAUTH_CLIENT_ID: optional,
+  GOOGLE_OAUTH_CLIENT_SECRET: optional,
+  GOOGLE_OAUTH_REFRESH_TOKEN: optional,
+  GOOGLE_DRIVE_FOLDER_ID: optional,
+
   SUPPORT_PHONE: optional,
   SUPPORT_WHATSAPP: optional,
 });
@@ -71,6 +77,17 @@ export const env = {
   drive:
     e.GOOGLE_SERVICE_ACCOUNT_EMAIL && e.GOOGLE_PRIVATE_KEY
       ? { email: e.GOOGLE_SERVICE_ACCOUNT_EMAIL, privateKey: e.GOOGLE_PRIVATE_KEY.replace(/\\n/g, "\n") }
+      : null,
+  /** Where new uploads go. Files already saved stay where they are and remain readable. */
+  fileStorage: e.FILE_STORAGE,
+  driveUpload:
+    e.GOOGLE_OAUTH_CLIENT_ID && e.GOOGLE_OAUTH_CLIENT_SECRET && e.GOOGLE_OAUTH_REFRESH_TOKEN && e.GOOGLE_DRIVE_FOLDER_ID
+      ? {
+          clientId: e.GOOGLE_OAUTH_CLIENT_ID,
+          clientSecret: e.GOOGLE_OAUTH_CLIENT_SECRET,
+          refreshToken: e.GOOGLE_OAUTH_REFRESH_TOKEN,
+          folderId: e.GOOGLE_DRIVE_FOLDER_ID,
+        }
       : null,
   supportPhone: e.SUPPORT_PHONE,
   supportWhatsapp: e.SUPPORT_WHATSAPP,

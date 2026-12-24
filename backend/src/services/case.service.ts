@@ -86,7 +86,7 @@ export async function createCase(clientAccountId: string, input: NewCase, files:
   const earlier = await duplicate();
   if (earlier) return { id: earlier.id, caseId: earlier.case_code };
 
-  const stored = await uploadFiles(files, "case-documents");
+  const stored = await uploadFiles(files, "case-documents", `${client.full_name} - ${client.phone.slice(-4)}`);
   try {
     return await transaction(actor, async (db) => {
       await db.query("select pg_advisory_xact_lock(hashtext($1))", [`case:${clientAccountId}`]);
@@ -358,7 +358,7 @@ export async function addDocuments(auth: Auth, ref: string, files: Express.Multe
   if (!files.length) throw invalid("Choose at least one file");
   const count = async (db: Db) =>
     (await db.query<{ n: number }>("select count(*) as n from case_documents where case_id = $1", [row.id])).rows[0]!.n;
-  const stored = await uploadFiles(files, "case-documents");
+  const stored = await uploadFiles(files, "case-documents", row.case_code);
   try {
     await transaction(auth.accountId, async (db) => {
       await db.query("select 1 from cases where id = $1 for update", [row.id]);
@@ -403,7 +403,7 @@ export async function addUpdate(auth: Auth, ref: string, input: NewUpdate, files
 
   const text = UPDATE_TEXT[input.type];
   const visible = viewer === "staff" ? (input.visibleToFamily ?? true) : true;
-  const stored = await uploadFiles(files, "case-updates");
+  const stored = await uploadFiles(files, "case-updates", row.case_code);
   try {
     const id = await transaction(auth.accountId, async (db) => {
       const { rows } = await db.query<{ id: string }>(
@@ -498,7 +498,7 @@ export async function saveCaseReview(auth: Auth, ref: string, summary: string, f
   if (auth.role !== "trainee") throw forbidden("Only an intern can submit a review");
   const { row, viewer } = await openCase(auth, ref);
   if (viewer !== "trainee") throw notFoundError("Case not found");
-  const stored = file ? await uploadFiles([file], "case-reviews") : [];
+  const stored = file ? await uploadFiles([file], "case-reviews", `${row.case_code} - review`) : [];
   try {
     return await transaction(auth.accountId, async (db) => {
       let fileId: string | null = null;

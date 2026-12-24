@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "migrate": "tsx src/scripts/migrate.ts",
     "make-admin": "tsx src/scripts/make-admin.ts",
+    "drive:setup": "tsx src/scripts/drive-setup.ts",
     "migrate:prod": "node dist/scripts/migrate.js"
   },
   "dependencies": {

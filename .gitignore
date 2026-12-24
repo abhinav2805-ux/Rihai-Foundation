@@ -6,3 +6,4 @@ dist
 .DS_Store
 .expo
 web-build
+client_secret*.json

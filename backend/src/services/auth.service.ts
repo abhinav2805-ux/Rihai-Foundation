@@ -203,7 +203,7 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
   const otpId = await verifyOtp(phone, "register", input.otp);
   const pinHash = await hashPin(input.pin);
   const takesId = role === "advocate" || role === "volunteer";
-  const stored: Stored[] = takesId && idCard ? await uploadFiles([idCard], "id-documents") : [];
+  const stored: Stored[] = takesId && idCard ? await uploadFiles([idCard], "id-documents", `${input.name} - ${role} - ${phone.slice(-4)}`) : [];
 
   try {
     const accountId = await transaction(null, async (db) => {

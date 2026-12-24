@@ -13,7 +13,7 @@ export async function uploadIdDocument(auth: Auth, file: Express.Multer.File | u
     const agreed = await one("select 1 from consents where account_id = $1 and kind = 'volunteer_agreement'", [accountId]);
     if (!agreed && !input.agree) throw invalid("Please accept the Seva Sathi agreement first", "vol_id");
   }
-  const stored = await uploadFiles([file], "id-documents");
+  const stored = await uploadFiles([file], "id-documents", `${auth.role} - ${auth.phone}`);
   try {
     await transaction(accountId, async (db) => {
       const fileId = await saveFileRow(db, stored[0]!, accountId);

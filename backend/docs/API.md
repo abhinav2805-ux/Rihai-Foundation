@@ -14,6 +14,7 @@
 | `TWOFACTOR_API_KEY` | Your 2Factor account (same key the live website uses) | No OTP, so no sign-in or registration |
 | `TWOFACTOR_TEMPLATE` | Your approved OTP template name in 2Factor | 2Factor may deliver the code as a voice call instead of SMS |
 | `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET`, `S3_REGION` | Neon console → same branch → Object Storage: create a bucket and an access credential | File uploads and downloads answer 503 |
+| `FILE_STORAGE` = `drive` with the `GOOGLE_OAUTH_*` values and `GOOGLE_DRIVE_FOLDER_ID` | Optional. New uploads go to Google Drive instead. See [DRIVE.md](DRIVE.md) | File uploads answer 503 |
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY` | Optional. A Google Cloud service account with the Drive API on; share the foundation's upload folder with its email (view only) | Documents uploaded on the old system cannot be opened |
 | `SUPPORT_PHONE`, `SUPPORT_WHATSAPP` | The foundation's published help numbers, 10-digit Indian mobiles | The help screen shows no call or WhatsApp button |
 | `CORS_ORIGINS` | Your website address(es), comma separated, in production | Any website may call the API from a browser |
@@ -77,7 +78,7 @@ Returns: `{status, service}`
 ### What is configured
 `GET /api/health/ready` · login: - · success 200
 
-Returns: `{database, otp, fileStorage, oldDriveFiles}` (true/false). 503 if the database does not answer
+Returns: `{database, otp, fileStorage, oldDriveFiles}` (true/false) and `storageProvider` (`neon` or `drive`). 503 if the database does not answer
 
 ### States
 `GET /api/locations/states` · login: - · success 200
