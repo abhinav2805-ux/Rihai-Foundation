@@ -174,6 +174,7 @@ export type CaseDetail = {
     created: string;
   };
   advocate: { name: string; phone: string | null } | null;
+  allotment?: "offered" | "accepted" | null;
   nextHearing: string | null;
   updates: CaseUpdate[];
   documents: CaseFile[];

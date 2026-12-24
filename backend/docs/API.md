@@ -681,19 +681,32 @@ Run after the team has approved and assigned them.
 ### My assigned cases
 `GET /api/member/cases` · login: Advocate · success 200
 
-Returns: `{pending, cases[]}`. A trainee gets only the cleaned summary; a Seva Sathi gets no name on sensitive matters
+Returns: `{pending, cases[]}`. Each case includes `allotment` (`offered` or `accepted`). A trainee gets only the cleaned summary; a Seva Sathi gets no name on sensitive matters
+
+### Accept or decline a matter
+`POST /api/member/cases/{{caseId}}/response` · login: Advocate · success 200
+
+```json
+{
+  "status": "accepted"
+}
+```
+
+Fields: `status` = accepted or declined. Only while the allotment is `offered`
+
+Returns: `{status}`
 
 ### Open an assigned case
 `GET /api/cases/{{caseId}}` · login: Advocate · success 200
 
-Returns: Same shape as the family view, limited by role
+Returns: Same shape as the family view, limited by role. Includes `allotment`
 
 ### Send a case update
 `POST /api/cases/{{caseId}}/updates` · login: Advocate · success 201
 
 Form-data: `type`, `hearingDate`, `note`, `files` (file)
 
-Fields: `type` = hearing/order/bail/docs/general/closed; `hearingDate` (YYYY-MM-DD, required for hearing); otherwise a `note` or `files`. Staff may send `visibleToFamily=false`
+Fields: `type` = hearing/order/bail/docs/general/closed; `hearingDate` (YYYY-MM-DD, required for hearing); otherwise a `note` or `files`. Staff may send `visibleToFamily=false`. An advocate must have accepted the matter first
 
 Returns: `{id, status}`. The family is notified and a WhatsApp message waits in the outbox
 

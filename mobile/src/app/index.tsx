@@ -7,7 +7,9 @@ export default function Index() {
   const { session } = useSession();
 
   if (!session) return <Redirect href="/welcome" />;
-  if (session.role && session.role !== "client") return <Redirect href="/waiting" />;
+  if (session.role && session.role !== "client") {
+    return <Redirect href={session.approval === "approved" ? "/home" : "/waiting"} />;
+  }
   if (!session.profile) return <Redirect href="/terms" />;
   if (!session.hasPin) return <Redirect href="/set-pin" />;
   return <Redirect href="/home" />;

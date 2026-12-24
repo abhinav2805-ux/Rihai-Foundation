@@ -25,6 +25,7 @@ router.get("/cases/:ref/drive-documents/:driveId", signedIn, cases.driveFile);
 router.get("/files/:fileId", signedIn, cases.file);
 
 router.get("/member/cases", member, profile.memberCases);
+router.post("/member/cases/:ref/response", member, cases.respond);
 router.post("/member/id-document", member, oneFile("idCard"), profile.idDocument);
 
 router.get("/notifications", signedIn, cases.listNotifications);

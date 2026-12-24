@@ -112,6 +112,7 @@ export default function ForgotPin() {
           placeholder={t.signInRole.label}
           options={[
             { value: "client", label: t.signInRole.client },
+            { value: "advocate", label: t.signInRole.advocate },
             { value: "trainee", label: t.signInRole.trainee },
           ]}
           onChange={(value) => setRole(value as Role)}

@@ -2550,7 +2550,7 @@
        ]
       },
       "header": [],
-      "description": "Returns: `{pending, cases[]}`. A trainee gets only the cleaned summary; a Seva Sathi gets no name on sensitive matters",
+      "description": "Returns: `{pending, cases[]}`. Each case includes `allotment` (`offered` or `accepted`). A trainee gets only the cleaned summary; a Seva Sathi gets no name on sensitive matters",
       "auth": {
        "type": "bearer",
        "bearer": [
@@ -2560,6 +2560,50 @@
          "type": "string"
         }
        ]
+      }
+     }
+    },
+    {
+     "name": "Accept or decline a matter",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/member/cases/{{caseId}}/response",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "cases",
+        "{{caseId}}",
+        "response"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`status` = accepted or declined. Only while the allotment is `offered`\n\nReturns: `{status}`",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{advocateToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"status\": \"accepted\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
       }
      }
     },
@@ -2578,7 +2622,7 @@
        ]
       },
       "header": [],
-      "description": "Returns: Same shape as the family view, limited by role",
+      "description": "Returns: Same shape as the family view, limited by role. Includes `allotment`",
       "auth": {
        "type": "bearer",
        "bearer": [

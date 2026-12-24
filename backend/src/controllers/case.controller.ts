@@ -31,6 +31,11 @@ export async function addUpdate(req: Request, res: Response) {
   res.status(201).json(await cases.addUpdate(session(req), param(req, "ref"), body, filesOf(req)));
 }
 
+export async function respond(req: Request, res: Response) {
+  const { status } = schema.assignmentResponse.parse(req.body);
+  res.json(await cases.respondToAssignment(session(req), param(req, "ref"), status));
+}
+
 function sendFile(res: Response, file: { name: string; mime: string; data: Buffer }) {
   res.set({
     "Content-Type": file.mime,

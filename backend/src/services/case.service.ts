@@ -196,7 +196,7 @@ export async function listMemberCases(auth: Auth) {
   const rows = await query(
     `select m.case_id as id, m.case_code, m.case_type, m.is_sensitive, m.district, s.name as state, m.status, m.description,
             m.police_station, m.fir_number, m.sections_text, m.contact_name, m.contact_phone, c.created_at,
-            h.next_hearing
+            m.allotment, h.next_hearing
      from member_cases m
      join cases c on c.id = m.case_id join districts d on d.id = c.district_id join states s on s.code = d.state_code
      left join lateral (select min(d) as next_hearing from (
@@ -225,6 +225,7 @@ export async function listMemberCases(auth: Auth) {
       clientName: r.contact_name,
       clientPhone: r.contact_phone,
       created: r.created_at,
+      allotment: r.allotment,
       nextHearing: r.next_hearing,
     })),
   };
@@ -233,7 +234,10 @@ export async function listMemberCases(auth: Auth) {
 export type Viewer = "staff" | "family" | "advocate" | "volunteer" | "trainee";
 
 /** Finds a case by its id or case number and decides what this person may do with it. */
-export async function openCase(auth: Auth, ref: string): Promise<{ row: any; viewer: Viewer; shareContact: boolean }> {
+export async function openCase(
+  auth: Auth,
+  ref: string
+): Promise<{ row: any; viewer: Viewer; shareContact: boolean; allotment?: string }> {
   const row = await one(
     `select c.*, d.name as district, s.name as state from cases c
      join districts d on d.id = c.district_id join states s on s.code = d.state_code
@@ -245,11 +249,11 @@ export async function openCase(auth: Auth, ref: string): Promise<{ row: any; vie
   if (auth.role === "staff") return { row, viewer: "staff", shareContact: true };
   if (auth.role === "client" && row.client_account_id === auth.accountId) return { row, viewer: "family", shareContact: true };
   if (auth.accountId && auth.role && auth.role !== "client" && auth.approval === "approved") {
-    const held = await one<{ share_contact: boolean }>(
-      "select share_contact from case_assignments where case_id = $1 and account_id = $2 and status in ('offered','accepted')",
+    const held = await one<{ share_contact: boolean; status: string }>(
+      "select share_contact, status from case_assignments where case_id = $1 and account_id = $2 and status in ('offered','accepted')",
       [row.id, auth.accountId]
     );
-    if (held) return { row, viewer: auth.role as Viewer, shareContact: held.share_contact };
+    if (held) return { row, viewer: auth.role as Viewer, shareContact: held.share_contact, allotment: held.status };
   }
   throw missing(); // same answer as a case that does not exist
 }
@@ -292,7 +296,7 @@ async function caseUpdates(caseId: string, viewer: Viewer) {
 }
 
 export async function caseDetail(auth: Auth, ref: string) {
-  const { row, viewer, shareContact } = await openCase(auth, ref);
+  const { row, viewer, shareContact, allotment } = await openCase(auth, ref);
   const advocate = await one(
     `select p.full_name as name, p.phone, a.share_contact from case_assignments a join accounts x on x.id = a.account_id
      join people p on p.id = x.person_id where a.case_id = $1 and a.role = 'advocate' and a.status in ('offered','accepted')`,
@@ -340,6 +344,7 @@ export async function caseDetail(auth: Auth, ref: string) {
       ...(viewer === "staff" ? { teamNote: row.team_note, traineeSummary: row.trainee_summary, source: row.source } : {}),
     },
     advocate: !trainee && advocate ? { name: advocate.name, phone: viewer === "staff" || advocate.share_contact ? advocate.phone : null } : null,
+    allotment: allotment ?? null,
     nextHearing: next?.d ?? null,
     updates: await caseUpdates(row.id, viewer),
     documents: await caseDocuments(row, viewer),
@@ -388,8 +393,9 @@ const UPDATE_TEXT: Record<NewUpdate["type"], { title: string; kind: Notification
 };
 
 export async function addUpdate(auth: Auth, ref: string, input: NewUpdate, files: Express.Multer.File[]) {
-  const { row, viewer } = await openCase(auth, ref);
+  const { row, viewer, allotment } = await openCase(auth, ref);
   if (viewer !== "advocate" && viewer !== "staff") throw forbidden("Only the advocate or the team can send updates");
+  if (viewer === "advocate" && allotment !== "accepted") throw forbidden("Accept the matter before sending an update");
   if (viewer !== "staff" && (row.status === "Closed" || row.status === "Declined")) throw conflict("closed", "This case is closed");
   if (input.type === "hearing" && !input.hearingDate) throw invalid("Choose the hearing date");
   if (input.type !== "hearing" && !input.note && !files.length) throw invalid("Write a short note or attach a document");
@@ -474,4 +480,23 @@ export async function openDriveDocument(auth: Auth, ref: string, driveId: string
   const found = (await listDriveFolder(row.docs_folder_key)).find((f) => f.id === driveId);
   if (!found) throw notFoundError("File not found");
   return { name: found.name, mime: found.mimeType, data: await readFile("drive", found.id) };
+}
+
+/** An advocate accepts or declines a matter the team offered. */
+export async function respondToAssignment(auth: Auth, ref: string, status: "accepted" | "declined") {
+  if (auth.role !== "advocate") throw forbidden("Only an advocate can accept or decline a matter");
+  const { row, viewer, allotment } = await openCase(auth, ref);
+  if (viewer !== "advocate") throw notFoundError("Case not found");
+  if (allotment !== "offered") throw conflict("already_answered", "This matter has already been answered");
+  await transaction(auth.accountId, async (db) => {
+    await db.query(
+      `update case_assignments set status = $3, responded_at = now(), ended_at = case when $3 = 'declined' then now() else ended_at end
+       where case_id = $1 and account_id = $2 and role = 'advocate' and status = 'offered'`,
+      [row.id, auth.accountId, status]
+    );
+    if (status === "declined" && row.status === "Advocate assigned") {
+      await db.query("update cases set status = 'Under review' where id = $1", [row.id]);
+    }
+  });
+  return { status };
 }

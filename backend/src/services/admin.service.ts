@@ -208,8 +208,8 @@ export async function assign(staffId: string, ref: string, input: Assignment) {
       );
       if (!member.rowCount) throw conflict("not_approved", `That member is not an approved ${role}`);
       await db.query(
-        "insert into case_assignments (case_id, account_id, role, status, share_contact, assigned_by) values ($1,$2,$3,'accepted',$4,$5)",
-        [c.id, id, role, share, staffId]
+        "insert into case_assignments (case_id, account_id, role, status, share_contact, assigned_by) values ($1,$2,$3,$4,$5,$6)",
+        [c.id, id, role, role === "advocate" ? "offered" : "accepted", share, staffId]
       );
       await notify(db, {
         accountId: id,
