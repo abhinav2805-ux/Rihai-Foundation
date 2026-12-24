@@ -42,8 +42,10 @@ export function authHeaders(): Record<string, string> {
 
 export async function apiRequest<T>(
   path: string,
-  { method = "GET", body }: RequestOptions = {}
+  options: RequestOptions = {},
+  retried = false
 ): Promise<T> {
+  const { method = "GET", body } = options;
   const upload = body instanceof FormData;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), upload ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS);
@@ -67,10 +69,12 @@ export async function apiRequest<T>(
 
   if (!response.ok) {
     if (response.status === 401 && authToken) onUnauthorized?.();
+    const code = typeof data?.code === "string" ? data.code : "unknown";
+    if (code === "database" && !retried) return apiRequest<T>(path, options, true);
     throw new ApiError(
       data?.message ?? "Something went wrong. Please try again.",
       response.status,
-      typeof data?.code === "string" ? data.code : "unknown"
+      code
     );
   }
 

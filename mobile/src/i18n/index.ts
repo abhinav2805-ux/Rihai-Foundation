@@ -43,6 +43,8 @@ export function errorText(t: Messages, error: unknown): string {
       return t.errors.signInAgain;
     case "req":
       return t.errors.checkDetails;
+    case "database":
+      return t.errors.database;
     default:
       return t.errors.generic;
   }

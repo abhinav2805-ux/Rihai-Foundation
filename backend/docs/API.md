@@ -720,3 +720,5 @@ Returns: The file. Only for cases registered before this backend, with the Googl
 `POST /api/auth/logout` · login: Family · success 200
 
 Returns: `{message}`
+
+When the server cannot reach the database, it retries and then answers 503 `{code: "database", message: "The server cannot reach the database. Please try again."}`

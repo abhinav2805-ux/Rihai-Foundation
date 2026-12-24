@@ -16,8 +16,32 @@ pool.on("error", (err) => console.error("Database connection error:", err.messag
 
 export type Db = Pick<PoolClient, "query">;
 
+const DB_RETRY_ATTEMPTS = 3;
+const DB_RETRY_DELAY_MS = 400;
+const UNREACHABLE = new Set(["ECONNREFUSED", "ENOTFOUND", "ETIMEDOUT", "ECONNRESET", "EAI_AGAIN", "EHOSTUNREACH", "ENETUNREACH", "57P01", "53300"]);
+
+export function isDatabaseUnreachable(error: unknown) {
+  const code = (error as { code?: string }).code;
+  const message = (error as { message?: string }).message ?? "";
+  return (!!code && UNREACHABLE.has(code)) || /timeout exceeded when trying to connect|getaddrinfo/i.test(message);
+}
+
+async function withRetry<T>(work: () => Promise<T>): Promise<T> {
+  let last: unknown;
+  for (let attempt = 1; attempt <= DB_RETRY_ATTEMPTS; attempt++) {
+    try {
+      return await work();
+    } catch (error) {
+      last = error;
+      if (!isDatabaseUnreachable(error) || attempt === DB_RETRY_ATTEMPTS) throw error;
+      await new Promise((resolve) => setTimeout(resolve, DB_RETRY_DELAY_MS));
+    }
+  }
+  throw last;
+}
+
 export async function query<T extends QueryResultRow = any>(sql: string, params: unknown[] = []): Promise<T[]> {
-  const result = await pool.query<T>(sql, params);
+  const result = await withRetry(() => pool.query<T>(sql, params));
   return result.rows;
 }
 
@@ -27,7 +51,7 @@ export async function one<T extends QueryResultRow = any>(sql: string, params: u
 
 /** One transaction. `actor` is recorded in the audit log as the person who made the change. */
 export async function transaction<T>(actor: string | null, work: (client: PoolClient) => Promise<T>): Promise<T> {
-  const client = await pool.connect();
+  const client = await withRetry(() => pool.connect());
   try {
     await client.query("begin");
     if (actor) await client.query("select set_config('app.account_id', $1, true)", [actor]);

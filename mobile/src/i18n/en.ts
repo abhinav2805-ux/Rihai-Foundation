@@ -26,6 +26,7 @@ export const en = {
     signInAgain: "Please sign in again.",
     checkDetails: "Please check your details and try again.",
     generic: "Something went wrong. Please try again.",
+    database: "The server cannot reach the database. Please try again.",
   },
 
   welcome: {

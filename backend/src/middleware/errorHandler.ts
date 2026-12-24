@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import multer from "multer";
 import { ZodError } from "zod";
+import { isDatabaseUnreachable } from "../config/db";
 import { AppError } from "../utils/errors";
 
 export function errorHandler(error: unknown, req: Request, res: Response, _next: NextFunction) {
@@ -22,6 +23,10 @@ export function errorHandler(error: unknown, req: Request, res: Response, _next:
   if (e.type === "entity.parse.failed") return send(400, "req", "The request body is not valid JSON");
   if (e.type === "entity.too.large") return send(413, "big", "The request is too large");
   if (e.code === "23505") return send(409, "exists", "This is already saved");
+  if (isDatabaseUnreachable(error)) {
+    console.error(`${req.method} ${req.path} failed: the database could not be reached`);
+    return send(503, "database", "The server cannot reach the database. Please try again.");
+  }
 
   // Details stay in the server log; the client gets a plain message.
   console.error(`${req.method} ${req.path} failed:`, error);

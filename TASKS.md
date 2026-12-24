@@ -35,7 +35,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [ ] Use the dark round phoenix logo (`Rihai-Profile-Dark-1080.png`) instead of the old logo. Skipped: the file is not in the project, Desktop or Downloads.
 - [~] Log-out message must mention mobile number and PIN (`feature/19-logout-message`)
 - [~] Remove "Voice recordings" from the privacy screen until that feature exists (`feature/20-privacy-voice`)
-- [ ] Retry and show a clear message when the server cannot reach the database
+- [~] Retry and show a clear message when the server cannot reach the database (`feature/21-database-retry`)
 
 ## 4. Team panel and alerts
 
