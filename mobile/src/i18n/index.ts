@@ -37,6 +37,8 @@ export function errorText(t: Messages, error: unknown): string {
       return t.errors.pinFormat(PIN_MIN_LENGTH, PIN_MAX_LENGTH);
     case "pin_weak":
       return t.errors.pinWeak;
+    case "exists":
+      return t.errors.alreadyRegistered;
     case "pin_exists":
       return t.errors.pinExists;
     case "auth":

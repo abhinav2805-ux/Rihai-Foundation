@@ -36,6 +36,7 @@ export const en = {
     pinMismatch: "The two PINs do not match.",
     pinExists: "A PIN is already set for this account.",
     signInAgain: "Please sign in again.",
+    alreadyRegistered: "This mobile number or enrolment number is already registered. Please log in.",
     checkDetails: "Please check your details and try again.",
     generic: "Something went wrong. Please try again.",
     database: "The server cannot reach the database. Please try again.",
