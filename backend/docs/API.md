@@ -710,6 +710,20 @@ Fields: `type` = hearing/order/bail/docs/general/closed; `hearingDate` (YYYY-MM-
 
 Returns: `{id, status}`. The family is notified and a WhatsApp message waits in the outbox
 
+### Get my review
+`GET /api/member/cases/{{caseId}}/review` · login: Intern · success 200
+
+Returns: `{id, summary, status}` or empty fields if none yet
+
+### Submit a review
+`POST /api/member/cases/{{caseId}}/review` · login: Intern · success 201
+
+Form-data: `summary`, optional `review` (file)
+
+Fields: `summary` (no names or phone numbers). A file needs private storage
+
+Returns: `{id, status}`
+
 ### Upload or replace my ID
 `POST /api/member/id-document` · login: Seva Sathi · success 201
 

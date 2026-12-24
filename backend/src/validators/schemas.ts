@@ -104,6 +104,7 @@ export const newUpdate = z.object({
 
 export const idDocument = z.object({ agree: flag, enrollment: optionalText(40) });
 export const assignmentResponse = z.object({ status: z.enum(["accepted", "declined"]) });
+export const caseReview = z.object({ summary: text(5000) });
 
 export const districtsQuery = z.object({ state: text(60) });
 export const stationsQuery = z.object({ state: text(60), district: text(60) });

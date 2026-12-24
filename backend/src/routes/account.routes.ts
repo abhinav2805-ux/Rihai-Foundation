@@ -26,6 +26,8 @@ router.get("/files/:fileId", signedIn, cases.file);
 
 router.get("/member/cases", member, profile.memberCases);
 router.post("/member/cases/:ref/response", member, cases.respond);
+router.get("/member/cases/:ref/review", member, cases.getReview);
+router.post("/member/cases/:ref/review", member, oneFile("review"), cases.saveReview);
 router.post("/member/id-document", member, oneFile("idCard"), profile.idDocument);
 
 router.get("/notifications", signedIn, cases.listNotifications);

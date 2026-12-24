@@ -482,6 +482,52 @@ export async function openDriveDocument(auth: Auth, ref: string, driveId: string
   return { name: found.name, mime: found.mimeType, data: await readFile("drive", found.id) };
 }
 
+export async function getCaseReview(auth: Auth, ref: string) {
+  if (auth.role !== "trainee") throw forbidden("Only an intern can open a review");
+  const { row, viewer } = await openCase(auth, ref);
+  if (viewer !== "trainee") throw notFoundError("Case not found");
+  return (
+    (await one<{ id: string; summary: string | null; status: string }>(
+      `select id, summary, status from case_reviews where case_id = $1 and trainee_account_id = $2 order by updated_at desc limit 1`,
+      [row.id, auth.accountId]
+    )) ?? { id: null, summary: null, status: null }
+  );
+}
+
+export async function saveCaseReview(auth: Auth, ref: string, summary: string, file?: Express.Multer.File) {
+  if (auth.role !== "trainee") throw forbidden("Only an intern can submit a review");
+  const { row, viewer } = await openCase(auth, ref);
+  if (viewer !== "trainee") throw notFoundError("Case not found");
+  const stored = file ? await uploadFiles([file], "case-reviews") : [];
+  try {
+    return await transaction(auth.accountId, async (db) => {
+      let fileId: string | null = null;
+      if (stored[0]) fileId = await saveFileRow(db, stored[0], auth.accountId);
+      const existing = (
+        await db.query<{ id: string }>(
+          "select id from case_reviews where case_id = $1 and trainee_account_id = $2 order by updated_at desc limit 1",
+          [row.id, auth.accountId]
+        )
+      ).rows[0];
+      if (existing) {
+        await db.query(
+          `update case_reviews set summary = $2, file_id = coalesce($3, file_id), status = 'submitted', updated_at = now() where id = $1`,
+          [existing.id, summary, fileId]
+        );
+        return { id: existing.id, status: "submitted" };
+      }
+      const created = await db.query<{ id: string }>(
+        `insert into case_reviews (case_id, trainee_account_id, summary, file_id, status) values ($1,$2,$3,$4,'submitted') returning id`,
+        [row.id, auth.accountId, summary, fileId]
+      );
+      return { id: created.rows[0]!.id, status: "submitted" };
+    });
+  } catch (error) {
+    await removeFiles(stored);
+    throw error;
+  }
+}
+
 /** An advocate accepts or declines a matter the team offered. */
 export async function respondToAssignment(auth: Auth, ref: string, status: "accepted" | "declined") {
   if (auth.role !== "advocate") throw forbidden("Only an advocate can accept or decline a matter");

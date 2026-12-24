@@ -36,6 +36,15 @@ export async function respond(req: Request, res: Response) {
   res.json(await cases.respondToAssignment(session(req), param(req, "ref"), status));
 }
 
+export async function getReview(req: Request, res: Response) {
+  res.json(await cases.getCaseReview(session(req), param(req, "ref")));
+}
+
+export async function saveReview(req: Request, res: Response) {
+  const { summary } = schema.caseReview.parse(req.body);
+  res.status(201).json(await cases.saveCaseReview(session(req), param(req, "ref"), summary, req.file));
+}
+
 function sendFile(res: Response, file: { name: string; mime: string; data: Buffer }) {
   res.set({
     "Content-Type": file.mime,

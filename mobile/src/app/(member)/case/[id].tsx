@@ -1,5 +1,5 @@
 import { useLocalSearchParams, router } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { AppText } from "@/components/ui/app-text";
@@ -10,8 +10,10 @@ import { BackHeader, Screen } from "@/components/ui/screen";
 import { useSession } from "@/context/session";
 import { useRemoteList } from "@/hooks/use-remote-list";
 import { errorText, useT } from "@/i18n";
+import { AttachmentPicker } from "@/components/attachment-picker";
 import { getCase } from "@/services/cases";
-import { respondToMatter, sendCaseUpdate } from "@/services/member";
+import { getCaseReview, respondToMatter, saveCaseReview, sendCaseUpdate } from "@/services/member";
+import type { Attachment } from "@/types";
 import type { CaseDetail } from "@/types";
 import { formatDate } from "@/utils/format";
 
@@ -28,7 +30,14 @@ export default function MemberCase() {
   return (
     <Screen header={<BackHeader />}>
       <ListState isLoading={isLoading} error={data ? null : error} onRetry={reload}>
-        {data ? <MemberCaseBody data={data} advocate={session?.role === "advocate"} onChanged={reload} /> : null}
+        {data ? (
+          <MemberCaseBody
+            data={data}
+            advocate={session?.role === "advocate"}
+            intern={session?.role === "trainee"}
+            onChanged={reload}
+          />
+        ) : null}
       </ListState>
     </Screen>
   );
@@ -37,10 +46,12 @@ export default function MemberCase() {
 function MemberCaseBody({
   data,
   advocate,
+  intern,
   onChanged,
 }: {
   data: CaseDetail;
   advocate: boolean;
+  intern: boolean;
   onChanged: () => void;
 }) {
   const t = useT();
@@ -52,6 +63,18 @@ function MemberCaseBody({
   const [note, setNote] = useState("");
   const [sent, setSent] = useState(false);
   const offered = data.allotment === "offered";
+  const [review, setReview] = useState("");
+  const [reviewFiles, setReviewFiles] = useState<Attachment[]>([]);
+  const [reviewSaved, setReviewSaved] = useState(false);
+
+  useEffect(() => {
+    if (!intern) return;
+    getCaseReview(data.caseInfo.id)
+      .then((current) => {
+        if (current.summary) setReview(current.summary);
+      })
+      .catch(() => {});
+  }, [intern, data.caseInfo.id]);
 
   async function answer(status: "accepted" | "declined") {
     setBusy(true);
@@ -119,6 +142,36 @@ function MemberCaseBody({
           <Notice icon="info" text={t.member.offered} />
           <Button label={t.member.accept} onPress={() => answer("accepted")} loading={busy} className="mt-4" />
           <Button label={t.member.decline} onPress={() => answer("declined")} variant="inverse" className="mt-2" />
+        </View>
+      ) : null}
+
+      {intern ? (
+        <View className="mt-5">
+          <SectionLabel>{t.member.reviewTitle}</SectionLabel>
+          <AppText size="small" tone="muted" className="mb-3">
+            {t.member.reviewHint}
+          </AppText>
+          <TextField label={t.member.reviewTitle} multiline value={review} onChangeText={setReview} />
+          <AttachmentPicker files={reviewFiles} onChange={setReviewFiles} />
+          <Notice icon="info" text={t.member.reviewNeedsStorage} />
+          {reviewSaved ? <Notice icon="check-circle" text={t.member.reviewSaved} /> : null}
+          <Button
+            label={t.member.reviewSave}
+            onPress={async () => {
+              setBusy(true);
+              setError(null);
+              setReviewSaved(false);
+              try {
+                await saveCaseReview(caseInfo.id, review, reviewFiles);
+                setReviewSaved(true);
+              } catch (cause) {
+                setError(errorText(t, cause));
+              }
+              setBusy(false);
+            }}
+            loading={busy}
+            disabled={!review.trim()}
+          />
         </View>
       ) : null}
 

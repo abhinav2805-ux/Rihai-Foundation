@@ -49,7 +49,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 
 - [~] Advocate: assigned matters, accept or decline, send updates (`feature/22-advocate-screens`)
 - [~] Seva Sathi: assigned matters (`feature/23-sathi-screens`)
-- [ ] Intern: matters and review upload
+- [~] Intern: matters and review upload (`feature/24-intern-screens`). A written review can be submitted. A review file needs private file storage, which is still off.
 
 ## 6. Hindi
 

@@ -2690,6 +2690,76 @@
      }
     },
     {
+     "name": "Get my review",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/member/cases/{{caseId}}/review",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "cases",
+        "{{caseId}}",
+        "review"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `{id, summary, status}` or empty fields if none yet",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{traineeToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Submit a review",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/member/cases/{{caseId}}/review",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "cases",
+        "{{caseId}}",
+        "review"
+       ]
+      },
+      "header": [],
+      "description": "`summary` (no names or phone numbers). A file needs private storage\n\nReturns: `{id, status}`",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{traineeToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "summary",
+         "type": "text",
+         "value": "Review without names or numbers"
+        }
+       ]
+      }
+     }
+    },
+    {
      "name": "Upload or replace my ID",
      "request": {
       "method": "POST",

@@ -33,6 +33,19 @@ export async function respondToMatter(ref: string, status: "accepted" | "decline
   });
 }
 
+export async function getCaseReview(ref: string) {
+  return apiRequest<{ id: string | null; summary: string | null; status: string | null }>(
+    `/member/cases/${encodeURIComponent(ref)}/review`
+  );
+}
+
+export async function saveCaseReview(ref: string, summary: string, files: Attachment[] = []) {
+  const form = new FormData();
+  form.append("summary", summary);
+  appendFiles(form, "review", files.slice(0, 1));
+  return apiRequest(`/member/cases/${encodeURIComponent(ref)}/review`, { method: "POST", body: form });
+}
+
 export async function sendCaseUpdate(
   ref: string,
   input: { type: string; hearingDate?: string; note?: string },
