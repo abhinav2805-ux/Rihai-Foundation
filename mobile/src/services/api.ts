@@ -40,11 +40,16 @@ export function authHeaders(): Record<string, string> {
   return authToken ? { Authorization: `Bearer ${authToken}` } : {};
 }
 
+function isFileReadFailure(cause: unknown) {
+  const message = cause instanceof Error ? cause.message : String(cause ?? "");
+  return /Missing ['"]READ['"] permission|FileSystemFile\.bytes|Could not read this file/i.test(message);
+}
+
 /** True only when the server was not reached. Request-building errors are not a missing connection. */
 function isNetworkFailure(cause: unknown) {
   if (cause instanceof Error && cause.name === "AbortError") return true;
   const message = cause instanceof Error ? cause.message : String(cause ?? "");
-  if (/FormData|BodyInit|Unsupported FormDataPart/i.test(message)) return false;
+  if (/FormData|BodyInit|Unsupported FormDataPart|READ permission|FileSystemFile\.bytes/i.test(message)) return false;
   if (cause instanceof TypeError) return true;
   return /network request failed|failed to fetch|network error|internet/i.test(message);
 }
@@ -70,6 +75,9 @@ export async function apiRequest<T>(
     });
   } catch (cause) {
     if (__DEV__) console.error(`API request to ${path} failed`, cause);
+    if (isFileReadFailure(cause)) {
+      throw new ApiError("Could not read this file", 0, "file_read");
+    }
     if (isNetworkFailure(cause)) {
       throw new ApiError("Could not reach the server. Check your connection and try again.", 0, "network");
     }

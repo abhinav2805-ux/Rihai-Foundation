@@ -12,7 +12,7 @@ import { useCaseDraft } from "@/context/case-draft";
 import { listCaseTypes, submitCase } from "@/services/cases";
 import { useSession } from "@/context/session";
 import { useRemoteList } from "@/hooks/use-remote-list";
-import { useT } from "@/i18n";
+import { errorText, useT } from "@/i18n";
 import { colors } from "@/theme/colors";
 import { formatDayMonthYear } from "@/utils/format";
 import type { Attachment } from "@/types";
@@ -57,7 +57,7 @@ export default function ReviewCase() {
       router.push({ pathname: "/case/[id]", params: { id: created.id, submitted: "1" } });
       await clear();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t.family.submitFailed);
+      setError(errorText(t, cause));
       setSubmitting(false);
     }
   }

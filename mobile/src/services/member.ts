@@ -42,7 +42,7 @@ export async function getCaseReview(ref: string) {
 export async function saveCaseReview(ref: string, summary: string, files: Attachment[] = []) {
   const form = new FormData();
   form.append("summary", summary);
-  appendFiles(form, "review", files.slice(0, 1));
+  await appendFiles(form, "review", files.slice(0, 1));
   return apiRequest(`/member/cases/${encodeURIComponent(ref)}/review`, { method: "POST", body: form });
 }
 
@@ -55,6 +55,6 @@ export async function sendCaseUpdate(
   form.append("type", input.type);
   if (input.hearingDate?.trim()) form.append("hearingDate", input.hearingDate.trim());
   if (input.note?.trim()) form.append("note", input.note.trim());
-  appendFiles(form, "files", files);
+  await appendFiles(form, "files", files);
   return apiRequest(`/cases/${encodeURIComponent(ref)}/updates`, { method: "POST", body: form });
 }

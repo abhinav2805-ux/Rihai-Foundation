@@ -140,7 +140,7 @@ export async function registerAdvocate(
   form.append("pin", pin);
   form.append("otp", code);
   form.append("source", "mobile_app");
-  if (details.idCard) appendFiles(form, "idCard", [details.idCard]);
+  if (details.idCard) await appendFiles(form, "idCard", [details.idCard]);
   return toSession(await apiRequest<SignedIn>("/auth/register", { method: "POST", body: form }));
 }
 
@@ -163,7 +163,7 @@ export async function registerSathi(
   form.append("pin", pin);
   form.append("otp", code);
   form.append("source", "mobile_app");
-  appendFiles(form, "idCard", [details.idCard]);
+  await appendFiles(form, "idCard", [details.idCard]);
   return toSession(await apiRequest<SignedIn>("/auth/register", { method: "POST", body: form }));
 }
 

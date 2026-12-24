@@ -57,13 +57,13 @@ export async function submitCase(
   for (const [key, value] of Object.entries(fields)) {
     if (value?.trim()) form.append(key, value.trim());
   }
-  appendFiles(form, "documents", documents);
+  await appendFiles(form, "documents", documents);
 
   return apiRequest("/cases", { method: "POST", body: form });
 }
 
 export async function uploadCaseDocuments(ref: string, documents: Attachment[]): Promise<void> {
   const form = new FormData();
-  appendFiles(form, "files", documents);
+  await appendFiles(form, "files", documents);
   await apiRequest(`/cases/${encodeURIComponent(ref)}/documents`, { method: "POST", body: form });
 }

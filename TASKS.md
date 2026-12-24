@@ -63,6 +63,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [~] Seva Sathi home with name, district, approval status, help contacts and sign out; terms and privacy links on the Seva Sathi form (`feature/37-sathi-home`).
 - [~] Advocate and intern Terms and Privacy links, intern agreement, and a still-waiting message after Check approval (`feature/38-agreement-waiting`).
 - [~] Phone ID and case uploads send a real file, and a request-building error is not shown as no internet (`feature/39-phone-upload`).
+- [~] Android Expo Go reads the picker content URI for ID and case files (`feature/40-android-file-read`).
 
 ## 7. New features
 

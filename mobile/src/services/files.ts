@@ -3,7 +3,7 @@ import { Directory, File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { Platform } from "react-native";
 
-import { authHeaders } from "@/services/api";
+import { ApiError, authHeaders } from "@/services/api";
 import { API_URL } from "@/services/config";
 import type { Attachment } from "@/types";
 
@@ -17,10 +17,15 @@ const draftFiles = () => new Directory(Paths.document, "case-draft");
 /** Copies a chosen file into app storage so a saved draft can still open it later. */
 export async function keepDraftFile(file: Attachment): Promise<Attachment> {
   if (Platform.OS === "web") return file;
-  draftFiles().create({ idempotent: true, intermediates: true });
-  const target = new File(draftFiles(), `${Date.now()}-${file.name}`);
-  await new File(file.uri).copy(target);
-  return { ...file, uri: target.uri, file: undefined };
+  try {
+    draftFiles().create({ idempotent: true, intermediates: true });
+    const target = new File(draftFiles(), `${Date.now()}-${file.name}`);
+    await new File(file.uri).copy(target);
+    return { ...file, uri: target.uri, file: undefined, size: target.size || file.size };
+  } catch (cause) {
+    if (__DEV__) console.error("Could not keep the chosen file", cause);
+    throw fileReadError();
+  }
 }
 
 export function clearDraftFiles() {
@@ -41,21 +46,14 @@ export async function pickDocuments(
   const result = await DocumentPicker.getDocumentAsync({
     type: ["image/*", "application/pdf"],
     multiple,
-    copyToCacheDirectory: true,
+    // Expo Go cannot read the picker's cache copy. Keep the content:// URI instead.
+    copyToCacheDirectory: false,
   });
   if (result.canceled) return { files: current, error: null };
 
-  const picked = result.assets.map((asset) => ({
-    uri: asset.uri,
-    name: asset.name.replace(/\s+/g, "_"),
-    mimeType: asset.mimeType ?? "application/octet-stream",
-    size: asset.size ?? 0,
-    file: asset.file,
-  }));
+  const picked = await Promise.all(result.assets.map((asset) => chosenFile(asset)));
   const allowed = picked.filter((file) => file.size <= MAX_FILE_BYTES);
-  const kept = keepForDraft
-    ? await Promise.all(allowed.map((file) => keepDraftFile(file).catch(() => file)))
-    : allowed;
+  const kept = keepForDraft ? await Promise.all(allowed.map((file) => keepDraftFile(file))) : allowed;
   const files = [...current, ...kept].slice(0, MAX_FILES);
 
   let error: string | null = null;
@@ -64,21 +62,45 @@ export async function pickDocuments(
   return { files, error };
 }
 
-export function appendFiles(form: FormData, field: string, files: Attachment[]) {
+export async function appendFiles(form: FormData, field: string, files: Attachment[]) {
   for (const item of files) {
     try {
       if (Platform.OS === "web") {
         // The browser picker gives a real File. expo-file-system is not available on web.
-        if (!item.file) throw new Error("The chosen file is not available.");
+        if (!item.file) throw fileReadError();
         form.append(field, item.file, item.name);
         continue;
       }
-      // Expo SDK 58 fetch accepts a Blob or a File with bytes(), not { uri, name, type }.
-      form.append(field, new File(item.uri), item.name);
+      // Name and type come from the picker. bytes() reads the content:// URI Expo Go can open.
+      const bytes = await new File(item.uri).bytes();
+      form.append(field, new Blob([bytes], { type: item.mimeType }), item.name);
     } catch (cause) {
-      if (__DEV__) console.error("Could not attach the upload file", cause);
-      throw cause;
+      if (__DEV__) console.error("Could not read the upload file", cause);
+      throw fileReadError();
     }
+  }
+}
+
+function fileReadError() {
+  return new ApiError("Could not read this file", 0, "file_read");
+}
+
+async function chosenFile(asset: DocumentPicker.DocumentPickerAsset): Promise<Attachment> {
+  const name = asset.name.replace(/\s+/g, "_");
+  const mimeType = asset.mimeType ?? "application/octet-stream";
+  if (Platform.OS === "web") {
+    return { uri: asset.uri, name, mimeType, size: asset.size ?? asset.file?.size ?? 0, file: asset.file };
+  }
+  try {
+    const source = new File(asset.uri);
+    let size = asset.size && asset.size > 0 ? asset.size : source.size;
+    // content:// size can be 0 until the file is read. bytes() also fails if Expo Go cannot open it.
+    if (size <= 0) size = (await source.bytes()).byteLength;
+    if (size <= 0) throw fileReadError();
+    return { uri: asset.uri, name, mimeType, size };
+  } catch (cause) {
+    if (__DEV__) console.error("Could not read the chosen file", cause);
+    throw fileReadError();
   }
 }
 

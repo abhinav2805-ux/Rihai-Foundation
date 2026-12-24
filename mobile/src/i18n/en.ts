@@ -42,6 +42,7 @@ export const en = {
     storageOff: "File uploads are not set up on the server yet. The ID photo was not stored.",
     uploadFailed: "The file could not be saved. Please try again.",
     badFile: "Use a photo or PDF of 5 MB or smaller.",
+    couldNotReadFile: "Could not read this file",
     sathiId: "Upload an Aadhaar card or driving licence and tick the agreement.",
   },
 

@@ -5,7 +5,7 @@ import { Pressable, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { TextButton } from "@/components/ui/button";
 import { ErrorText } from "@/components/ui/display";
-import { useT } from "@/i18n";
+import { errorText, useT } from "@/i18n";
 import { MAX_FILES, pickDocuments } from "@/services/files";
 import { colors } from "@/theme/colors";
 import type { Attachment } from "@/types";
@@ -27,8 +27,8 @@ export function AttachmentPicker({
       const result = await pickDocuments(files, keepForDraft);
       setError(result.error);
       onChange(result.files);
-    } catch {
-      setError(t.family.couldNotPick);
+    } catch (cause) {
+      setError(errorText(t, cause));
     }
   }
 

@@ -17,7 +17,7 @@ import {
 import { BackHeader, Screen } from "@/components/ui/screen";
 import { useSession } from "@/context/session";
 import { useRemoteList } from "@/hooks/use-remote-list";
-import { useT } from "@/i18n";
+import { errorText, useT } from "@/i18n";
 import { getCase, uploadCaseDocuments } from "@/services/cases";
 import { openDocument } from "@/services/files";
 import { colors } from "@/theme/colors";
@@ -84,7 +84,7 @@ function Details({ data, onChanged }: { data: CaseDetail; onChanged: () => void 
       setFiles([]);
       onChanged();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t.family.couldNotUpload);
+      setError(errorText(t, cause));
     }
     setUploading(false);
   }
