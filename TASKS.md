@@ -48,7 +48,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 ## 5. Screens for each role
 
 - [~] Advocate: assigned matters, accept or decline, send updates (`feature/22-advocate-screens`)
-- [ ] Seva Sathi: assigned matters
+- [~] Seva Sathi: assigned matters (`feature/23-sathi-screens`)
 - [ ] Intern: matters and review upload
 
 ## 6. Hindi

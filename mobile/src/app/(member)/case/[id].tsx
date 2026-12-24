@@ -91,6 +91,16 @@ function MemberCaseBody({
             <ListRow icon="user" title={caseInfo.personConcerned} />
           </View>
         ) : null}
+        {caseInfo.policeStation ? (
+          <View className="border-t border-line">
+            <ListRow icon="home" title={caseInfo.policeStation} />
+          </View>
+        ) : null}
+        {caseInfo.clientPhone ? (
+          <View className="border-t border-line">
+            <ListRow icon="phone" title={caseInfo.clientPhone} />
+          </View>
+        ) : null}
         {data.nextHearing ? (
           <View className="border-t border-line">
             <ListRow icon="calendar" caption={t.member.hearingDate} title={formatDate(data.nextHearing)} />

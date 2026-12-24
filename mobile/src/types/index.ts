@@ -171,6 +171,7 @@ export type CaseDetail = {
     nextDate: string | null;
     description: string | null;
     personConcerned: string | null;
+    clientPhone?: string | null;
     created: string;
   };
   advocate: { name: string; phone: string | null } | null;

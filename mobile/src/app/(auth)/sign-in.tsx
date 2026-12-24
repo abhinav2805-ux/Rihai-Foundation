@@ -93,6 +93,7 @@ export default function SignIn() {
         options={[
           { value: "client", label: t.signInRole.client },
           { value: "advocate", label: t.signInRole.advocate },
+          { value: "volunteer", label: t.signInRole.volunteer },
           { value: "trainee", label: t.signInRole.trainee },
         ]}
         onChange={(value) => setRole(value as Role)}
