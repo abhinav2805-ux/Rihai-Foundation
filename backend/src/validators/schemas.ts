@@ -77,7 +77,7 @@ const caseFields = {
   relation: optionalText(60),
   state: text(60),
   district: text(60),
-  policeStation: text(120),
+  policeStation: optionalText(120),
   firNumber: optionalText(60),
   sections: optionalText(300),
   description: text(5000),

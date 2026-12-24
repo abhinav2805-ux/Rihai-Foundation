@@ -119,7 +119,7 @@ export type CaseDraft = {
   } | null;
 };
 
-export type CaseType = { code: string; nameEn: string; nameHi: string };
+export type CaseType = { code: string; nameEn: string; nameHi: string; group: "criminal" | "civil_family" };
 
 /** A file chosen on the phone and not yet uploaded. */
 export type Attachment = {

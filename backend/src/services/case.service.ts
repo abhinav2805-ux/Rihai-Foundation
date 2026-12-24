@@ -46,7 +46,7 @@ export type NewCase = {
   relation?: string;
   state: string;
   district: string;
-  policeStation: string;
+  policeStation?: string;
   firNumber?: string;
   sections?: string;
   description: string;
@@ -58,8 +58,12 @@ export type NewCase = {
 };
 
 export async function createCase(clientAccountId: string, input: NewCase, files: Express.Multer.File[], actor: string) {
-  const type = await one<{ code: string }>("select code from case_types where lower(code) = lower($1)", [input.caseType]);
+  const type = await one<{ code: string; grp: string }>(
+    "select code, grp from case_types where lower(code) = lower($1)",
+    [input.caseType]
+  );
   if (!type) throw invalid("Choose the type of matter from the list");
+  if (type.grp === "criminal" && !input.policeStation?.trim()) throw invalid("Police station is required for a criminal matter");
   const place = await resolvePlace(input.state, input.district);
   if (!place.districtId) throw invalid("Choose a district from the list");
   const client = await one<{ full_name: string; phone: string }>(
@@ -101,7 +105,7 @@ export async function createCase(clientAccountId: string, input: NewCase, files:
            $6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
          returning id, case_code`,
         [
-          clientAccountId, client.full_name, client.phone, place.districtId, input.policeStation,
+          clientAccountId, client.full_name, client.phone, place.districtId, input.policeStation?.trim() || null,
           type.code, input.personInCustody, input.relation || null,
           input.inCustody === "yes" ? true : input.inCustody === "no" ? false : null,
           input.jailName || null, fir, fir ? firYear(fir) : null, input.sections || null, input.description,

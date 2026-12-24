@@ -11,10 +11,11 @@ type Props = {
   district: string;
   value: string;
   onChange: (value: string) => void;
+  required?: boolean;
 };
 
 /** A list of the district's police stations, with typing as the fallback. */
-export function PoliceStationField({ state, district, value, onChange }: Props) {
+export function PoliceStationField({ state, district, value, onChange, required = true }: Props) {
   const key = `${state}|${district}`;
   const [loaded, setLoaded] = useState<{ key: string; stations: string[] } | null>(null);
   const [typing, setTyping] = useState(false);
@@ -39,7 +40,7 @@ export function PoliceStationField({ state, district, value, onChange }: Props) 
     return (
       <SelectField
         label="Police station"
-        required
+        required={required}
         value={value}
         placeholder="Select the police station"
         options={[
@@ -60,7 +61,7 @@ export function PoliceStationField({ state, district, value, onChange }: Props) 
     <>
       <TextField
         label="Police station"
-        required
+        required={required}
         placeholder="Police station or area"
         maxLength={120}
         value={value}

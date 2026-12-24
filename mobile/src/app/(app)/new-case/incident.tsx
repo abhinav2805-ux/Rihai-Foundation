@@ -42,11 +42,12 @@ export default function IncidentDetails() {
 
   if (!draft.applicant) return <Redirect href="/new-case" />;
 
+  const criminal = caseTypes.find((type) => type.code === form.caseType)?.group === "criminal";
   const valid =
     !!form.caseType &&
     !!form.state &&
     !!form.district.trim() &&
-    !!form.policeStation.trim() &&
+    (!criminal || !!form.policeStation.trim()) &&
     !!form.description.trim();
 
   async function next() {
@@ -90,6 +91,7 @@ export default function IncidentDetails() {
         district={form.district}
         value={form.policeStation}
         onChange={(policeStation) => set({ policeStation })}
+        required={criminal}
       />
       <TextField
         label="What happened?"
