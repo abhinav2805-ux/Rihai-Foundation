@@ -109,7 +109,21 @@ const caseFields = {
   source: z.preprocess(blank, z.string().toLowerCase().regex(/^[a-z0-9_]{1,30}$/).optional()),
 };
 export const newCase = z.object(caseFields);
-export const adminNewCase = z.object({ ...caseFields, name, phone });
+export const adminNewCase = z.object({ ...caseFields, name, phone, leadId: z.preprocess(blank, uuid.optional()) });
+export const memberDocument = z.object({ kind: z.enum(["bar_council_id", "aadhaar", "driving_licence", "photo_id", "college_id"]) });
+export const reviewCheck = z.object({
+  status: z.enum(["checked", "returned"]),
+  note: optionalText(1000),
+});
+export const newLead = z.object({
+  channel: z.enum(["whatsapp", "call", "instagram", "facebook", "linkedin", "website", "google_form", "other"]),
+  wants: z.enum(["legal_help", "advocate", "volunteer", "trainee", "contact", "other"]),
+  name: optionalText(100),
+  phone: z.preprocess(blank, phone.optional()),
+  message: optionalText(2000),
+  state: optionalText(60),
+  district: optionalText(60),
+});
 
 export const newUpdate = z.object({
   type: z.enum(["hearing", "order", "bail", "docs", "general", "closed"]),
@@ -162,19 +176,25 @@ const districtId = z.preprocess(blank, z.coerce.number().int().positive().option
 const CASE_STATUS = ["New", "Under review", "Advocate assigned", "In progress", "Hearing scheduled", "Bail granted", "Closed", "Declined"] as const;
 const LEAD_STATUS = ["new", "contacted", "waiting_papers", "registered", "declined", "closed"] as const;
 
-export const caseList = z.object({ ...paging, q, districtId, status: z.preprocess(blank, z.enum(CASE_STATUS).optional()), unassigned: flag });
+const placeName = z.preprocess(blank, z.string().trim().max(60).optional());
+export const caseList = z.object({
+  ...paging, q, districtId, state: placeName, district: placeName,
+  status: z.preprocess(blank, z.enum(CASE_STATUS).optional()), unassigned: flag,
+  missing: z.preprocess(blank, z.enum(["advocate", "volunteer", "trainee"]).optional()),
+});
 export const memberList = z.object({
-  ...paging, q, districtId,
+  ...paging, q, districtId, state: placeName, district: placeName,
   role: z.preprocess(blank, memberRole.optional()),
   approval: z.preprocess(blank, z.enum(["not_needed", "pending", "approved", "rejected", "suspended"]).optional()),
+  sort: z.preprocess(blank, z.enum(["newest", "fewest_cases"]).optional()),
 });
 export const leadList = z.object({
-  ...paging, q,
+  ...paging, q, state: placeName, district: placeName, due: flag,
   status: z.preprocess(blank, z.enum(LEAD_STATUS).optional()),
   wants: z.preprocess(blank, z.enum(["legal_help", "advocate", "volunteer", "trainee", "contact", "other"]).optional()),
 });
 export const paymentList = z.object({ ...paging, status: z.preprocess(blank, z.enum(["pending", "verified", "failed", "refunded"]).optional()) });
-export const outboxList = z.object({ status: z.enum(["queued", "sent", "failed"]).default("queued") });
+export const outboxList = z.object({ ...paging, status: z.enum(["queued", "sent", "failed"]).default("queued") });
 
 export const approval = z.object({ approval: z.enum(["approved", "pending", "rejected", "suspended"]), note: optionalText(500) });
 export const documentReview = z.object({
@@ -197,6 +217,6 @@ export const casePatch = z.object({
 export const leadPatch = z.object({
   status: z.enum(LEAD_STATUS).optional(),
   declineReason: z.string().max(500).optional(),
-  nextFollowUp: z.iso.date().optional(),
+  nextFollowUp: z.union([z.iso.date(), z.null()]).optional(),
 });
 export const paymentVerify = z.object({ status: z.enum(["verified", "failed", "refunded"]), note: optionalText(500) });

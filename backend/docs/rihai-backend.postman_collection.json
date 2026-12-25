@@ -162,6 +162,10 @@
    "value": ""
   },
   {
+   "key": "reviewId",
+   "value": ""
+  },
+  {
    "key": "paymentId",
    "value": ""
   },
@@ -1878,7 +1882,7 @@
        ]
       },
       "header": [],
-      "description": "Returns: `{totals, byStatus, bySource, districts, months, traffic}`",
+      "description": "Returns: `{totals, byStatus, bySource, districts, months, traffic}`. totals also has newCases, casesWithoutSathi, newLeads, followUpsDue, pendingPayments, queuedMessages",
       "auth": {
        "type": "bearer",
        "bearer": [
@@ -1916,7 +1920,7 @@
        ]
       },
       "header": [],
-      "description": "optional `status`, `districtId`, `unassigned=true`, `q`, `page`, `limit`\n\nReturns: Cases with `assigned` and `totalCount`",
+      "description": "optional `status`, `districtId`, `state`, `district`, `unassigned=true`, `missing`, `q`, `page`, `limit`\n\nReturns: Cases with `assigned` and `totalCount`",
       "auth": {
        "type": "bearer",
        "bearer": [
@@ -1928,6 +1932,46 @@
        ]
       }
      }
+    },
+    {
+     "name": "One case",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/admin/cases/{{caseId}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "cases",
+        "{{caseId}}"
+       ]
+      },
+      "header": [],
+      "description": "Returns: staff case detail, holders, past holders, and the latest intern review",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "if (pm.response.code < 300) { const b = pm.response.json(); const v = b.review && b.review.id; if (v) pm.collectionVariables.set('reviewId', v); }"
+        ]
+       }
+      }
+     ]
     },
     {
      "name": "Register a case for a family",
@@ -1949,7 +1993,7 @@
         "value": "application/json"
        }
       ],
-      "description": "Same fields as Register a matter, plus `name`, `phone`. Accepts `documents` as form-data\n\nReturns: `{id, caseId}`. The family can later register on the same number and see it",
+      "description": "Same fields as Register a matter, plus `name`, `phone`, optional `leadId`. Accepts `documents` as form-data\n\nReturns: `{id, caseId}`. The family can later register on the same number and see it",
       "auth": {
        "type": "bearer",
        "bearer": [
@@ -1992,7 +2036,7 @@
        ]
       },
       "header": [],
-      "description": "optional `role`, `approval`, `districtId`, `q`, `page`, `limit`\n\nReturns: Members with `hasId`, `activeCases`",
+      "description": "optional `role`, `approval`, `districtId`, `state`, `district`, `sort`, `q`, `page`, `limit`\n\nReturns: Members with `hasId`, `activeCases`, `idStatus`",
       "auth": {
        "type": "bearer",
        "bearer": [
@@ -2021,7 +2065,7 @@
        ]
       },
       "header": [],
-      "description": "Returns: `{user, profile, documents, consents}`. Open an ID photo with `/files/{fileId}`",
+      "description": "Returns: `{user, profile, documents, consents, openCases}` in camelCase. Open an ID photo with `/files/{fileId}`",
       "auth": {
        "type": "bearer",
        "bearer": [
@@ -2044,6 +2088,51 @@
        }
       }
      ]
+    },
+    {
+     "name": "Add a member ID",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/admin/members/{{volunteerId}}/documents",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "members",
+        "{{volunteerId}}",
+        "documents"
+       ]
+      },
+      "header": [],
+      "description": "form-data `idCard` and `kind`. Kind must fit the role\n\nReturns: the member",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "kind",
+         "type": "text",
+         "value": "photo_id"
+        },
+        {
+         "key": "idCard",
+         "type": "file",
+         "src": []
+        }
+       ]
+      }
+     }
     },
     {
      "name": "Check an ID document",
@@ -2350,6 +2439,49 @@
      }
     },
     {
+     "name": "Check an intern review",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/admin/case-reviews/{{reviewId}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "case-reviews",
+        "{{reviewId}}"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`status` checked or returned. `note` required when returning\n\nReturns: `{id, status, note}`",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"status\": \"checked\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
      "name": "Website enquiries",
      "request": {
       "method": "GET",
@@ -2370,7 +2502,7 @@
        ]
       },
       "header": [],
-      "description": "optional `status`, `wants`, `q`\n\nReturns: Enquiries",
+      "description": "optional `status`, `wants`, `state`, `district`, `due=true`, `q`, `page`, `limit`\n\nReturns: Enquiries",
       "auth": {
        "type": "bearer",
        "bearer": [
@@ -2395,6 +2527,48 @@
      ]
     },
     {
+     "name": "Add an enquiry",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/admin/leads",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "leads"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "`channel`, `wants`, optional `name`, `phone`, `message`, `state`, `district`\n\nReturns: The new enquiry",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"channel\": \"call\",\n  \"wants\": \"legal_help\",\n  \"name\": \"{{otherFamilyName}}\",\n  \"phone\": \"{{otherFamilyPhone}}\",\n  \"message\": \"Called for help\",\n  \"state\": \"Uttar Pradesh\",\n  \"district\": \"Mathura\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
      "name": "Update an enquiry",
      "request": {
       "method": "PATCH",
@@ -2415,7 +2589,7 @@
         "value": "application/json"
        }
       ],
-      "description": "`status` (new, contacted, waiting_papers, registered, declined, closed), `declineReason`, `nextFollowUp`\n\nReturns: The enquiry",
+      "description": "`status` (new, contacted, waiting_papers, registered, declined, closed), `declineReason` required for declined, `nextFollowUp` or null to clear\n\nReturns: The enquiry",
       "auth": {
        "type": "bearer",
        "bearer": [
@@ -2547,7 +2721,7 @@
        ]
       },
       "header": [],
-      "description": "Returns: `[{id, name, phone, message, whatsappLink}]`. Open the link, send from the foundation's WhatsApp, then mark sent",
+      "description": "optional `status`, `page`, `limit`. Returns messages with `totalCount`. People marked do_not_contact are left out. Open the link, send from the foundation's WhatsApp, then mark sent",
       "auth": {
        "type": "bearer",
        "bearer": [
@@ -2570,6 +2744,36 @@
        }
       }
      ]
+    },
+    {
+     "name": "Mark a message not sent",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/admin/outbox/{{outboxId}}/failed",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "outbox",
+        "{{outboxId}}",
+        "failed"
+       ]
+      },
+      "header": [],
+      "description": "Returns: `{id, status}`. Use this when the message was not sent",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
     },
     {
      "name": "Mark a message sent",

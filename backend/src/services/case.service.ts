@@ -9,6 +9,13 @@ import type { Auth } from "./session.service";
 
 const MAX_DOCUMENTS_PER_CASE = 20;
 
+async function linkLead(db: Db, caseId: string, leadId: string, actor: string) {
+  const lead = await db.query("select id from leads where id = $1 and deleted_at is null for update", [leadId]);
+  if (!lead.rowCount) throw notFoundError("Enquiry not found");
+  await db.query("update cases set lead_id = $2 where id = $1", [caseId, leadId]);
+  await db.query("update leads set status = 'registered', handled_by = $2 where id = $1", [leadId, actor]);
+}
+
 export type AppStatus = "submitted" | "under_review" | "advocate_appointed" | "closed";
 
 /** The phone app knows four states; the database keeps the detailed ones. */
@@ -61,7 +68,7 @@ export type NewCase = {
   source?: string;
 };
 
-export async function createCase(clientAccountId: string, input: NewCase, files: Express.Multer.File[], actor: string) {
+export async function createCase(clientAccountId: string, input: NewCase, files: Express.Multer.File[], actor: string, leadId?: string) {
   const type = await one<{ code: string; grp: string }>(
     "select code, grp from case_types where lower(code) = lower($1)",
     [input.caseType]
@@ -84,7 +91,10 @@ export async function createCase(clientAccountId: string, input: NewCase, files:
       [clientAccountId, type.code, input.personInCustody, input.description]
     );
   const earlier = await duplicate();
-  if (earlier) return { id: earlier.id, caseId: earlier.case_code };
+  if (earlier) {
+    if (leadId) await transaction(actor, (db) => linkLead(db, earlier.id, leadId, actor));
+    return { id: earlier.id, caseId: earlier.case_code };
+  }
 
   const stored = await uploadFiles(files, "case-documents", `${client.full_name} - ${client.phone.slice(-4)}`);
   try {
@@ -97,6 +107,7 @@ export async function createCase(clientAccountId: string, input: NewCase, files:
       );
       if (again.rows[0]) {
         await removeFiles(stored);
+        if (leadId) await linkLead(db, again.rows[0].id, leadId, actor);
         return { id: again.rows[0].id, caseId: again.rows[0].case_code };
       }
       const fir = input.firNumber?.trim() || null;
@@ -134,6 +145,7 @@ export async function createCase(clientAccountId: string, input: NewCase, files:
         title: "Matter registered",
         message: `Your matter is registered. Case number: ${created.case_code}. आपका मामला दर्ज हो गया है।`,
       });
+      if (leadId) await linkLead(db, created.id, leadId, actor);
       return { id: created.id, caseId: created.case_code };
     });
   } catch (error) {

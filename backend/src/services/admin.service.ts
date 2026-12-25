@@ -2,9 +2,11 @@ import { one, query, transaction, type Db } from "../config/db";
 import { documentKindsFor, familyStatusMessage, needsAgreement, summaryHasPhone } from "../rules/team";
 import { AppError, conflict, invalid, notFoundError } from "../utils/errors";
 import { newCode } from "../utils/crypto";
-import { createCase, type NewCase } from "./case.service";
+import { caseDetail, createCase, type NewCase } from "./case.service";
 import { resolvePlace } from "./location.service";
 import { notify } from "./notification.service";
+import type { Auth } from "./session.service";
+import { removeFiles, saveFileRow, uploadFiles } from "./storage.service";
 import { findAccounts, getUser, upsertPerson } from "./user.service";
 
 const REAL = "not c.is_test and c.deleted_at is null";
@@ -18,7 +20,16 @@ export async function stats() {
        count(*) filter (where a.role = 'advocate') as advocates,
        count(*) filter (where a.role = 'volunteer') as volunteers,
        count(*) filter (where a.role = 'trainee') as trainees,
-       count(*) filter (where a.approval = 'pending') as "pendingApprovals"
+       count(*) filter (where a.approval = 'pending') as "pendingApprovals",
+       (select count(*) from cases c where ${REAL} and c.status = 'New') as "newCases",
+       (select count(*) from cases c where ${REAL} and c.status not in ('Closed','Declined')
+          and not exists (select 1 from case_assignments a where a.case_id = c.id and a.role = 'volunteer' and a.status in ('offered','accepted'))) as "casesWithoutSathi",
+       (select count(*) from leads l where l.deleted_at is null and l.status = 'new') as "newLeads",
+       (select count(*) from leads l where l.deleted_at is null and l.next_follow_up <= (now() at time zone 'Asia/Kolkata')::date
+          and l.status not in ('closed','declined','registered')) as "followUpsDue",
+       (select count(*) from payments p where p.status = 'pending') as "pendingPayments",
+       (select count(*) from notifications n join accounts a on a.id = n.account_id join people p on p.id = a.person_id
+          where n.channel = 'whatsapp' and n.status = 'queued' and not p.do_not_contact) as "queuedMessages"
      from accounts a join people p on p.id = a.person_id
      where a.deleted_at is null and p.deleted_at is null and not p.is_test`
   );
@@ -52,7 +63,7 @@ export async function stats() {
 export type Page = { page: number; limit: number };
 const offset = (p: Page) => (p.page - 1) * p.limit;
 
-export async function listCases(filter: Page & { id?: string; status?: string; districtId?: number; unassigned?: boolean; q?: string }) {
+export async function listCases(filter: Page & { id?: string; status?: string; districtId?: number; unassigned?: boolean; q?: string; state?: string; district?: string; missing?: string }) {
   return query(
     `select c.id, c.case_code as "caseId", c.case_type as "caseType", c.status, c.contact_name as "clientName",
             c.contact_phone as "clientPhone", c.person_concerned as "personConcerned", d.id as "districtId", d.name as district,
@@ -69,12 +80,15 @@ export async function listCases(filter: Page & { id?: string; status?: string; d
        and (not $3::boolean or not exists (select 1 from case_assignments a where a.case_id = c.id and a.status in ('offered','accepted')))
        and ($4::text is null or c.case_code ilike '%' || $4 || '%' or c.contact_name ilike '%' || $4 || '%' or c.contact_phone like '%' || $4 || '%')
        and ($7::uuid is null or c.id = $7)
+       and ($8::text is null or lower(s.name) = lower($8))
+       and ($9::text is null or lower(d.name) = lower($9))
+       and ($10::text is null or not exists (select 1 from case_assignments a where a.case_id = c.id and a.role = $10 and a.status in ('offered','accepted')))
      order by c.created_at desc, c.id limit $5 offset $6`,
-    [filter.status ?? null, filter.districtId ?? null, !!filter.unassigned, filter.q ?? null, filter.limit, offset(filter), filter.id ?? null]
+    [filter.status ?? null, filter.districtId ?? null, !!filter.unassigned, filter.q ?? null, filter.limit, offset(filter), filter.id ?? null, filter.state ?? null, filter.district ?? null, filter.missing ?? null]
   );
 }
 
-export async function listMembers(filter: Page & { role?: string; approval?: string; districtId?: number; q?: string }) {
+export async function listMembers(filter: Page & { role?: string; approval?: string; districtId?: number; q?: string; state?: string; district?: string; sort?: string }) {
   return query(
     `select a.id, a.user_code as code, a.role, a.approval, p.full_name as name, p.phone, d.name as district, s.name as state,
             a.team_note as "teamNote", a.created_at as created,
@@ -82,30 +96,205 @@ export async function listMembers(filter: Page & { role?: string; approval?: str
               where x.account_id = a.id and x.status in ('offered','accepted')
                 and c.deleted_at is null and c.status not in ('Closed','Declined')) as "activeCases",
             exists (select 1 from id_documents i where i.account_id = a.id and i.status <> 'rejected') as "hasId",
+            case
+              when not exists (select 1 from id_documents i where i.account_id = a.id and i.file_id is not null) then 'missing'
+              when exists (select 1 from id_documents i where i.account_id = a.id and i.status = 'accepted') then 'accepted'
+              when exists (select 1 from id_documents i where i.account_id = a.id and i.status = 'pending') then 'waiting'
+              else 'rejected'
+            end as "idStatus",
             count(*) over () as "totalCount"
      from accounts a join people p on p.id = a.person_id
      left join districts d on d.id = p.district_id left join states s on s.code = coalesce(d.state_code, p.state_code)
      where a.deleted_at is null and p.deleted_at is null and a.role <> 'staff'
        and ($1::text is null or a.role = $1) and ($2::text is null or a.approval = $2) and ($3::int is null or p.district_id = $3)
        and ($4::text is null or p.full_name ilike '%' || $4 || '%' or p.phone like '%' || $4 || '%')
-     order by a.created_at desc limit $5 offset $6`,
-    [filter.role ?? null, filter.approval ?? null, filter.districtId ?? null, filter.q ?? null, filter.limit, offset(filter)]
+       and ($7::text is null or lower(s.name) = lower($7))
+       and ($8::text is null or lower(d.name) = lower($8))
+     order by case when $9 = 'fewest_cases' then (select count(*) from case_assignments x join cases c on c.id = x.case_id
+              where x.account_id = a.id and x.status in ('offered','accepted') and c.deleted_at is null and c.status not in ('Closed','Declined')) end,
+              a.created_at desc, a.id
+     limit $5 offset $6`,
+    [filter.role ?? null, filter.approval ?? null, filter.districtId ?? null, filter.q ?? null, filter.limit, offset(filter), filter.state ?? null, filter.district ?? null, filter.sort ?? "newest"]
   );
 }
 
 export async function getMember(id: string) {
   const user = await getUser(id);
-  if (!user) throw notFoundError("Member not found");
-  const advocate = await one("select * from advocate_profiles where account_id = $1", [id]);
-  const volunteer = await one("select * from volunteer_profiles where account_id = $1", [id]);
-  const trainee = await one("select * from trainee_profiles where account_id = $1", [id]);
-  const documents = await query(
-    `select i.id, i.kind, i.status, i.file_id as "fileId", i.received_note as "receivedNote", i.created_at as created
-     from id_documents i where i.account_id = $1 order by i.created_at desc`,
+  if (!user || user.role === "staff") throw notFoundError("Member not found");
+  const extra = await one<{ team_note: string | null; created_at: Date }>(
+    "select team_note, created_at from accounts where id = $1 and deleted_at is null",
     [id]
   );
-  const consents = await query("select kind, version, agreed_at as \"agreedAt\" from consents where account_id = $1 order by agreed_at", [id]);
-  return { user, profile: advocate ?? volunteer ?? trainee, documents, consents };
+  if (!extra) throw notFoundError("Member not found");
+  const profile = await memberProfile(id, user.role);
+  const documents = await query(
+    `select i.id, i.kind, i.status, i.file_id as "fileId", f.file_name as "fileName", f.mime_type as "fileType",
+            i.received_note as "receivedNote", i.created_at as "createdAt"
+     from id_documents i left join files f on f.id = i.file_id
+     where i.account_id = $1 order by i.created_at desc, i.id`,
+    [id]
+  );
+  const consents = await query(
+    `select kind, version, agreed_at as "agreedAt" from consents where account_id = $1 order by agreed_at, kind`,
+    [id]
+  );
+  const openCases = await query(
+    `select c.id, c.case_code as "caseId", d.name as district, s.name as state, c.status
+     from case_assignments a join cases c on c.id = a.case_id
+     join districts d on d.id = c.district_id join states s on s.code = d.state_code
+     where a.account_id = $1 and a.status in ('offered','accepted')
+       and c.deleted_at is null and c.status not in ('Closed','Declined')
+     order by c.created_at desc, c.id`,
+    [id]
+  );
+  return {
+    user: { ...user, teamNote: extra.team_note, createdAt: extra.created_at },
+    profile,
+    documents,
+    consents,
+    openCases,
+  };
+}
+
+async function memberProfile(id: string, role: string) {
+  if (role === "advocate") {
+    return one(
+      `select bar_council_state as "barCouncilState", enrollment_no as "enrollmentNo", batch_year as "batchYear",
+              designation, practice_areas as "practiceAreas", courts, max_open_cases as "maxOpenCases"
+       from advocate_profiles where account_id = $1`,
+      [id]
+    );
+  }
+  if (role === "volunteer") {
+    return one(
+      `select occupation, hours_per_week as "hoursPerWeek", skills, upi_id as "upiId",
+              home_lat as "homeLat", home_lng as "homeLng", is_district_head as "isDistrictHead"
+       from volunteer_profiles where account_id = $1`,
+      [id]
+    );
+  }
+  if (role === "trainee") {
+    return one(
+      `select college, course, graduation_year as "graduationYear" from trainee_profiles where account_id = $1`,
+      [id]
+    );
+  }
+  return null;
+}
+
+export async function addMemberDocument(staffId: string, id: string, kind: string, file: Express.Multer.File | undefined) {
+  if (!file) throw invalid("Add a photo of the ID card", "idcard");
+  const member = await one<{ role: string; phone: string }>(
+    `select a.role, p.phone from accounts a join people p on p.id = a.person_id
+     where a.id = $1 and a.role in ('advocate','volunteer','trainee') and a.deleted_at is null and p.deleted_at is null`,
+    [id]
+  );
+  if (!member) throw notFoundError("Member not found");
+  if (!documentKindsFor(member.role).includes(kind)) throw invalid("This document does not fit this role");
+  const stored = await uploadFiles([file], "id-documents", `${member.role} - ${member.phone}`);
+  try {
+    await transaction(staffId, async (db) => {
+      const locked = await db.query(
+        "select 1 from accounts where id = $1 and deleted_at is null for update",
+        [id]
+      );
+      if (!locked.rowCount) throw notFoundError("Member not found");
+      const fileId = await saveFileRow(db, stored[0]!, staffId);
+      await db.query("insert into id_documents (account_id, kind, file_id) values ($1, $2, $3)", [id, kind, fileId]);
+    });
+  } catch (error) {
+    await removeFiles(stored);
+    throw error;
+  }
+  return getMember(id);
+}
+
+export async function staffCaseDetail(auth: Auth, ref: string) {
+  const detail = await caseDetail(auth, ref);
+  const extra = await one<{
+    relation: string | null;
+    in_custody: boolean | null;
+    jail_name: string | null;
+    guardian_name: string | null;
+    alt_phone: string | null;
+    court_level: string | null;
+    close_reason: string | null;
+    is_test: boolean;
+  }>(
+    `select relation, in_custody, jail_name, guardian_name, alt_phone, court_level, close_reason, is_test
+     from cases where id = $1`,
+    [detail.caseInfo.id]
+  );
+  const holders = await query(
+    `select a.role, a.status, a.share_contact as "shareContact", a.assigned_at as "assignedAt", a.ended_at as "endedAt",
+            x.id, p.full_name as name, p.phone
+     from case_assignments a join accounts x on x.id = a.account_id join people p on p.id = x.person_id
+     where a.case_id = $1
+     order by a.assigned_at desc, a.id`,
+    [detail.caseInfo.id]
+  );
+  const current: Record<string, (typeof holders)[number] | null> = { advocate: null, volunteer: null, trainee: null };
+  const past = [];
+  for (const row of holders) {
+    if ((row.status === "offered" || row.status === "accepted") && !current[row.role]) current[row.role] = row;
+    else past.push(row);
+  }
+  const review = await one(
+    `select r.id, r.summary, r.status, r.note, r.created_at as "createdAt", r.updated_at as "updatedAt",
+            f.id as "fileId", f.file_name as "fileName", f.mime_type as "fileType"
+     from case_reviews r left join files f on f.id = r.file_id
+     where r.case_id = $1 order by r.updated_at desc, r.id desc limit 1`,
+    [detail.caseInfo.id]
+  );
+  return {
+    ...detail,
+    caseInfo: {
+      ...detail.caseInfo,
+      relation: extra?.relation ?? null,
+      inCustody: extra?.in_custody ?? null,
+      jailName: extra?.jail_name ?? null,
+      guardianName: extra?.guardian_name ?? null,
+      alternatePhone: extra?.alt_phone ?? null,
+      courtLevel: extra?.court_level ?? null,
+      closeReason: extra?.close_reason ?? null,
+      isTest: extra?.is_test ?? false,
+    },
+    holders: current,
+    pastHolders: past,
+    review,
+  };
+}
+
+export async function checkReview(staffId: string, id: string, status: "checked" | "returned", note?: string) {
+  if (status === "returned" && !note?.trim()) throw invalid("A note is required", "req");
+  const row = await transaction(staffId, async (db) => {
+    const current = (
+      await db.query<{ id: string; status: string; trainee_account_id: string; case_id: string; case_code: string }>(
+        `select r.id, r.status, r.trainee_account_id, r.case_id, c.case_code
+         from case_reviews r join cases c on c.id = r.case_id
+         where r.id = $1 for update of r`,
+        [id]
+      )
+    ).rows[0];
+    if (!current) throw notFoundError("Review not found");
+    if (current.status !== "submitted") throw conflict("bad_state", "This review is not waiting to be checked");
+    const saved = await db.query(
+      `update case_reviews set status = $2, note = $3, checked_by = $4, updated_at = now()
+       where id = $1 returning id, status, note`,
+      [id, status, note?.trim() || null, staffId]
+    );
+    if (status === "returned") {
+      await notify(db, {
+        accountId: current.trainee_account_id,
+        caseId: current.case_id,
+        type: "general",
+        title: "Review returned",
+        message: `${current.case_code}: ${note!.trim()}`,
+      });
+    }
+    return saved.rows[0];
+  });
+  return row;
 }
 
 export async function setApproval(staffId: string, id: string, approval: "approved" | "pending" | "rejected" | "suspended", note?: string) {
@@ -348,11 +537,15 @@ export async function updateCase(staffId: string, ref: string, patch: CasePatch)
 /** The team registers a matter for a family that called or messaged. The family can later set a PIN and see it. */
 export async function registerForFamily(
   staffId: string,
-  input: NewCase & { name: string; phone: string },
+  input: NewCase & { name: string; phone: string; leadId?: string },
   files: Express.Multer.File[]
 ) {
   const place = await resolvePlace(input.state, input.district);
   if (!place.districtId) throw invalid("Choose a district from the list");
+  if (input.leadId) {
+    const lead = await one("select id from leads where id = $1 and deleted_at is null", [input.leadId]);
+    if (!lead) throw notFoundError("Enquiry not found");
+  }
   const existing = (await findAccounts(input.phone)).find((a) => a.role === "client");
   if (existing?.approval === "suspended") throw new AppError(409, "suspended", "This family's account is suspended");
   const accountId =
@@ -372,30 +565,68 @@ export async function registerForFamily(
       );
       return rows[0]!.id;
     }));
-  return createCase(accountId, input, files, staffId);
+  return createCase(accountId, input, files, staffId, input.leadId);
 }
 
-export async function listLeads(filter: Page & { status?: string; wants?: string; q?: string }) {
+export async function listLeads(filter: Page & { status?: string; wants?: string; q?: string; state?: string; district?: string; due?: boolean }) {
   return query(
     `select l.id, l.lead_no as "leadNo", l.channel, l.wants, l.full_name as name, l.phone, l.email, l.message, l.page,
-            coalesce(d.name, l.district_text) as district, l.state_text as state, l.status, l.decline_reason as "declineReason",
+            coalesce(d.name, l.district_text) as district, coalesce(s.name, l.state_text) as state, l.status, l.decline_reason as "declineReason",
             l.next_follow_up as "nextFollowUp", l.created_at as created, count(*) over () as "totalCount"
-     from leads l left join districts d on d.id = l.district_id
+     from leads l
+     left join districts d on d.id = l.district_id
+     left join states s on s.code = d.state_code
      where l.deleted_at is null and ($1::text is null or l.status = $1) and ($2::text is null or l.wants = $2)
        and ($3::text is null or l.full_name ilike '%' || $3 || '%' or l.phone like '%' || $3 || '%')
-     order by l.created_at desc limit $4 offset $5`,
-    [filter.status ?? null, filter.wants ?? null, filter.q ?? null, filter.limit, offset(filter)]
+       and ($6::text is null or lower(coalesce(s.name, l.state_text)) = lower($6))
+       and ($7::text is null or lower(coalesce(d.name, l.district_text)) = lower($7))
+       and (not $8::boolean or (l.next_follow_up is not null and l.next_follow_up <= (now() at time zone 'Asia/Kolkata')::date
+            and l.status not in ('closed','declined','registered')))
+     order by l.created_at desc, l.id limit $4 offset $5`,
+    [filter.status ?? null, filter.wants ?? null, filter.q ?? null, filter.limit, offset(filter), filter.state ?? null, filter.district ?? null, !!filter.due]
   );
 }
 
-export async function updateLead(staffId: string, id: string, patch: { status?: string; declineReason?: string; nextFollowUp?: string }) {
+export async function createLead(
+  staffId: string,
+  input: { channel: string; wants: string; name?: string; phone?: string; message?: string; state?: string; district?: string }
+) {
+  let districtId: number | null = null;
+  let stateText = input.state?.trim() || null;
+  let districtText = input.district?.trim() || null;
+  if (input.state && input.district) {
+    const place = await resolvePlace(input.state, input.district);
+    districtId = place.districtId;
+    stateText = input.state.trim();
+    districtText = input.district.trim();
+  }
+  return transaction(staffId, async (db) => {
+    const { rows } = await db.query(
+      `insert into leads (channel, wants, full_name, phone, message, district_id, state_text, district_text, handled_by)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+       returning id, lead_no as "leadNo", channel, wants, full_name as name, phone, message, status,
+                 state_text as state, district_text as district, created_at as created`,
+      [input.channel, input.wants, input.name ?? null, input.phone ?? null, input.message ?? null, districtId, stateText, districtText, staffId]
+    );
+    return rows[0];
+  });
+}
+
+export async function updateLead(
+  staffId: string,
+  id: string,
+  patch: { status?: string; declineReason?: string; nextFollowUp?: string | null }
+) {
+  if (patch.status === "declined" && !patch.declineReason?.trim()) throw invalid("A reason is required", "req");
   const row = await transaction(staffId, async (db) => {
+    const locked = await db.query("select id from leads where id = $1 and deleted_at is null for update", [id]);
+    if (!locked.rowCount) return null;
     const result = await db.query(
       `update leads set status = coalesce($2, status), decline_reason = coalesce($3, decline_reason),
-         next_follow_up = coalesce($4, next_follow_up), handled_by = $5
-       where id = $1 and deleted_at is null
+         next_follow_up = case when $4::boolean then $5::date else next_follow_up end, handled_by = $6
+       where id = $1
        returning id, status, decline_reason as "declineReason", next_follow_up as "nextFollowUp"`,
-      [id, patch.status ?? null, patch.declineReason ?? null, patch.nextFollowUp ?? null, staffId]
+      [id, patch.status ?? null, patch.declineReason ?? null, patch.nextFollowUp !== undefined, patch.nextFollowUp ?? null, staffId]
     );
     return result.rows[0];
   });
@@ -403,19 +634,37 @@ export async function updateLead(staffId: string, id: string, patch: { status?: 
   return row;
 }
 
-export const listOutbox = (status: "queued" | "sent" | "failed") =>
-  query(
-    `select id, to_name as name, to_phone as phone, message, whatsapp_link as "whatsappLink", status,
-            created_at as created, sent_at as "sentAt"
-     from notifications where channel = 'whatsapp' and status = $1 order by created_at desc limit 200`,
-    [status]
+export async function listOutbox(filter: Page & { status: "queued" | "sent" | "failed" }) {
+  return query(
+    `select n.id, n.to_name as name, n.to_phone as phone, n.message, n.whatsapp_link as "whatsappLink", n.status,
+            n.created_at as created, n.sent_at as "sentAt", count(*) over () as "totalCount"
+     from notifications n
+     left join accounts a on a.id = n.account_id
+     left join people p on p.id = a.person_id
+     where n.channel = 'whatsapp' and n.status = $1
+       and (p.id is null or not p.do_not_contact)
+     order by n.created_at desc, n.id limit $2 offset $3`,
+    [filter.status, filter.limit, offset(filter)]
   );
+}
 
-export async function markSent(id: string) {
-  const row = await one(
-    "update notifications set status = 'sent', sent_at = coalesce(sent_at, now()) where id = $1 and channel = 'whatsapp' returning id, status",
-    [id]
-  );
+export async function markSent(staffId: string, id: string) {
+  return markOutbox(staffId, id, "sent");
+}
+
+export async function markFailed(staffId: string, id: string) {
+  return markOutbox(staffId, id, "failed");
+}
+
+async function markOutbox(staffId: string, id: string, status: "sent" | "failed") {
+  const row = await transaction(staffId, async (db) => {
+    const result = await db.query(
+      `update notifications set status = $2, sent_at = case when $2 = 'sent' then coalesce(sent_at, now()) else sent_at end
+       where id = $1 and channel = 'whatsapp' and status = 'queued' returning id, status`,
+      [id, status]
+    );
+    return result.rows[0];
+  });
   if (!row) throw notFoundError("Message not found");
   return row;
 }

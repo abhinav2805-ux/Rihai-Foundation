@@ -517,14 +517,19 @@ Returns: `{token, phone, user, profile, hasPin}`
 ### Dashboard numbers
 `GET /api/admin/stats` · login: Staff · success 200
 
-Returns: `{totals, byStatus, bySource, districts, months, traffic}`
+Returns: `{totals, byStatus, bySource, districts, months, traffic}`. `totals` also has `newCases`, `casesWithoutSathi`, `newLeads`, `followUpsDue`, `pendingPayments`, `queuedMessages`. Test, deleted and closed records are left out of those new counts
 
 ### All cases
 `GET /api/admin/cases?page=1&limit=50` · login: Staff · success 200
 
-Fields: optional `status`, `districtId`, `unassigned=true`, `q`, `page`, `limit`
+Fields: optional `status`, `districtId`, `state`, `district`, `unassigned=true`, `missing` (`advocate`, `volunteer` or `trainee`), `q`, `page`, `limit`
 
 Returns: Cases with `assigned` and `totalCount`
+
+### One case
+`GET /api/admin/cases/{{caseId}}` · login: Staff · success 200
+
+Returns: The staff case detail, plus relation, custody, jail, guardian, alternate phone, court level, close reason, test flag, current holder per role, past holders, and the latest intern review with its file
 
 ### Register a case for a family
 `POST /api/admin/cases` · login: Staff · success 201
@@ -543,21 +548,28 @@ Returns: Cases with `assigned` and `totalCount`
 }
 ```
 
-Fields: Same fields as Register a matter, plus `name`, `phone`. Accepts `documents` as form-data
+Fields: Same fields as Register a matter, plus `name`, `phone`, optional `leadId`. Accepts `documents` as form-data
 
-Returns: `{id, caseId}`. The family can later register on the same number and see it
+Returns: `{id, caseId}`. The family can later register on the same number and see it. With `leadId`, the case is linked to that enquiry and the enquiry is marked registered, in the same save
 
 ### Members
 `GET /api/admin/members?approval=pending` · login: Staff · success 200
 
-Fields: optional `role`, `approval`, `districtId`, `q`, `page`, `limit`
+Fields: optional `role`, `approval`, `districtId`, `state`, `district`, `sort` (`newest` or `fewest_cases`), `q`, `page`, `limit`
 
-Returns: Members with `hasId`, `activeCases`
+Returns: Members with `hasId`, `activeCases`, `idStatus` (`missing`, `waiting`, `accepted` or `rejected`)
 
 ### One member
 `GET /api/admin/members/{{volunteerId}}` · login: Staff · success 200
 
-Returns: `{user, profile, documents, consents}`. Open an ID photo with `/files/{fileId}`
+Returns: `{user, profile, documents, consents, openCases}` in camelCase. `user` includes `teamNote` and `createdAt`. Documents include `fileName` and `fileType`. Open an ID photo with `/files/{fileId}`
+
+### Add a member ID
+`POST /api/admin/members/{{volunteerId}}/documents` · login: Staff · success 201
+
+Fields: form-data `idCard` and `kind` (`bar_council_id`, `aadhaar`, `driving_licence`, `photo_id` or `college_id`). The kind must fit the role
+
+Returns: The member, same as One member
 
 ### Check an ID document
 `POST /api/admin/id-documents/{{documentId}}/review` · login: Staff · success 200
@@ -647,12 +659,44 @@ Fields: Send only what changes; `null` removes. A request touches only the roles
 
 Returns: The case with `assigned`
 
+### Check an intern review
+`POST /api/admin/case-reviews/{{reviewId}}` · login: Staff · success 200
+
+```json
+{
+  "status": "checked"
+}
+```
+
+Fields: `status` = `checked` or `returned`. `note` is required when returning. A returned review notifies the intern with the case ID and the note only
+
+Returns: `{id, status, note}`
+
 ### Website enquiries
 `GET /api/admin/leads?status=new` · login: Staff · success 200
 
-Fields: optional `status`, `wants`, `q`
+Fields: optional `status`, `wants`, `state`, `district`, `due=true`, `q`, `page`, `limit`
 
 Returns: Enquiries
+
+### Add an enquiry
+`POST /api/admin/leads` · login: Staff · success 201
+
+```json
+{
+  "channel": "call",
+  "wants": "legal_help",
+  "name": "{{otherFamilyName}}",
+  "phone": "{{otherFamilyPhone}}",
+  "message": "Called for help",
+  "state": "Uttar Pradesh",
+  "district": "Mathura"
+}
+```
+
+Fields: `channel`, `wants`, optional `name`, `phone`, `message`, `state`, `district`
+
+Returns: The new enquiry
 
 ### Update an enquiry
 `PATCH /api/admin/leads/{{leadId}}` · login: Staff · success 200
@@ -663,7 +707,7 @@ Returns: Enquiries
 }
 ```
 
-Fields: `status` (new, contacted, waiting_papers, registered, declined, closed), `declineReason`, `nextFollowUp`
+Fields: `status` (new, contacted, waiting_papers, registered, declined, closed), `declineReason` (required for declined), `nextFollowUp` (`YYYY-MM-DD`, or `null` to clear the date)
 
 Returns: The enquiry
 
@@ -690,12 +734,19 @@ Returns: `{id, receiptNo, status}`
 ### WhatsApp messages to send
 `GET /api/admin/outbox?status=queued` · login: Staff · success 200
 
-Returns: `[{id, name, phone, message, whatsappLink}]`. Open the link, send from the foundation's WhatsApp, then mark sent
+Fields: optional `status`, `page`, `limit`
+
+Returns: Messages with `totalCount`. People now marked `do_not_contact` are left out. Open the link, send from the foundation's WhatsApp, then mark sent
 
 ### Mark a message sent
 `POST /api/admin/outbox/{{outboxId}}/sent` · login: Staff · success 200
 
 Returns: `{id, status}`
+
+### Mark a message not sent
+`POST /api/admin/outbox/{{outboxId}}/failed` · login: Staff · success 200
+
+Returns: `{id, status}`. Use this when the message was not sent
 
 ## 7. Advocate, Seva Sathi, trainee
 

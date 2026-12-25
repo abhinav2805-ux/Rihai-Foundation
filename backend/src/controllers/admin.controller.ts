@@ -3,6 +3,7 @@ import * as schema from "../validators/schemas";
 import * as admin from "../services/admin.service";
 import * as payments from "../services/payment.service";
 import { session } from "../middleware/auth";
+import { invalid } from "../utils/errors";
 
 const staff = (req: Request) => session(req).accountId!;
 const filesOf = (req: Request) => (req.files as Express.Multer.File[] | undefined) ?? [];
@@ -16,6 +17,9 @@ export async function cases(req: Request, res: Response) {
 }
 export async function createCase(req: Request, res: Response) {
   res.status(201).json(await admin.registerForFamily(staff(req), schema.adminNewCase.parse(req.body), filesOf(req)));
+}
+export async function oneCase(req: Request, res: Response) {
+  res.json(await admin.staffCaseDetail(session(req), ref(req)));
 }
 export async function patchCase(req: Request, res: Response) {
   res.json(await admin.updateCase(staff(req), ref(req), schema.casePatch.parse(req.body)));
@@ -41,9 +45,21 @@ export async function reviewDocument(req: Request, res: Response) {
   const body = schema.documentReview.parse(req.body);
   res.json(await admin.reviewDocument(staff(req), id(req), body.status, body.last4));
 }
+export async function addDocument(req: Request, res: Response) {
+  const body = schema.memberDocument.parse(req.body);
+  res.status(201).json(await admin.addMemberDocument(staff(req), id(req), body.kind, req.file));
+}
+export async function checkReview(req: Request, res: Response) {
+  const body = schema.reviewCheck.parse(req.body);
+  if (body.status === "returned" && !body.note) throw invalid("A note is required", "req");
+  res.json(await admin.checkReview(staff(req), id(req), body.status, body.note));
+}
 
 export async function leads(req: Request, res: Response) {
   res.json(await admin.listLeads(schema.leadList.parse(req.query)));
+}
+export async function createLead(req: Request, res: Response) {
+  res.status(201).json(await admin.createLead(staff(req), schema.newLead.parse(req.body)));
 }
 export async function patchLead(req: Request, res: Response) {
   res.json(await admin.updateLead(staff(req), id(req), schema.leadPatch.parse(req.body)));
@@ -59,8 +75,11 @@ export async function verifyPayment(req: Request, res: Response) {
 }
 
 export async function outbox(req: Request, res: Response) {
-  res.json(await admin.listOutbox(schema.outboxList.parse(req.query).status));
+  res.json(await admin.listOutbox(schema.outboxList.parse(req.query)));
 }
 export async function markSent(req: Request, res: Response) {
-  res.json(await admin.markSent(id(req)));
+  res.json(await admin.markSent(staff(req), id(req)));
+}
+export async function markFailed(req: Request, res: Response) {
+  res.json(await admin.markFailed(staff(req), id(req)));
 }
