@@ -2,7 +2,7 @@
  "info": {
   "name": "Rihai Foundation API",
   "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-  "description": "Fill the variables (phones, names, PINs), then run the folders in order. Put each SMS code in the `otp` variable. Home visit tables and rules are in place; visit requests come in the next branches."
+  "description": "Fill the variables (phones, names, PINs), then run the folders in order. Put each SMS code in the `otp` variable. Home visit requests use your own test matter only."
  },
  "variable": [
   {
@@ -692,7 +692,7 @@
        ]
       },
       "header": [],
-      "description": "Required: `caseType`, `personInCustody`, `state`, `district` (from the list), `description`. `policeStation` is required only for a criminal case type. Optional: `relation`, `firNumber`, `sections`, `courtName`, `courtCaseNo`, `cnrNumber`, `nextDate` (YYYY-MM-DD, today or later), `inCustody` (yes/no/not_sure), `jailName`, `guardianName`, `alternatePhone`, `source`, `documents` (up to 5 JPG/PNG/WEBP/HEIC/PDF, 5 MB each). Form-data, or JSON when there are no files\n\nReturns: `{id, caseId}`. Pressing Submit twice within 2 minutes returns the same case",
+      "description": "Required: `caseType`, `personInCustody`, `state`, `district` (from the list), `description`. `policeStation` is required only for a criminal case type. Optional: `relation`, `firNumber`, `sections`, `courtName`, `courtCaseNo`, `cnrNumber`, `nextDate` (YYYY-MM-DD, today or later), `inCustody` (yes/no/not_sure), `jailName`, `guardianName`, `alternatePhone`, `source`, `documents` (up to 5 JPG/PNG/WEBP/HEIC/PDF, 5 MB each), `visit` (JSON text). Form-data, or JSON when there are no files\n\nReturns: `{id, caseId}`. Pressing Submit twice within 2 minutes returns the same case",
       "auth": {
        "type": "bearer",
        "bearer": [
@@ -760,6 +760,12 @@
          "key": "documents",
          "type": "file",
          "src": []
+        },
+        {
+         "key": "visit",
+         "type": "text",
+         "value": "",
+         "disabled": true
         }
        ]
       }
@@ -946,6 +952,48 @@
        }
       }
      ]
+    },
+    {
+     "name": "Visit slots",
+     "request": {
+      "method": "GET",
+      "url": { "raw": "{{baseUrl}}/visit-slots", "host": ["{{baseUrl}}"], "path": ["visit-slots"] },
+      "header": [],
+      "description": "Returns: `{slots, rules}`",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{familyToken}}", "type": "string" }] }
+     }
+    },
+    {
+     "name": "Ask for a visit",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/cases/{{caseId}}/visit", "host": ["{{baseUrl}}"], "path": ["cases", "{{caseId}}", "visit"] },
+      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "description": "JSON: lat, lng, accuracy, house, area, landmark, pinCode, slotStart. Use only your own test matter.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{familyToken}}", "type": "string" }] },
+      "body": { "mode": "raw", "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67,\n  \"house\": \"12\",\n  \"area\": \"Civil Lines\",\n  \"pinCode\": \"281001\",\n  \"slotStart\": \"\"\n}" }
+     }
+    },
+    {
+     "name": "One visit",
+     "request": {
+      "method": "GET",
+      "url": { "raw": "{{baseUrl}}/cases/{{caseId}}/visit", "host": ["{{baseUrl}}"], "path": ["cases", "{{caseId}}", "visit"] },
+      "header": [],
+      "description": "Family or team. `position` and `code` are null for now.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{familyToken}}", "type": "string" }] }
+     }
+    },
+    {
+     "name": "Cancel a visit",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/cases/{{caseId}}/visit/cancel", "host": ["{{baseUrl}}"], "path": ["cases", "{{caseId}}", "visit", "cancel"] },
+      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "description": "JSON: `{reason}`. The matter stays registered.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{familyToken}}", "type": "string" }] },
+      "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Need a different day\"\n}" }
+     }
     },
     {
      "name": "Mark one as read",

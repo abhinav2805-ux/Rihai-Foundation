@@ -72,7 +72,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [ ] Training: interns 27 days, a test every 8th day
 - [ ] A video cannot be skipped until 95% is watched; videos set by district
 - [ ] Seva Sathi ID card, only after training
-- [~] Visit booking: hourly slots, at least 3 hours ahead, ending by 6 pm. Rules and tables (`feature/63-visit-rules`).
+- [~] Visit booking: hourly slots, at least 3 hours ahead, ending by 6 pm. Rules (`feature/63-visit-rules`) and family request API (`feature/64-visit-request-api`).
 - [ ] In-app calling and recording, with personal numbers hidden
 - [ ] Voice input and section suggestions
 - [ ] New look (Fibe-style colours, phoenix logo)

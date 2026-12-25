@@ -227,9 +227,9 @@ Uses `familyToken`. In **Register a matter**, choose your own files in the `docu
 
 Form-data: `caseType`, `personInCustody`, `relation`, `state`, `district`, `policeStation`, `firNumber`, `sections`, `description`, `inCustody`, `documents` (file)
 
-Fields: Required: `caseType`, `personInCustody`, `state`, `district` (from the list), `description`. `policeStation` is required only when the case type group is `criminal`. Optional: `relation`, `firNumber`, `sections`, `courtName`, `courtCaseNo`, `cnrNumber`, `nextDate` (YYYY-MM-DD, today or later), `inCustody` (yes/no/not_sure), `jailName`, `guardianName`, `alternatePhone`, `source`, `documents` (up to 5 JPG/PNG/WEBP/HEIC/PDF, 5 MB each). Form-data, or JSON when there are no files
+Fields: Required: `caseType`, `personInCustody`, `state`, `district` (from the list), `description`. `policeStation` is required only when the case type group is `criminal`. Optional: `relation`, `firNumber`, `sections`, `courtName`, `courtCaseNo`, `cnrNumber`, `nextDate` (YYYY-MM-DD, today or later), `inCustody` (yes/no/not_sure), `jailName`, `guardianName`, `alternatePhone`, `source`, `documents` (up to 5 JPG/PNG/WEBP/HEIC/PDF, 5 MB each), `visit` (JSON text: `lat`, `lng`, `accuracy`, `house`, `area`, `landmark`, `pinCode`, `slotStart`). Form-data, or JSON when there are no files
 
-Returns: `{id, caseId}`. Pressing Submit twice within 2 minutes returns the same case
+Returns: `{id, caseId}`. Pressing Submit twice within 2 minutes returns the same case. Matter and visit are saved together.
 
 ### My matters
 `GET /api/cases` · login: Family · success 200
@@ -272,7 +272,29 @@ Returns: `{message}`
 
 ## 3a. Home visits
 
-Migration `011_visits.sql` adds visit address fields, `visit_live` (position and door code, not audited) and `visit_requests`. Slot, status, distance and code rules live in `src/rules/visit.ts`. Visit endpoints come in the next branches.
+Uses `familyToken`. The team may also call `GET /api/cases/:ref/visit` with `staffToken`.
+
+### Visit slots
+`GET /api/visit-slots` · login: Family · success 200
+
+Returns: `{slots, rules}`. `slots` are ISO times that can still be chosen. `rules` are the visit constants.
+
+### Ask for a visit on a matter that already exists
+`POST /api/cases/{{caseId}}/visit` · login: Family · success 201
+
+JSON: `lat`, `lng`, `accuracy`, `house`, `area`, `landmark`, `pinCode`, `slotStart`
+
+Returns: `{id}`. 409 if the matter is closed or already has an open visit.
+
+### One visit
+`GET /api/cases/{{caseId}}/visit` · login: Family or team · success 200
+
+Returns: `{id, status, slotStart, slotEnd, house, area, landmark, pinCode, address, sathiName, holdReason, steps, position, code}`. `position` and `code` are null for now. Nobody receives a phone number.
+
+### Cancel a visit
+`POST /api/cases/{{caseId}}/visit/cancel` · login: Family · success 200
+
+JSON: `{reason}`. Allowed until the Seva Sathi is on the way. The matter stays registered.
 
 ## 4. Website: register, log in, forgot PIN
 
