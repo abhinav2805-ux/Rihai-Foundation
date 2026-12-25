@@ -218,6 +218,7 @@ export const hi: Messages = {
     confirmSuspend: "इस सदस्य को निलंबित करें?",
     confirmIdOk: "इस पहचान पत्र को सही मानें?",
     confirmIdNo: "इस पहचान पत्र को सही न मानें?",
+    photoFailed: "यह फ़ोटो नहीं खुल सकी।",
     confirm: "पक्का करें",
     noOpenCases: "कोई खुला मामला नहीं है।",
     roleDetails: "भूमिका की जानकारी",

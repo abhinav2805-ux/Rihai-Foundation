@@ -12,7 +12,17 @@ export const MAX_FILES = 5;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 const downloads = () => new Directory(Paths.cache, "documents");
+const previews = () => new Directory(Paths.cache, "previews");
 const draftFiles = () => new Directory(Paths.document, "case-draft");
+
+function safeName(name: string) {
+  return name.replace(/[/\\?%*:|"<>]/g, "_");
+}
+
+function pathId(path: string) {
+  const parts = path.split("/").filter(Boolean);
+  return safeName(parts[parts.length - 1] || "file");
+}
 
 /** Copies a chosen file into app storage so a saved draft can still open it later. */
 export async function keepDraftFile(file: Attachment): Promise<Attachment> {
@@ -132,7 +142,7 @@ export async function openDocument(path: string, name: string, mimeType: string)
   let uri: string;
   try {
     downloads().create({ idempotent: true, intermediates: true });
-    const target = new File(downloads(), name.replace(/[/\\?%*:|"<>]/g, "_"));
+    const target = new File(downloads(), `${pathId(path)}-${safeName(name)}`);
     uri = (await File.downloadFileAsync(url, target, { headers: authHeaders(), idempotent: true }))
       .uri;
   } catch {
@@ -142,7 +152,7 @@ export async function openDocument(path: string, name: string, mimeType: string)
 }
 
 /** Loads a private file with the session. The caller must drop the URI when the screen closes. */
-export async function loadPrivateFile(path: string, name: string): Promise<string> {
+export async function loadPrivateFile(path: string, fileId: string, name: string): Promise<string> {
   const url = `${API_URL}${path}`;
   const failed = new Error("Could not open the file. Please try again.");
   if (Platform.OS === "web") {
@@ -151,8 +161,8 @@ export async function loadPrivateFile(path: string, name: string): Promise<strin
     return URL.createObjectURL(await response.blob());
   }
   try {
-    downloads().create({ idempotent: true, intermediates: true });
-    const target = new File(downloads(), name.replace(/[/\\?%*:|"<>]/g, "_"));
+    previews().create({ idempotent: true, intermediates: true });
+    const target = new File(previews(), `${safeName(fileId)}-${safeName(name)}`);
     return (await File.downloadFileAsync(url, target, { headers: authHeaders(), idempotent: true })).uri;
   } catch {
     throw failed;
@@ -160,8 +170,17 @@ export async function loadPrivateFile(path: string, name: string): Promise<strin
 }
 
 export function dropPrivateFile(uri: string | null) {
-  if (uri && Platform.OS === "web") URL.revokeObjectURL(uri);
-  clearDownloads();
+  if (!uri) return;
+  if (Platform.OS === "web") {
+    URL.revokeObjectURL(uri);
+    return;
+  }
+  try {
+    const file = new File(uri);
+    if (file.exists) file.delete();
+  } catch {
+    // A leftover preview is removed on sign-out.
+  }
 }
 
 /** Removes opened documents from the phone, so the next person to sign in cannot see them. */
@@ -169,6 +188,7 @@ export function clearDownloads() {
   if (Platform.OS === "web") return;
   try {
     if (downloads().exists) downloads().delete();
+    if (previews().exists) previews().delete();
   } catch {
     // The system clears the cache on its own if this fails.
   }

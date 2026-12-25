@@ -216,6 +216,7 @@ export const en = {
     confirmSuspend: "Suspend this member?",
     confirmIdOk: "Mark this ID as correct?",
     confirmIdNo: "Mark this ID as not correct?",
+    photoFailed: "Could not load this photo.",
     confirm: "Confirm",
     noOpenCases: "No open matters.",
     roleDetails: "Role details",

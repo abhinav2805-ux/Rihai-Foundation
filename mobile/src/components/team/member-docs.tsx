@@ -4,7 +4,7 @@ import { Image, View } from "react-native";
 import { confirmAction } from "@/components/team/confirm";
 import { idStatusLabel, kindLabel } from "@/components/team/labels";
 import { AppText } from "@/components/ui/app-text";
-import { Button } from "@/components/ui/button";
+import { Button, TextButton } from "@/components/ui/button";
 import { SectionLabel } from "@/components/ui/display";
 import { useSubmit } from "@/hooks/use-submit";
 import { errorText, useT } from "@/i18n";
@@ -18,25 +18,34 @@ function MemberDoc({ doc, onSaved }: { doc: Doc; onSaved: () => void }) {
   const t = useT();
   const { run, busy } = useSubmit();
   const [preview, setPreview] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const image = !!doc.fileType?.startsWith("image/");
+  const pdf = doc.fileType === "application/pdf";
+  const seen = image ? !!preview : pdf ? opened : !!doc.fileId;
 
   useEffect(() => {
     let live = true;
     let uri: string | null = null;
     setPreview(null);
-    if (!doc.fileId || !doc.fileType?.startsWith("image/")) return;
-    loadPrivateFile(`/files/${doc.fileId}`, doc.fileName || "id")
+    setLoadFailed(false);
+    if (!doc.fileId || !image) return;
+    loadPrivateFile(`/files/${doc.fileId}`, doc.fileId, doc.fileName || "id")
       .then((next) => {
         uri = next;
         if (live) setPreview(next);
         else dropPrivateFile(next);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (live) setLoadFailed(true);
+      });
     return () => {
       live = false;
       dropPrivateFile(uri);
     };
-  }, [doc.fileId, doc.fileName, doc.fileType]);
+  }, [attempt, doc.fileId, doc.fileName, image]);
 
   function review(status: "accepted" | "rejected", title: string, message: string) {
     run(async () => {
@@ -58,11 +67,23 @@ function MemberDoc({ doc, onSaved }: { doc: Doc; onSaved: () => void }) {
         {idStatusLabel(t, doc.status === "pending" ? "waiting" : doc.fileId ? doc.status : "missing")}
       </AppText>
       {preview ? <Image source={{ uri: preview }} style={{ marginTop: 8, height: 224, width: "100%" }} resizeMode="contain" /> : null}
-      {doc.fileId && doc.fileType === "application/pdf" ? (
+      {loadFailed ? (
+        <View className="mt-2">
+          <AppText size="small" tone="danger">
+            {t.team.photoFailed}
+          </AppText>
+          <TextButton label={t.common.tryAgain} icon="refresh-cw" onPress={() => setAttempt(attempt + 1)} />
+        </View>
+      ) : null}
+      {doc.fileId && pdf ? (
         <Button
           label={doc.fileName || t.team.idKind}
           className="mt-2"
-          onPress={() => openDocument(`/files/${doc.fileId}`, doc.fileName || "id.pdf", doc.fileType || "application/pdf")}
+          onPress={() =>
+            openDocument(`/files/${doc.fileId}`, doc.fileName || "id.pdf", doc.fileType || "application/pdf")
+              .then(() => setOpened(true))
+              .catch((cause) => setError(errorText(t, cause)))
+          }
         />
       ) : null}
       {error ? (
@@ -72,7 +93,12 @@ function MemberDoc({ doc, onSaved }: { doc: Doc; onSaved: () => void }) {
       ) : null}
       {doc.status === "pending" ? (
         <View className="mt-3 gap-2">
-          <Button label={t.team.idCorrect} loading={busy} onPress={() => review("accepted", t.team.idCorrect, t.team.confirmIdOk)} />
+          <Button
+            label={t.team.idCorrect}
+            disabled={!seen}
+            loading={busy}
+            onPress={() => review("accepted", t.team.idCorrect, t.team.confirmIdOk)}
+          />
           <Button label={t.team.idWrong} variant="inverse" onPress={() => review("rejected", t.team.idWrong, t.team.confirmIdNo)} />
         </View>
       ) : null}
