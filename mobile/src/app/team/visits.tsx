@@ -12,7 +12,7 @@ import { useT } from "@/i18n";
 import { listTeamVisits } from "@/services/team-visits";
 import type { TeamVisitView } from "@/types/team-visit";
 
-const VIEWS: TeamVisitView[] = ["waiting", "confirmed", "missed", "hold", "help"];
+const VIEWS: TeamVisitView[] = ["waiting", "confirmed", "missed", "hold", "help", "done"];
 
 export default function TeamVisits() {
   const t = useT();

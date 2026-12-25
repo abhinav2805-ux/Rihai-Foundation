@@ -16,6 +16,7 @@ export function visitStepLabel(t: Messages, key: string) {
 
 /** The last thing that happened, in one line. "Looking for a Seva Sathi" counts as happening now. */
 export function visitNow(t: Messages, visit: HomeVisit) {
+  if (visit.status === "Done") return t.family.visitFinished;
   const stopped =
     visit.status === "Cancelled"
       ? t.family.visitCancelled

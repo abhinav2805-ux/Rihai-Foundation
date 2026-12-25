@@ -46,6 +46,7 @@ export function VisitFacts({ visit }: { visit: TeamVisitDetail }) {
         )}
         value={visit.arrivalNote}
       />
+      <FactRow label={t.teamVisit.papers} value={visit.status === "Done" ? String(visit.papers ?? 0) : null} />
       {visit.refusals.map((refusal, index) => (
         <FactRow key={index} label={`${t.teamVisit.couldNotGo}: ${refusal.name}`} value={refusal.note} />
       ))}

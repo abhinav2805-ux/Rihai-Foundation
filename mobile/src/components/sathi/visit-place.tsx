@@ -12,6 +12,7 @@ import { visitDayLabel, visitHours, visitSlotLabel } from "@/utils/visit-time";
 export function VisitPlace({ visit }: { visit: MyVisit }) {
   const t = useT();
   const { language } = useSession();
+  const { lat, lng } = visit;
   return (
     <View className="mb-4">
       <View className="mb-3 rounded-xl border border-line">
@@ -32,13 +33,15 @@ export function VisitPlace({ visit }: { visit: MyVisit }) {
           </View>
         ) : null}
       </View>
-      <Button
-        label={t.sathiVisit.openMaps}
-        icon="map"
-        variant="inverse"
-        className="border border-ink"
-        onPress={() => void openInMaps(visit.lat, visit.lng)}
-      />
+      {lat !== null && lng !== null ? (
+        <Button
+          label={t.sathiVisit.openMaps}
+          icon="map"
+          variant="inverse"
+          className="border border-ink"
+          onPress={() => void openInMaps(lat, lng)}
+        />
+      ) : null}
     </View>
   );
 }

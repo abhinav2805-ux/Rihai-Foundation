@@ -5,6 +5,7 @@ import { Arrive } from "@/components/sathi/arrive";
 import { CannotGo } from "@/components/sathi/cannot-go";
 import { CodeEntry } from "@/components/sathi/code-entry";
 import { OnTheWay } from "@/components/sathi/on-the-way";
+import { VisitWork } from "@/components/sathi/visit-work";
 import { Button } from "@/components/ui/button";
 import { ErrorText, Notice } from "@/components/ui/display";
 import { useSession } from "@/context/session";
@@ -34,7 +35,7 @@ export function VisitJourney({ visit, onChanged, onReleased }: { visit: MyVisit;
 
   if (visit.status === "On hold") return <Notice icon="pause" text={t.sathiVisit.onHold} boxed />;
   if (visit.status === "Arrived") {
-    if (visit.codeVerified) return <Notice icon="check-circle" text={t.sathiVisit.codeRight} boxed />;
+    if (visit.codeVerified) return <VisitWork visit={visit} onDone={onChanged} />;
     return <CodeEntry visitId={visit.id} onVerified={onChanged} />;
   }
   if (visit.status === "On the way") {
@@ -46,6 +47,7 @@ export function VisitJourney({ visit, onChanged, onReleased }: { visit: MyVisit;
       </View>
     );
   }
+  if (visit.status === "Done") return <Notice icon="check-circle" text={t.sathiVisit.thanks} boxed />;
   if (visit.status !== "Accepted") return <Notice icon="info" text={t.sathiVisit.gone} boxed />;
 
   const early = new Date(visit.leaveFrom).getTime() > Date.now();

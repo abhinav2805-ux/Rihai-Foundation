@@ -29,7 +29,7 @@ export function CaseVisitCard({ caseInfo }: { caseInfo: CaseDetail["caseInfo"] }
 
   if (isLoading) return null;
   if (error && !visit) return <ErrorText message={t.family.visitLoadFailed} />;
-  const canAsk = caseInfo.appStatus !== "closed" && (!visit || visit.askAgain);
+  const canAsk = caseInfo.appStatus !== "closed" && (!visit || visit.askAgain || visit.status === "Done");
 
   return (
     <View className="mb-4 gap-3">

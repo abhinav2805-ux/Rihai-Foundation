@@ -129,6 +129,9 @@ export function VisitFamily({ visit, onChanged }: { visit: HomeVisit; onChanged:
       {verified && visit.status === "Arrived" ? (
         <View className="mt-4">
           <Notice icon="check-circle" text={t.family.visitCodeRight} boxed />
+          {visit.caseId ? null : (
+            <Button label={t.family.submitCase} trailingIcon="arrow-right" onPress={() => router.push("/new-case")} className="mt-4" />
+          )}
         </View>
       ) : null}
       {canCancel ? (

@@ -1,4 +1,6 @@
 import { apiRequest } from "@/services/api";
+import { appendFiles } from "@/services/files";
+import type { Attachment } from "@/types";
 
 export type Point = { lat: number; lng: number };
 
@@ -26,8 +28,9 @@ export type MyVisit = {
   slotEnd: string;
   address: string | null;
   landmark: string | null;
-  lat: number;
-  lng: number;
+  /** The place is gone once the visit is over. */
+  lat: number | null;
+  lng: number | null;
   /** Hidden on a sensitive matter. */
   familyName: string | null;
   leaveFrom: string;
@@ -84,4 +87,39 @@ export type CodeCheck = { verified: boolean; state?: "valid" | "expired" | "lock
 
 export function checkVisitCode(id: string, code: string) {
   return apiRequest<CodeCheck>(`${path(id)}/code`, { method: "POST", body: { code } });
+}
+
+export type VisitDetails = {
+  policeStation: string;
+  firNumber: string;
+  sections: string;
+  courtName: string;
+  courtCaseNo: string;
+  cnrNumber: string;
+  nextDate: string;
+  description: string;
+};
+
+export type VisitPapers = {
+  /** Only the files this Seva Sathi added. */
+  documents: { id: string; name: string; type: string; time: string }[];
+  details: { state: string; district: string } & { [K in keyof VisitDetails]: string | null };
+};
+
+export function getVisitPapers(id: string) {
+  return apiRequest<VisitPapers>(`${path(id)}/papers`);
+}
+
+export async function addVisitPapers(id: string, files: Attachment[]) {
+  const form = new FormData();
+  await appendFiles(form, "files", files);
+  return apiRequest<VisitPapers>(`${path(id)}/papers`, { method: "POST", body: form });
+}
+
+export function saveVisitDetails(id: string, details: Partial<VisitDetails>) {
+  return apiRequest<VisitPapers>(`${path(id)}/details`, { method: "PATCH", body: details });
+}
+
+export function finishVisit(id: string, reason?: string) {
+  return apiRequest<MyVisit>(`${path(id)}/finish`, { method: "POST", body: { reason } });
 }
