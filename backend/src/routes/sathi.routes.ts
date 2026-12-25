@@ -13,6 +13,7 @@ router.get("/:id", c.detail);
 router.post("/:id/leave", c.leave);
 router.post("/:id/position", c.position);
 router.post("/:id/arrive", c.arrive);
+router.post("/:id/code", c.code);
 router.post("/:id/cannot-go", c.cannotGo);
 router.post("/:id/help", c.help);
 router.post("/:id/offer", c.offer);

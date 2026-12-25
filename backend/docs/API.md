@@ -294,12 +294,17 @@ Returns: `{visit}`, the same fields as "One visit", or `{visit: null}`.
 ### One visit
 `GET /api/visits/{{visitId}}` · login: Family · success 200
 
-Returns: `{id, caseId, status, askAgain, slotStart, slotEnd, house, area, landmark, pinCode, address, sathiName, holdReason, familyLat, familyLng, steps, position, code}`. `caseId` is null until the matter is registered. `askAgain` is true when the visit was cancelled, or its time passed with nobody chosen. `position` is `{lat, lng, at}` only while the Seva Sathi is on the way. `code` is given to the family alone, only after arrival. Nobody receives a phone number.
+Returns: `{id, caseId, status, askAgain, slotStart, slotEnd, house, area, landmark, pinCode, address, sathiName, holdReason, familyLat, familyLng, steps, position, code, codeState}`. `caseId` is null until the matter is registered. `askAgain` is true when the visit was cancelled, or its time passed with nobody chosen. `position` is `{lat, lng, at}` only while the Seva Sathi is on the way. `code` is given to the family alone, only after arrival; `codeState` is `valid`, `expired` or `locked`. Nobody receives a phone number.
 
 ### Cancel a visit
 `POST /api/visits/{{visitId}}/cancel` · login: Family · success 200
 
 JSON: `{reason}`. Allowed until the Seva Sathi is on the way. A registered matter stays registered.
+
+### A new code
+`POST /api/visits/{{visitId}}/new-code` · login: Family · success 200
+
+Returns `{made: true}`. Only while the Seva Sathi is at the door and the code is not yet verified. The old code stops working.
 
 ### Ask for a visit on a matter that already exists
 `POST /api/cases/{{caseId}}/visit` · login: Family · success 201
@@ -855,6 +860,11 @@ Returns: `{id, caseId, status, slotStart, slotEnd, address, landmark, lat, lng, 
 `POST /api/member/visits/{{visitId}}/position` with `lat`, `lng` · every 10 seconds, only on the way. Only the latest is kept.
 
 `POST /api/member/visits/{{visitId}}/arrive` with `lat`, `lng`, optional `reason` · Returns `{arrived, metres}`. Further than 150 m without a reason: `arrived` is false and nothing changes. Arriving makes the family's code.
+
+### Check the family's code
+`POST /api/member/visits/{{visitId}}/code` · login: Seva Sathi · success 200
+
+JSON: `{code}` (6 digits). Returns `{verified: true}`, or `{verified: false, state, triesLeft}` with `state` `valid`, `locked` (5 wrong tries) or `expired` (15 minutes). No reply ever holds the code.
 
 ### Cannot go, or need help
 `POST /api/member/visits/{{visitId}}/cannot-go` with `{reason}` · until arrival. The visit goes back to the list.

@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import * as schema from "../validators/schemas";
 import * as nearbyVisits from "../services/visit-nearby.service";
+import { checkCode } from "../services/visit-code.service";
 import * as journey from "../services/visit-journey.service";
 import { session } from "../middleware/auth";
 
@@ -45,4 +46,8 @@ export async function cannotGo(req: Request, res: Response) {
 
 export async function help(req: Request, res: Response) {
   res.json(await journey.askForHelp(session(req), visitId(req), schema.visitAlert.parse(req.body ?? {})));
+}
+
+export async function code(req: Request, res: Response) {
+  res.json(await checkCode(session(req), visitId(req), schema.visitCode.parse(req.body).code));
 }

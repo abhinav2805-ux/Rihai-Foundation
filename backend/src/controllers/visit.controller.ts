@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import * as schema from "../validators/schemas";
+import { newCodeForFamily } from "../services/visit-code.service";
 import * as visits from "../services/visit.service";
 import { session } from "../middleware/auth";
 
@@ -34,4 +35,8 @@ export async function detail(req: Request, res: Response) {
 export async function cancel(req: Request, res: Response) {
   const { reason } = schema.visitReason.parse(req.body);
   res.json(await visits.cancelVisit(accountId(req), visitId(req), reason));
+}
+
+export async function newCode(req: Request, res: Response) {
+  res.json(await newCodeForFamily(accountId(req), visitId(req)));
 }

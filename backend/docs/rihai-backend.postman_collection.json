@@ -993,6 +993,16 @@
      }
     },
     {
+     "name": "New code",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/visits/{{visitId}}/new-code", "host": ["{{baseUrl}}"], "path": ["visits", "{{visitId}}", "new-code"] },
+      "header": [],
+      "description": "Only while the Seva Sathi is at the door.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{familyToken}}", "type": "string" }] }
+     }
+    },
+    {
      "name": "Ask for a visit on a matter",
      "request": {
       "method": "POST",
@@ -3100,6 +3110,17 @@
       "description": "Returns `{arrived, metres}`. `reason` accepts an arrival further than 150 m.",
       "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
       "body": { "mode": "raw", "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67\n}" }
+     }
+    },
+    {
+     "name": "Check the family's code",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/code", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "code"] },
+      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "description": "`{verified}`, with `state` and `triesLeft` when wrong. Never the code.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
+      "body": { "mode": "raw", "raw": "{\n  \"code\": \"123456\"\n}" }
      }
     },
     {

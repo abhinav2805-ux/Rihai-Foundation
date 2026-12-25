@@ -12,10 +12,11 @@ export type LockedVisit = {
   status: VisitStatus;
   slot_start: Date | null;
   volunteer_account_id: string | null;
+  code_verified_at: Date | null;
   family_id: string;
 };
 
-const LOCKED = `select v.id, v.case_id, v.status, v.slot_start, v.volunteer_account_id,
+const LOCKED = `select v.id, v.case_id, v.status, v.slot_start, v.volunteer_account_id, v.code_verified_at,
     coalesce(c.client_account_id, v.family_account_id) as family_id
   from visits v left join cases c on c.id = v.case_id`;
 

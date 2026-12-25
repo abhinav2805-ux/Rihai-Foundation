@@ -1,4 +1,4 @@
-import { one, transaction } from "../config/db";
+import { one, transaction, type Db } from "../config/db";
 import { VISIT } from "../config/visit";
 import { listOpenSlots, visitCodeState, visitExpired, type VisitStatus } from "../rules/visit";
 import { conflict, forbidden, notFoundError } from "../utils/errors";
@@ -77,10 +77,8 @@ function stepsOf(visit: VisitRow) {
 /** The code is for the family alone. The team sees the same page without it. */
 function visitView(visit: VisitRow, viewer: "family" | "staff") {
   const moving = visit.status === "On the way" && visit.lat !== null && visit.lng !== null;
-  const code =
-    viewer === "family" && visit.status === "Arrived" && visitCodeState(visit.code_expires_at, visit.wrong_tries ?? 0, new Date()) === "valid"
-      ? visit.code
-      : null;
+  const waitsForCode = viewer === "family" && visit.status === "Arrived" && !visit.code_verified_at;
+  const codeState = waitsForCode ? visitCodeState(visit.code_expires_at, visit.wrong_tries ?? 0, new Date()) : null;
   return {
     id: visit.id,
     caseId: visit.case_id,
@@ -99,7 +97,8 @@ function visitView(visit: VisitRow, viewer: "family" | "staff") {
     familyLng: visit.family_lng,
     steps: stepsOf(visit),
     position: moving ? { lat: visit.lat, lng: visit.lng, at: visit.position_at } : null,
-    code,
+    code: codeState === "valid" ? visit.code : null,
+    codeState,
   };
 }
 
@@ -148,14 +147,19 @@ export async function requestEarlyVisit(accountId: string, input: VisitInput) {
   });
 }
 
+/** Locks a visit only for the family it belongs to. */
+export async function lockOwnVisit(db: Db, accountId: string, visitId: string) {
+  const own = await db.query(`select 1 from visits v left join cases c on c.id = v.case_id where v.id = $2 and ${OWN_VISIT}`, [
+    accountId,
+    visitId,
+  ]);
+  if (!own.rowCount) throw notFoundError("Visit not found");
+  return lockVisit(db, visitId);
+}
+
 export async function cancelVisit(accountId: string, visitId: string, reason: string) {
   return transaction(accountId, async (db) => {
-    const own = await db.query(`select 1 from visits v left join cases c on c.id = v.case_id where v.id = $2 and ${OWN_VISIT}`, [
-      accountId,
-      visitId,
-    ]);
-    if (!own.rowCount) throw notFoundError("Visit not found");
-    const visit = await lockVisit(db, visitId);
+    const visit = await lockOwnVisit(db, accountId, visitId);
     assertChange(visit, "Cancelled", "family");
     await cancelVisitIn(db, visit, reason, "family");
     return { status: "Cancelled" as const };

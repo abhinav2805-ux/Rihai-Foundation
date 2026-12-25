@@ -130,6 +130,7 @@ export const visitArrive = z.object({
   reason: optionalText(300),
 });
 export const visitAlert = z.object({ lat: z.preprocess(blank, position.lat.optional()), lng: z.preprocess(blank, position.lng.optional()) });
+export const visitCode = z.object({ code: z.coerce.string().trim().regex(/^[0-9]{6}$/, "Enter the 6-digit code") });
 export const visitReason = z.object({ reason: text(500) });
 export const newCase = z.object(caseFields);
 export const adminNewCase = z.object({ ...caseFields, name, phone, leadId: z.preprocess(blank, uuid.optional()) });

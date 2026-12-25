@@ -22,6 +22,7 @@ router.post("/visits", client, visits.create);
 router.get("/visits/current", client, visits.current);
 router.get("/visits/:id", client, visits.detail);
 router.post("/visits/:id/cancel", client, visits.cancel);
+router.post("/visits/:id/new-code", client, visits.newCode);
 router.get("/cases", client, cases.list);
 router.post("/cases", client, manyFiles("documents"), cases.create);
 router.post("/cases/:ref/visit", client, visits.createForCase);
