@@ -1,14 +1,16 @@
 import { useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
-import { FlatList, RefreshControl, View } from "react-native";
+import { useCallback, useState } from "react";
+import { View } from "react-native";
 
 import { confirmAction } from "@/components/team/confirm";
+import { FilterSlot } from "@/components/team/list-filters";
 import { paymentStatusLabel } from "@/components/team/labels";
+import { TeamPagedScreen } from "@/components/team/paged-screen";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
-import { EmptyState, ListState } from "@/components/ui/display";
 import { SelectField, TextField } from "@/components/ui/fields";
-import { BackHeader, Screen } from "@/components/ui/screen";
+import { BackHeader } from "@/components/ui/screen";
+import { useHomeStamp } from "@/hooks/use-home-stamp";
 import { usePagedList } from "@/hooks/use-paged-list";
 import { useSubmit } from "@/hooks/use-submit";
 import { errorText, useT } from "@/i18n";
@@ -19,38 +21,35 @@ const STATUSES = ["pending", "verified", "failed", "refunded"];
 
 export default function TeamDonations() {
   const t = useT();
-  const params = useLocalSearchParams<{ status?: string }>();
+  const params = useLocalSearchParams<{ status?: string; stamp?: string }>();
   const [status, setStatus] = useState(params.status ?? "pending");
-  useEffect(() => {
-    if (params.status) setStatus(params.status);
-  }, [params.status]);
+  useHomeStamp(params.stamp, () => {
+    setStatus(params.status ?? "");
+  });
   const load = useCallback((page: number, limit: number) => listTeamPayments({ page, limit, status: status || undefined }), [status]);
   const list = usePagedList(load, status);
 
   return (
-    <Screen header={<BackHeader />} wide list>
-      <SelectField
-        label={t.team.filterStatus}
-        value={status}
-        placeholder={t.team.all}
-        options={[{ value: "", label: t.team.all }, ...STATUSES.map((value) => ({ value, label: paymentStatusLabel(t, value) }))]}
-        onChange={setStatus}
-      />
-      <ListState
-        isLoading={list.isLoading && list.items.length === 0}
-        error={list.error ? errorText(t, list.error) : null}
-        onRetry={list.reload}
-      >
-        <FlatList
-          data={list.items}
-          keyExtractor={(item) => item.id}
-          onEndReached={list.loadMore}
-          refreshControl={<RefreshControl refreshing={list.refreshing} onRefresh={list.reload} />}
-          ListEmptyComponent={<EmptyState icon="heart" title={t.team.donations} message={t.team.emptyList} />}
-          renderItem={({ item }) => <DonationCard item={item} onSaved={list.reload} />}
-        />
-      </ListState>
-    </Screen>
+    <TeamPagedScreen
+      title={t.team.donations}
+      emptyIcon="heart"
+      header={<BackHeader />}
+      activeCount={status ? 1 : 0}
+      onClear={() => setStatus("")}
+      filters={
+        <FilterSlot>
+          <SelectField
+            label={t.team.filterStatus}
+            value={status}
+            placeholder={t.team.all}
+            options={[{ value: "", label: t.team.all }, ...STATUSES.map((value) => ({ value, label: paymentStatusLabel(t, value) }))]}
+            onChange={setStatus}
+          />
+        </FilterSlot>
+      }
+      list={list}
+      renderItem={(item) => <DonationCard item={item} onSaved={list.refreshQuiet} />}
+    />
   );
 }
 

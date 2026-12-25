@@ -1,5 +1,5 @@
-import { router, type Href } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { router, useFocusEffect, type Href } from "expo-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 
 import { AppText } from "@/components/ui/app-text";
@@ -24,17 +24,43 @@ export default function TeamHome() {
   const [stats, setStats] = useState<TeamStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
-  const reload = useCallback(() => {
-    setIsLoading(true);
+  const request = useRef(0);
+  const statsRef = useRef(stats);
+  statsRef.current = stats;
+  const seen = useRef(false);
+
+  const reload = useCallback((quiet = false) => {
+    const id = ++request.current;
+    if (!quiet) setIsLoading(true);
     setError(null);
     getTeamStats()
-      .then(setStats)
-      .catch(setError)
-      .finally(() => setIsLoading(false));
+      .then((next) => {
+        if (id !== request.current) return;
+        setStats(next);
+      })
+      .catch((cause) => {
+        if (id !== request.current) return;
+        if (!statsRef.current) setError(cause);
+      })
+      .finally(() => {
+        if (id === request.current) setIsLoading(false);
+      });
   }, []);
+
   useEffect(() => {
     reload();
   }, [reload]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!seen.current) {
+        seen.current = true;
+        return;
+      }
+      reload(true);
+    }, [reload])
+  );
+
   const districts = useMemo(() => {
     const q = search.trim().toLowerCase();
     return (stats?.districts ?? []).filter(
@@ -57,7 +83,7 @@ export default function TeamHome() {
       <AppText size="title" className="mt-2" accessibilityRole="header">
         {t.team.homeTitle}
       </AppText>
-      <ListState isLoading={isLoading} error={error ? errorText(t, error) : null} onRetry={reload}>
+      <ListState isLoading={isLoading && !stats} error={error && !stats ? errorText(t, error) : null} onRetry={() => reload()}>
         <View className="mt-4 flex-row flex-wrap gap-3">
           {[
             [t.team.matters, count(totals?.cases)],
@@ -81,7 +107,7 @@ export default function TeamHome() {
               icon="alert-circle"
               title={row.label}
               trailing={<AppText weight="semibold">{row.value}</AppText>}
-              onPress={() => router.push(row.href as Href)}
+              onPress={() => router.push(`${row.href}&stamp=${Date.now()}` as Href)}
             />
           ))}
         </View>

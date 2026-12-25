@@ -1,21 +1,23 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { FlatList, Pressable, RefreshControl, View } from "react-native";
+import { Pressable, View } from "react-native";
 
+import { FilterSlot } from "@/components/team/list-filters";
 import { statusLabel } from "@/components/team/labels";
+import { TeamPagedScreen } from "@/components/team/paged-screen";
 import { LocationFields } from "@/components/location-fields";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
-import { EmptyState, ListState } from "@/components/ui/display";
-import { SelectField, TextField } from "@/components/ui/fields";
-import { Screen } from "@/components/ui/screen";
+import { SelectField } from "@/components/ui/fields";
 import { CheckboxRow } from "@/components/ui/selection";
+import { useHomeStamp } from "@/hooks/use-home-stamp";
 import { usePagedList } from "@/hooks/use-paged-list";
-import { errorText, useT } from "@/i18n";
+import { useT } from "@/i18n";
 import { listTeamCases } from "@/services/team";
 import type { TeamCaseRow } from "@/types/team";
 
 const STATUSES = ["New", "Under review", "Advocate assigned", "In progress", "Hearing scheduled", "Bail granted", "Closed", "Declined"];
+const MISSING = ["advocate", "volunteer", "trainee"] as const;
 
 function Mark({ label, on }: { label: string; on: boolean }) {
   const t = useT();
@@ -28,10 +30,11 @@ function Mark({ label, on }: { label: string; on: boolean }) {
 
 export default function TeamCases() {
   const t = useT();
-  const params = useLocalSearchParams<{ status?: string; missing?: string }>();
+  const params = useLocalSearchParams<{ status?: string; missing?: string; stamp?: string }>();
   const [search, setSearch] = useState("");
   const [q, setQ] = useState("");
   const [status, setStatus] = useState(params.status ?? "");
+  const [missing, setMissing] = useState(MISSING.includes(params.missing as (typeof MISSING)[number]) ? (params.missing as string) : "");
   const [state, setState] = useState("");
   const [district, setDistrict] = useState("");
   const [unassigned, setUnassigned] = useState(false);
@@ -39,11 +42,17 @@ export default function TeamCases() {
     const timer = setTimeout(() => setQ(search.trim()), 300);
     return () => clearTimeout(timer);
   }, [search]);
-  useEffect(() => {
-    if (params.status) setStatus(params.status);
-  }, [params.status]);
+  useHomeStamp(params.stamp, () => {
+    setSearch("");
+    setQ("");
+    setStatus(params.status ?? "");
+    setMissing(MISSING.includes(params.missing as (typeof MISSING)[number]) ? (params.missing as string) : "");
+    setState("");
+    setDistrict("");
+    setUnassigned(false);
+  });
 
-  const resetKey = `${q}|${status}|${state}|${district}|${unassigned}|${params.missing ?? ""}`;
+  const resetKey = `${q}|${status}|${state}|${district}|${unassigned}|${missing}`;
   const load = useCallback(
     (page: number, limit: number) =>
       listTeamCases({
@@ -54,40 +63,63 @@ export default function TeamCases() {
         state: state || undefined,
         district: district || undefined,
         unassigned: unassigned || undefined,
-        missing: params.missing,
+        missing: missing || undefined,
       }),
-    [district, params.missing, q, state, status, unassigned]
+    [district, missing, q, state, status, unassigned]
   );
   const list = usePagedList(load, resetKey);
+  const activeCount = [status, state, district, missing, unassigned].filter(Boolean).length;
 
   return (
-    <Screen tabbed wide list>
-      <Button label={t.team.newMatter} onPress={() => router.push("/team/case/new")} />
-      <TextField label={t.team.search} value={search} onChangeText={setSearch} />
-      <SelectField
-        label={t.team.filterStatus}
-        value={status}
-        placeholder={t.team.all}
-        options={[{ value: "", label: t.team.all }, ...STATUSES.map((value) => ({ value, label: statusLabel(t, value) }))]}
-        onChange={setStatus}
-      />
-      <LocationFields state={state} district={district} onChange={(next) => { setState(next.state); setDistrict(next.district); }} />
-      <CheckboxRow checked={unassigned} onToggle={() => setUnassigned(!unassigned)} label={t.team.unassigned} />
-      <ListState
-        isLoading={list.isLoading && list.items.length === 0}
-        error={list.error ? errorText(t, list.error) : null}
-        onRetry={list.reload}
-      >
-        <FlatList
-          data={list.items}
-          keyExtractor={(item) => item.id}
-          onEndReached={list.loadMore}
-          refreshControl={<RefreshControl refreshing={list.refreshing} onRefresh={list.reload} />}
-          ListEmptyComponent={<EmptyState icon="folder" title={t.team.tabCases} message={t.team.emptyList} />}
-          renderItem={({ item }) => <CaseRow item={item} />}
-        />
-      </ListState>
-    </Screen>
+    <TeamPagedScreen
+      title={t.team.tabCases}
+      emptyIcon="folder"
+      tabbed
+      top={<Button label={t.team.newMatter} onPress={() => router.push("/team/case/new")} />}
+      search={search}
+      onSearch={setSearch}
+      activeCount={activeCount}
+      onClear={() => {
+        setStatus("");
+        setMissing("");
+        setState("");
+        setDistrict("");
+        setUnassigned(false);
+      }}
+      filters={
+        <>
+          <FilterSlot>
+            <SelectField
+              label={t.team.filterStatus}
+              value={status}
+              placeholder={t.team.all}
+              options={[{ value: "", label: t.team.all }, ...STATUSES.map((value) => ({ value, label: statusLabel(t, value) }))]}
+              onChange={setStatus}
+            />
+          </FilterSlot>
+          <FilterSlot>
+            <SelectField
+              label={t.team.filterMissing}
+              value={missing}
+              placeholder={t.team.all}
+              options={[
+                { value: "", label: t.team.all },
+                { value: "volunteer", label: t.team.markSathi },
+                { value: "trainee", label: t.team.markIntern },
+                { value: "advocate", label: t.team.markAdvocate },
+              ]}
+              onChange={setMissing}
+            />
+          </FilterSlot>
+          <LocationFields optional state={state} district={district} onChange={(next) => { setState(next.state); setDistrict(next.district); }} />
+          <FilterSlot>
+            <CheckboxRow checked={unassigned} onToggle={() => setUnassigned(!unassigned)} label={t.team.unassigned} />
+          </FilterSlot>
+        </>
+      }
+      list={list}
+      renderItem={(item) => <CaseRow item={item} />}
+    />
   );
 }
 

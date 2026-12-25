@@ -1,17 +1,18 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { FlatList, Pressable, RefreshControl } from "react-native";
+import { Pressable } from "react-native";
 
+import { FilterSlot } from "@/components/team/list-filters";
 import { leadStatusLabel, leadWantsLabel } from "@/components/team/labels";
+import { TeamPagedScreen } from "@/components/team/paged-screen";
 import { LocationFields } from "@/components/location-fields";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
-import { EmptyState, ListState } from "@/components/ui/display";
-import { SelectField, TextField } from "@/components/ui/fields";
-import { Screen } from "@/components/ui/screen";
+import { SelectField } from "@/components/ui/fields";
 import { CheckboxRow } from "@/components/ui/selection";
+import { useHomeStamp } from "@/hooks/use-home-stamp";
 import { usePagedList } from "@/hooks/use-paged-list";
-import { errorText, useT } from "@/i18n";
+import { useT } from "@/i18n";
 import { listTeamLeads } from "@/services/team";
 import type { TeamLeadRow } from "@/types/team";
 
@@ -20,7 +21,7 @@ const WANTS = ["legal_help", "advocate", "volunteer", "trainee", "contact", "oth
 
 export default function TeamEnquiries() {
   const t = useT();
-  const params = useLocalSearchParams<{ due?: string }>();
+  const params = useLocalSearchParams<{ due?: string; stamp?: string }>();
   const [search, setSearch] = useState("");
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
@@ -32,9 +33,15 @@ export default function TeamEnquiries() {
     const timer = setTimeout(() => setQ(search.trim()), 300);
     return () => clearTimeout(timer);
   }, [search]);
-  useEffect(() => {
-    if (params.due === "true") setDue(true);
-  }, [params.due]);
+  useHomeStamp(params.stamp, () => {
+    setSearch("");
+    setQ("");
+    setStatus("");
+    setWants("");
+    setState("");
+    setDistrict("");
+    setDue(params.due === "true");
+  });
 
   const resetKey = `${q}|${status}|${wants}|${state}|${district}|${due}`;
   const load = useCallback(
@@ -52,42 +59,53 @@ export default function TeamEnquiries() {
     [district, due, q, state, status, wants]
   );
   const list = usePagedList(load, resetKey);
+  const activeCount = [status, wants, state, district, due].filter(Boolean).length;
 
   return (
-    <Screen tabbed wide list>
-      <Button label={t.team.addEnquiry} onPress={() => router.push("/team/enquiry/new")} />
-      <TextField label={t.team.search} value={search} onChangeText={setSearch} />
-      <SelectField
-        label={t.team.filterStatus}
-        value={status}
-        placeholder={t.team.all}
-        options={[{ value: "", label: t.team.all }, ...STATUSES.map((value) => ({ value, label: leadStatusLabel(t, value) }))]}
-        onChange={setStatus}
-      />
-      <SelectField
-        label={t.team.filterPurpose}
-        value={wants}
-        placeholder={t.team.all}
-        options={[{ value: "", label: t.team.all }, ...WANTS.map((value) => ({ value, label: leadWantsLabel(t, value) }))]}
-        onChange={setWants}
-      />
-      <LocationFields state={state} district={district} onChange={(next) => { setState(next.state); setDistrict(next.district); }} />
-      <CheckboxRow checked={due} onToggle={() => setDue(!due)} label={t.team.followUpDue} />
-      <ListState
-        isLoading={list.isLoading && list.items.length === 0}
-        error={list.error ? errorText(t, list.error) : null}
-        onRetry={list.reload}
-      >
-        <FlatList
-          data={list.items}
-          keyExtractor={(item) => item.id}
-          onEndReached={list.loadMore}
-          refreshControl={<RefreshControl refreshing={list.refreshing} onRefresh={list.reload} />}
-          ListEmptyComponent={<EmptyState icon="inbox" title={t.team.tabEnquiries} message={t.team.emptyList} />}
-          renderItem={({ item }) => <LeadRow item={item} />}
-        />
-      </ListState>
-    </Screen>
+    <TeamPagedScreen
+      title={t.team.tabEnquiries}
+      emptyIcon="inbox"
+      tabbed
+      top={<Button label={t.team.addEnquiry} onPress={() => router.push("/team/enquiry/new")} />}
+      search={search}
+      onSearch={setSearch}
+      activeCount={activeCount}
+      onClear={() => {
+        setStatus("");
+        setWants("");
+        setState("");
+        setDistrict("");
+        setDue(false);
+      }}
+      filters={
+        <>
+          <FilterSlot>
+            <SelectField
+              label={t.team.filterStatus}
+              value={status}
+              placeholder={t.team.all}
+              options={[{ value: "", label: t.team.all }, ...STATUSES.map((value) => ({ value, label: leadStatusLabel(t, value) }))]}
+              onChange={setStatus}
+            />
+          </FilterSlot>
+          <FilterSlot>
+            <SelectField
+              label={t.team.filterPurpose}
+              value={wants}
+              placeholder={t.team.all}
+              options={[{ value: "", label: t.team.all }, ...WANTS.map((value) => ({ value, label: leadWantsLabel(t, value) }))]}
+              onChange={setWants}
+            />
+          </FilterSlot>
+          <LocationFields optional state={state} district={district} onChange={(next) => { setState(next.state); setDistrict(next.district); }} />
+          <FilterSlot>
+            <CheckboxRow checked={due} onToggle={() => setDue(!due)} label={t.team.followUpDue} />
+          </FilterSlot>
+        </>
+      }
+      list={list}
+      renderItem={(item) => <LeadRow item={item} />}
+    />
   );
 }
 
