@@ -1,5 +1,5 @@
 import type { Messages } from "@/i18n";
-import type { CaseVisit } from "@/services/visits";
+import type { HomeVisit } from "@/services/visits";
 
 export function visitStepLabel(t: Messages, key: string) {
   const labels: Record<string, string> = {
@@ -15,10 +15,16 @@ export function visitStepLabel(t: Messages, key: string) {
 }
 
 /** The last thing that happened, in one line. "Looking for a Seva Sathi" counts as happening now. */
-export function visitNow(t: Messages, visit: CaseVisit) {
-  if (visit.status === "Cancelled") return t.family.visitCancelled;
-  if (visit.status === "On hold") return t.family.visitOnHold;
-  if (visit.askAgain) return t.family.visitNobody;
+export function visitNow(t: Messages, visit: HomeVisit) {
+  const stopped =
+    visit.status === "Cancelled"
+      ? t.family.visitCancelled
+      : visit.status === "On hold"
+        ? t.family.visitOnHold
+        : visit.askAgain
+          ? t.family.visitNobody
+          : null;
+  if (stopped) return visit.caseId ? `${stopped} ${t.family.visitMatterSafe}` : stopped;
   const searching = visit.steps.find((step) => step.key === "searching");
   const step = searching ?? visit.steps.filter((item) => item.done).at(-1);
   return step ? visitStepLabel(t, step.key) : t.family.visitCard;

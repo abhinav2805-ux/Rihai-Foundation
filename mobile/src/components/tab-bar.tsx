@@ -1,5 +1,4 @@
 import { Feather } from "@expo/vector-icons";
-import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -21,9 +20,11 @@ type TabBarProps = {
   state: { index: number; routes: { key: string; name: string }[] };
   navigateToTab: (routeKey: string) => void;
   items?: Record<string, TabItem>;
+  /** The family tabs open the new-matter choice above the tabs instead of switching to it. */
+  onNewCase?: () => void;
 };
 
-export function TabBar({ state, navigateToTab, items }: TabBarProps) {
+export function TabBar({ state, navigateToTab, items, onNewCase }: TabBarProps) {
   const insets = useSafeAreaInsets();
   const t = useT();
 
@@ -46,8 +47,7 @@ export function TabBar({ state, navigateToTab, items }: TabBarProps) {
             accessibilityState={{ selected: active }}
             accessibilityLabel={label}
             onPress={() => {
-              // The case form is full screen, so it opens above the tabs.
-              if (!items && route.name === "new") router.push("/new-case");
+              if (onNewCase && route.name === "new") onNewCase();
               else navigateToTab(route.key);
             }}
             className="min-h-[56px] flex-1 items-center justify-center pt-2 active:opacity-60"

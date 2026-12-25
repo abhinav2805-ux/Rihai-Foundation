@@ -4,14 +4,17 @@ import { Pressable, View } from "react-native";
 
 import { CaseCard } from "@/components/case-card";
 import { Logo } from "@/components/logo";
+import { VisitCard } from "@/components/visit-card";
 import { AppText } from "@/components/ui/app-text";
 import { Button, TextButton } from "@/components/ui/button";
-import { EmptyState, ListRow, ListState } from "@/components/ui/display";
+import { EmptyState, ErrorText, ListRow, ListState } from "@/components/ui/display";
 import { Screen } from "@/components/ui/screen";
+import { useStartNewCase } from "@/context/new-case-start";
 import { useSession } from "@/context/session";
 import { useRemoteList } from "@/hooks/use-remote-list";
 import { useT } from "@/i18n";
 import { listCases } from "@/services/cases";
+import { getEarlyVisit } from "@/services/visits";
 import { colors } from "@/theme/colors";
 import { firstName } from "@/utils/format";
 
@@ -36,12 +39,19 @@ function HeaderIcon({ icon, label, href }: { icon: "bell" | "user"; label: strin
   );
 }
 
+async function loadEarlyVisit() {
+  const visit = await getEarlyVisit();
+  return visit ? [visit] : [];
+}
+
 /** CL-02 */
 export default function Home() {
   const { session } = useSession();
   const t = useT();
   const profile = session?.profile;
+  const startNewCase = useStartNewCase();
   const { items, isLoading, error, reload } = useRemoteList(listCases);
+  const earlyVisit = useRemoteList(loadEarlyVisit);
 
   return (
     <Screen
@@ -81,10 +91,17 @@ export default function Home() {
           label={t.family.submitCase}
           variant="inverse"
           trailingIcon="arrow-right"
-          onPress={() => router.push("/new-case")}
+          onPress={startNewCase}
           className="mt-4"
         />
       </View>
+
+      {earlyVisit.items.map((visit) => (
+        <View key={visit.id} className="mt-5">
+          <VisitCard visit={visit} />
+        </View>
+      ))}
+      {earlyVisit.error ? <ErrorText message={t.family.visitLoadFailed} /> : null}
 
       <View className="mb-2 mt-5 flex-row items-center justify-between">
         <AppText size="heading">{t.family.myCasesTitle}</AppText>

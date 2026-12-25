@@ -7,8 +7,10 @@ export type VisitSlots = {
 
 export type VisitStep = { key: string; at: string | null; done: boolean };
 
-export type CaseVisit = {
+export type HomeVisit = {
   id: string;
+  /** Null until the matter is registered. */
+  caseId: string | null;
   status: string;
   /** The visit was cancelled, or its time passed with nobody chosen. */
   askAgain: boolean;
@@ -32,20 +34,36 @@ export function listVisitSlots() {
   return apiRequest<VisitSlots>("/visit-slots");
 }
 
-export function getCaseVisit(ref: string) {
-  return apiRequest<CaseVisit>(`/cases/${encodeURIComponent(ref)}/visit`);
+type VisitRequest = {
+  lat: number;
+  lng: number;
+  accuracy?: number;
+  house: string;
+  area: string;
+  landmark: string;
+  pinCode: string;
+  slotStart: string;
+};
+
+/** Asks for a visit for a matter, or before any matter is registered when `caseId` is null. */
+export function requestVisit(caseId: string | null, visit: VisitRequest) {
+  const path = caseId ? `/cases/${encodeURIComponent(caseId)}/visit` : "/visits";
+  return apiRequest<{ id: string }>(path, { method: "POST", body: visit });
 }
 
-export function cancelCaseVisit(ref: string, reason: string) {
-  return apiRequest<{ status: string }>(`/cases/${encodeURIComponent(ref)}/visit/cancel`, {
-    method: "POST",
-    body: { reason },
-  });
+export function getVisit(id: string) {
+  return apiRequest<HomeVisit>(`/visits/${encodeURIComponent(id)}`);
 }
 
-export function requestCaseVisit(
-  ref: string,
-  visit: { lat: number; lng: number; accuracy?: number; house: string; area: string; landmark: string; pinCode: string; slotStart: string }
-) {
-  return apiRequest<{ id: string }>(`/cases/${encodeURIComponent(ref)}/visit`, { method: "POST", body: visit });
+export function getCaseVisit(caseId: string) {
+  return apiRequest<HomeVisit>(`/cases/${encodeURIComponent(caseId)}/visit`);
+}
+
+/** The open visit asked for before a matter was registered. */
+export async function getEarlyVisit() {
+  return (await apiRequest<{ visit: HomeVisit | null }>("/visits/current")).visit;
+}
+
+export function cancelVisit(id: string, reason: string) {
+  return apiRequest<{ status: string }>(`/visits/${encodeURIComponent(id)}/cancel`, { method: "POST", body: { reason } });
 }

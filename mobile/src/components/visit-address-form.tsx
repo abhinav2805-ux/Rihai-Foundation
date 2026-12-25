@@ -21,7 +21,7 @@ export function VisitAddressForm({
   place: { state: string; district: string };
   initial: VisitDraft | null;
   withoutLabel: string;
-  onSave: (visit: VisitDraft) => Promise<void>;
+  onSave: (visit: VisitDraft) => Promise<void> | void;
   onWithout: () => Promise<void> | void;
 }) {
   const t = useT();

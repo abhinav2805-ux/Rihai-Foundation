@@ -2,15 +2,21 @@ import { Modal, Pressable, View } from "react-native";
 
 import { AppText } from "@/components/ui/app-text";
 import { Button, TextButton } from "@/components/ui/button";
+import { ErrorText } from "@/components/ui/display";
 import { useT } from "@/i18n";
 
+/** Asks, before the form, whether a Seva Sathi should visit. */
 export function VisitOffer({
   open,
+  busy,
+  error,
   onYes,
   onNo,
   onClose,
 }: {
   open: boolean;
+  busy: boolean;
+  error: string | null;
   onYes: () => void;
   onNo: () => void;
   onClose: () => void;
@@ -27,8 +33,9 @@ export function VisitOffer({
             <AppText size="small">{t.family.visitHelpMap}</AppText>
             <AppText size="small">{t.family.visitHelpCode}</AppText>
           </View>
-          <Button label={t.family.visitYes} onPress={onYes} className="mt-5" />
-          <Button label={t.family.visitNo} onPress={onNo} className="mt-2" />
+          <ErrorText message={error} />
+          <Button label={t.family.visitYes} onPress={onYes} loading={busy} className="mt-5" />
+          <Button label={t.family.visitNo} variant="inverse" onPress={onNo} className="mt-2 border border-ink" />
           <TextButton label={t.common.cancel} tone="muted" onPress={onClose} className="mt-2" />
         </Pressable>
       </Pressable>

@@ -12,7 +12,7 @@ import { useSession } from "@/context/session";
 import { useVisitAsk } from "@/context/visit-ask";
 import { errorText, useT } from "@/i18n";
 import { getCase } from "@/services/cases";
-import { cancelCaseVisit, type CaseVisit } from "@/services/visits";
+import { cancelVisit, type HomeVisit } from "@/services/visits";
 import { colors } from "@/theme/colors";
 import { visitNow, visitStepLabel } from "@/utils/visit-steps";
 import { SLOT_HOURS, visitDayLabel, visitSlotLabel } from "@/utils/visit-time";
@@ -25,9 +25,9 @@ function kmBetween(a: { lat: number; lng: number }, b: { lat: number; lng: numbe
   return Math.round(2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h))) * 2) / 2;
 }
 
-export function VisitFamily({ visit, caseRef, onChanged }: { visit: CaseVisit; caseRef: string; onChanged: () => void }) {
+export function VisitFamily({ visit, onChanged }: { visit: HomeVisit; onChanged: () => void }) {
   const t = useT();
-  const { language } = useSession();
+  const { language, session } = useSession();
   const { start } = useVisitAsk();
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -46,7 +46,7 @@ export function VisitFamily({ visit, caseRef, onChanged }: { visit: CaseVisit; c
     setBusy(true);
     setError(null);
     try {
-      await cancelCaseVisit(caseRef, reason);
+      await cancelVisit(visit.id, reason);
       onChanged();
     } catch (cause) {
       setError(errorText(t, cause));
@@ -58,12 +58,13 @@ export function VisitFamily({ visit, caseRef, onChanged }: { visit: CaseVisit; c
     setBusy(true);
     setError(null);
     try {
-      const { caseInfo } = await getCase(caseRef);
-      if (caseInfo.appStatus === "closed") {
+      const matter = visit.caseId ? (await getCase(visit.caseId)).caseInfo : null;
+      if (matter?.appStatus === "closed") {
         setError(t.errors.caseClosed);
       } else {
-        start(caseRef, caseInfo.state, caseInfo.district);
-        router.push({ pathname: "/case/ask-visit", params: { id: caseRef } });
+        const place = matter ?? session?.profile;
+        start(visit.caseId, place?.state ?? "", place?.district ?? "");
+        router.push("/visit/address");
       }
     } catch (cause) {
       setError(errorText(t, cause));
@@ -86,7 +87,7 @@ export function VisitFamily({ visit, caseRef, onChanged }: { visit: CaseVisit; c
       <AppText size="title" className="mb-4" accessibilityRole="header">
         {t.family.visitCard}
       </AppText>
-      {visit.status === "On hold" ? <Notice icon="pause" text={t.family.visitOnHold} boxed /> : null}
+      {visit.status === "On hold" ? <Notice icon="pause" text={visitNow(t, visit)} boxed /> : null}
       <View className="mb-2 rounded-xl border border-line">
         {visit.slotStart ? (
           <ListRow

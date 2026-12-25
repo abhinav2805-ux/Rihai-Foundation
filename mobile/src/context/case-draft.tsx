@@ -11,7 +11,6 @@ const emptyDraft: CaseDraft = {
   beneficiary: null,
   incident: null,
   documents: [],
-  visit: null,
 };
 
 type CaseDraftContextValue = {
@@ -32,18 +31,12 @@ export function CaseDraftProvider({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState(emptyDraft);
 
   useEffect(() => {
-    storage.get<CaseDraft & { visitCaseRef?: string | null; visitPlace?: unknown }>(draftKey).then((saved) => {
-      if (!saved) {
-        setIsLoading(false);
-        return;
+    storage.get<CaseDraft & Record<string, unknown>>(draftKey).then((saved) => {
+      if (saved) {
+        // Older versions kept a visit in the draft. A visit is now asked for before the form.
+        const { visit: _visit, visitCaseRef: _visitCaseRef, visitPlace: _visitPlace, ...rest } = saved;
+        setDraft({ ...emptyDraft, ...rest });
       }
-      // Old phones may still hold a visit meant for another matter. Drop it and keep the rest of the draft.
-      const leftover = "visitCaseRef" in saved || "visitPlace" in saved;
-      const next = { ...emptyDraft, ...saved, visit: leftover ? null : (saved.visit ?? null) };
-      delete (next as { visitCaseRef?: unknown }).visitCaseRef;
-      delete (next as { visitPlace?: unknown }).visitPlace;
-      setDraft(next);
-      if (leftover) void storage.set(draftKey, next);
       setIsLoading(false);
     });
   }, [draftKey]);

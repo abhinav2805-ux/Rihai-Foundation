@@ -5,7 +5,6 @@ import { View } from "react-native";
 
 import { AttachmentPicker } from "@/components/attachment-picker";
 import { CaseStep } from "@/components/case-step";
-import { VisitOffer } from "@/components/visit-offer";
 import { AppText } from "@/components/ui/app-text";
 import { Button, TextButton } from "@/components/ui/button";
 import { ErrorText, PageIntro, SectionLabel } from "@/components/ui/display";
@@ -39,7 +38,6 @@ export default function ReviewCase() {
   const caseTypeName = chosen ? (language === "hi" ? chosen.nameHi : chosen.nameEn) : "";
   const [files, setFiles] = useState<Attachment[]>(draft.documents ?? []);
   const [submitting, setSubmitting] = useState(false);
-  const [offerOpen, setOfferOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { applicant, beneficiary, incident } = draft;
   const forSelf = draft.beneficiaryKind === "myself";
@@ -54,8 +52,7 @@ export default function ReviewCase() {
     setError(null);
     try {
       await save(update({ documents: files }));
-      // This path is the answer "No", so an address chosen earlier is not sent.
-      const created = await submitCase({ ...draft, visit: null }, files);
+      const created = await submitCase(draft, files);
       router.dismissTo("/home");
       router.push({ pathname: "/case/[id]", params: { id: created.id, submitted: "1" } });
       await clear();
@@ -71,7 +68,7 @@ export default function ReviewCase() {
       footer={
         <>
           <ErrorText message={error} />
-          <Button label={t.family.submit} icon="send" onPress={() => setOfferOpen(true)} loading={submitting} />
+          <Button label={t.family.submit} icon="send" onPress={submit} loading={submitting} />
           <TextButton
             label={t.family.saveDraft}
             tone="muted"
@@ -105,7 +102,6 @@ export default function ReviewCase() {
         <Row label={t.family.cnr} value={incident.cnrNumber} />
         <Row label={t.family.nextDate} value={formatDayMonthYear(incident.nextDate)} />
         <Row label={t.family.whatHappened} value={incident.description} />
-        {draft.visit ? <Row label={t.family.visitHouse} value={`${draft.visit.house}, ${draft.visit.area}`} /> : null}
       </View>
 
       <SectionLabel>{t.family.documentsOptional}</SectionLabel>
@@ -115,20 +111,6 @@ export default function ReviewCase() {
         onChange={(next) => {
           setFiles(next);
           void save(update({ documents: next.map(({ file: _file, ...rest }) => rest) }));
-        }}
-      />
-
-      <VisitOffer
-        open={offerOpen}
-        onClose={() => setOfferOpen(false)}
-        onYes={() => {
-          setOfferOpen(false);
-          update({ documents: files });
-          router.push("/new-case/visit-address");
-        }}
-        onNo={() => {
-          setOfferOpen(false);
-          void submit();
         }}
       />
     </CaseStep>

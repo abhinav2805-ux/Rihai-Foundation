@@ -1,5 +1,4 @@
 import { Feather } from "@expo/vector-icons";
-import { router } from "expo-router";
 import { useState } from "react";
 import { TextInput, View } from "react-native";
 
@@ -9,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, ListState, PageIntro } from "@/components/ui/display";
 import { Screen } from "@/components/ui/screen";
 import { UnderlineTabs } from "@/components/ui/selection";
+import { useStartNewCase } from "@/context/new-case-start";
 import { useRemoteList } from "@/hooks/use-remote-list";
 import { useT } from "@/i18n";
 import { listCases } from "@/services/cases";
@@ -32,6 +32,7 @@ function Stat({ value, label }: { value: number; label: string }) {
 /** CL-03 */
 export default function Cases() {
   const t = useT();
+  const startNewCase = useStartNewCase();
   const { items, isLoading, error, reload } = useRemoteList(listCases);
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
@@ -99,7 +100,7 @@ export default function Cases() {
       <Button
         label={t.family.submitNew}
         icon="plus"
-        onPress={() => router.push("/new-case")}
+        onPress={startNewCase}
         className="mt-5"
       />
     </Screen>

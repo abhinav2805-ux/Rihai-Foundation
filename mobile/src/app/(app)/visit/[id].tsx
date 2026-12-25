@@ -7,21 +7,22 @@ import { ListState } from "@/components/ui/display";
 import { BackHeader, Screen } from "@/components/ui/screen";
 import { useRemoteList } from "@/hooks/use-remote-list";
 import { useT } from "@/i18n";
-import { getCaseVisit, listVisitSlots } from "@/services/visits";
+import { getVisit, listVisitSlots } from "@/services/visits";
 
 const CHECK_EVERY_MS = 30_000;
+const POSITION_EVERY_MS = 10_000;
 
-export default function CaseVisitScreen() {
+export default function VisitScreen() {
   const t = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const load = useCallback(async () => [await getCaseVisit(id)], [id]);
+  const load = useCallback(async () => [await getVisit(id)], [id]);
   const { items, isLoading, error, reload } = useRemoteList(load);
   const visit = items[0];
-  const [everyMs, setEveryMs] = useState(10_000);
+  const [everyMs, setEveryMs] = useState(POSITION_EVERY_MS);
 
   useEffect(() => {
     void listVisitSlots()
-      .then((data) => setEveryMs(data.rules.positionEveryMs ?? 10_000))
+      .then((data) => setEveryMs(data.rules.positionEveryMs ?? POSITION_EVERY_MS))
       .catch(() => undefined);
   }, []);
 
@@ -35,8 +36,8 @@ export default function CaseVisitScreen() {
 
   return (
     <Screen header={<BackHeader />}>
-      <ListState isLoading={isLoading} error={visit ? null : error ? t.family.visitLoadFailed : error} onRetry={reload}>
-        {visit ? <VisitFamily visit={visit} caseRef={id} onChanged={reload} /> : null}
+      <ListState isLoading={isLoading} error={error && !visit ? t.family.visitLoadFailed : null} onRetry={reload}>
+        {visit ? <VisitFamily visit={visit} onChanged={reload} /> : null}
       </ListState>
     </Screen>
   );

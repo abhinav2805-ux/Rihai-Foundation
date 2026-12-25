@@ -3,14 +3,14 @@ import { useCallback } from "react";
 import { View } from "react-native";
 
 import { Button } from "@/components/ui/button";
-import { ErrorText, ListRow } from "@/components/ui/display";
+import { ErrorText } from "@/components/ui/display";
+import { VisitCard } from "@/components/visit-card";
 import { useVisitAsk } from "@/context/visit-ask";
 import { useRemoteList } from "@/hooks/use-remote-list";
 import { useT } from "@/i18n";
 import { ApiError } from "@/services/api";
 import { getCaseVisit } from "@/services/visits";
 import type { CaseDetail } from "@/types";
-import { visitNow } from "@/utils/visit-steps";
 
 /** The home visit of a matter: its current step, or a button to ask for one. */
 export function CaseVisitCard({ caseInfo }: { caseInfo: CaseDetail["caseInfo"] }) {
@@ -33,23 +33,14 @@ export function CaseVisitCard({ caseInfo }: { caseInfo: CaseDetail["caseInfo"] }
 
   return (
     <View className="mb-4 gap-3">
-      {visit ? (
-        <View className="rounded-xl border border-line">
-          <ListRow
-            icon="home"
-            caption={t.family.visitCard}
-            title={visitNow(t, visit)}
-            onPress={() => router.push({ pathname: "/case/visit", params: { id: caseInfo.id } })}
-          />
-        </View>
-      ) : null}
+      {visit ? <VisitCard visit={visit} /> : null}
       {canAsk ? (
         <Button
           label={t.family.visitAskAgain}
           icon="home"
           onPress={() => {
             start(caseInfo.id, caseInfo.state, caseInfo.district);
-            router.push({ pathname: "/case/ask-visit", params: { id: caseInfo.id } });
+            router.push("/visit/address");
           }}
         />
       ) : null}
