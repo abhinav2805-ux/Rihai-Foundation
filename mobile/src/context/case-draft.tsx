@@ -12,8 +12,6 @@ const emptyDraft: CaseDraft = {
   incident: null,
   documents: [],
   visit: null,
-  visitCaseRef: null,
-  visitPlace: null,
 };
 
 type CaseDraftContextValue = {
@@ -34,8 +32,18 @@ export function CaseDraftProvider({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState(emptyDraft);
 
   useEffect(() => {
-    storage.get<CaseDraft>(draftKey).then((saved) => {
-      if (saved) setDraft({ ...emptyDraft, ...saved });
+    storage.get<CaseDraft & { visitCaseRef?: string | null; visitPlace?: unknown }>(draftKey).then((saved) => {
+      if (!saved) {
+        setIsLoading(false);
+        return;
+      }
+      // Old phones may still hold a visit meant for another matter. Drop it and keep the rest of the draft.
+      const leftover = "visitCaseRef" in saved || "visitPlace" in saved;
+      const next = { ...emptyDraft, ...saved, visit: leftover ? null : (saved.visit ?? null) };
+      delete (next as { visitCaseRef?: unknown }).visitCaseRef;
+      delete (next as { visitPlace?: unknown }).visitPlace;
+      setDraft(next);
+      if (leftover) void storage.set(draftKey, next);
       setIsLoading(false);
     });
   }, [draftKey]);

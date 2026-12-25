@@ -20,7 +20,7 @@ import { useRemoteList } from "@/hooks/use-remote-list";
 import { errorText, useT } from "@/i18n";
 import { getCase, uploadCaseDocuments } from "@/services/cases";
 import { getCaseVisit } from "@/services/visits";
-import { useCaseDraft } from "@/context/case-draft";
+import { useVisitAsk } from "@/context/visit-ask";
 import { caseFilePath, openDocument } from "@/services/files";
 import { colors } from "@/theme/colors";
 import type { Attachment, CaseDetail, CaseFile, CaseUpdate } from "@/types";
@@ -75,7 +75,7 @@ function Details({ data, onChanged }: { data: CaseDetail; onChanged: () => void 
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hasVisit, setHasVisit] = useState<boolean | null>(null);
-  const { update, save } = useCaseDraft();
+  const { start } = useVisitAsk();
 
   useEffect(() => {
     void getCaseVisit(caseInfo.id)
@@ -132,9 +132,9 @@ function Details({ data, onChanged }: { data: CaseDetail; onChanged: () => void 
       {hasVisit === false && caseInfo.appStatus !== "closed" ? (
         <Button
           label={t.family.visitAskAgain}
-          onPress={async () => {
-            await save(update({ visit: null, visitCaseRef: caseInfo.id, visitPlace: { state: caseInfo.state, district: caseInfo.district } }));
-            router.push("/new-case/visit-address");
+          onPress={() => {
+            start(caseInfo.id, caseInfo.state, caseInfo.district);
+            router.push({ pathname: "/case/ask-visit", params: { id: caseInfo.id } });
           }}
           className="mb-4"
         />
