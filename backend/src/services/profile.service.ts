@@ -4,7 +4,8 @@ import { hashPin, newCode } from "../utils/crypto";
 import { assertPinAllowed } from "../utils/pin";
 import { resolvePlace } from "./location.service";
 import { importFromSheet, mirrorMember } from "./sheet.service";
-import { findAccounts, upsertPerson } from "./user.service";
+import { assertRoleFree } from "./role.service";
+import { assertOnlyRole, findAccounts, upsertPerson } from "./user.service";
 import type { Auth } from "./session.service";
 
 export type Profile = { fullName: string; state: string; district: string };
@@ -30,6 +31,7 @@ export async function createProfile(auth: Auth, profile: Profile, consent: Conse
   await importFromSheet("client", auth.phone);
   const current = (await findAccounts(auth.phone)).find((a) => a.role === "client");
   if (current?.approval === "suspended") throw new AppError(403, "suspended", "This account is suspended. Please contact Rihai Foundation.");
+  await assertRoleFree(auth.phone, "client");
   const pinHash = await hashPin(pin);
 
   const saved = await transaction(current?.id ?? null, async (db) => {
@@ -40,6 +42,7 @@ export async function createProfile(auth: Auth, profile: Profile, consent: Conse
       districtOther: place.districtOther,
       stateCode: place.stateCode,
     });
+    await assertOnlyRole(db, personId, "client");
     // An existing PIN is kept; a deleted account that is being restored, or one without a PIN, takes the new one.
     const { rows } = await db.query<{ id: string; has_pin: boolean }>(
       `insert into accounts (person_id, role, user_code, approval, phone_verified_at, source, pin_hash, pin_algo)

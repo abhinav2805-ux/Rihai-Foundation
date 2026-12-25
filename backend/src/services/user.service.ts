@@ -1,4 +1,5 @@
 import { one, query, type Db } from "../config/db";
+import { conflict } from "../utils/errors";
 
 export type Role = "client" | "advocate" | "volunteer" | "trainee" | "staff";
 
@@ -62,6 +63,23 @@ export const findAccounts = (phone: string) =>
      where p.phone = $1 and a.deleted_at is null and p.deleted_at is null`,
     [phone]
   );
+
+export const otherRole = () =>
+  conflict("other_role", "This mobile number is already registered in another role. One number can have only one role.");
+
+/**
+ * Stops a second role on one number. Call it in the transaction that adds the account, once the person's row is
+ * saved or locked: that lock makes two sign-ups at the same moment wait for each other.
+ * People who had several roles before this rule keep them.
+ */
+export async function assertOnlyRole(db: Db, personId: string, role: Role) {
+  const { rows } = await db.query<{ taken: boolean }>(
+    `select count(*) > 0 and count(*) filter (where role = $2) = 0 as taken
+     from accounts where person_id = $1 and deleted_at is null`,
+    [personId, role]
+  );
+  if (rows[0]?.taken) throw otherRole();
+}
 
 /** One person per mobile number. A number that is already known gets its details refreshed. */
 export async function upsertPerson(

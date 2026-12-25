@@ -52,6 +52,7 @@ Voice OTP works only with 2Factor. To test it, send `"voice": true` to `/auth/ot
 | `pin_format`, `pin_weak` (422), `pin_exists` (409) | PIN rules (below) not met / a PIN is already set |
 | `not_registered` (403) | A signed-in number that has not registered tried a member-only route |
 | `otp_wrong`, `otp_limit` (429), `otp_fail` | OTP problems. 60 s between codes with Message Central, whose codes expire after 60 s by default (30 s with 2Factor), 3 per 15 minutes, 10 per day, 5 tries per code |
+| `other_role` (409) | The mobile number is already registered in another role, here or in the old Sheet. One number has one role, the team login included. Returned by registration, **Create profile**, **Verify OTP** (sign in) and the team's **Register a matter**. Numbers that had several roles before this rule keep them |
 | `exists`, `dup_utr`, `vol_id`, `closed`, `not_approved`, `too_many` | Rule conflicts |
 | `big`, `bad_file` | File over 5 MB, or not a photo/PDF |
 | `storage_off`, `otp_off`, `drive_off` (503) | That service is not set in `.env` |
@@ -600,7 +601,7 @@ Returns: The staff case detail, plus relation, custody, jail, guardian, alternat
 
 Fields: Same fields as Register a matter, plus `name`, `phone`, optional `leadId`. Accepts `documents` as form-data
 
-Returns: `{id, caseId}`. The family can later register on the same number and see it. With `leadId`, the case is linked to that enquiry and the enquiry is marked registered, in the same save. If that mobile number already belongs to a person, their name and district stay as they are; only a family account is added
+Returns: `{id, caseId}`. The family can later register on the same number and see it. With `leadId`, the case is linked to that enquiry and the enquiry is marked registered, in the same save. If that mobile number already belongs to a person, their name and district stay as they are. A number that belongs to an advocate, Seva Sathi, intern or team member gets 409 `other_role`
 
 ### Members
 `GET /api/admin/members?approval=pending` · login: Staff · success 200

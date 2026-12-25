@@ -5,7 +5,8 @@ import { assertPinAllowed } from "../utils/pin";
 import { checkProof, consumeOtp, markOtpUsed, requestOtp, RESEND_SECONDS, verifyOtp, type OtpPurpose } from "./otp.service";
 import { createSession } from "./session.service";
 import { removeFiles, saveFileRow, uploadFiles, type Stored } from "./storage.service";
-import { findAccounts, getUser, upsertPerson, type Role } from "./user.service";
+import { assertRoleFree } from "./role.service";
+import { assertOnlyRole, findAccounts, getUser, upsertPerson, type Role } from "./user.service";
 import { inIndia } from "../rules/visit";
 import { findPlace, resolvePlace } from "./location.service";
 import { getProfile } from "./profile.service";
@@ -58,6 +59,8 @@ export async function verifyAppLogin(phone: string, code: string) {
   await consumeOtp(phone, "login", code);
   const client = (await findAccounts(phone)).find((a) => a.role === "client");
   if (client?.approval === "suspended") throw suspended();
+  // Signing in by code is for families only, so a member's number stops here and not after the whole form.
+  await assertRoleFree(phone, "client");
   if (client) await query("update accounts set phone_verified_at = now() where id = $1 and phone_verified_at is null", [client.id]);
   const token = await createSession(client?.id ?? null, phone);
   return { token, ...(await accountState(client?.id ?? null, phone)) };
@@ -190,6 +193,7 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
   const existing = (await findAccounts(phone)).find((a) => a.role === role);
   if (existing?.approval === "suspended") throw suspended();
   if (existing?.pin_hash) throw conflict("exists", "This number is already registered. Please log in.");
+  await assertRoleFree(phone, role);
   const at = role === "volunteer" && input.lat !== undefined && input.lng !== undefined ? { lat: input.lat, lng: input.lng } : null;
   if (at && !inIndia(at.lat, at.lng)) throw invalid("Your location is outside India");
   const place = at ? await findPlace(input.state, input.districtNames ?? []) : await resolvePlace(input.state ?? "", input.district ?? "");
@@ -235,6 +239,7 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
         // Someone who already gave a district keeps it. The phone may be away from home.
         keepPlace: !!at,
       });
+      await assertOnlyRole(db, personId, role);
       const { rows } = await db.query<{ id: string }>(
         `insert into accounts (person_id, role, user_code, pin_hash, pin_algo, approval, phone_verified_at, source)
          values ($1, $2, $3, $4, 'argon2id', $5, now(), $6)

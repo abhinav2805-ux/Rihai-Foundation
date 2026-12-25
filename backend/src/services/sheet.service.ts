@@ -12,8 +12,9 @@ import { env } from "../config/env";
 import { one, transaction } from "../config/db";
 import { sheetTime } from "../rules/team";
 import { userToken } from "./drive.service";
-import { findAccounts, type Role } from "./user.service";
+import { assertOnlyRole, findAccounts, type Role } from "./user.service";
 
+const MEMBER_ROLES: readonly string[] = ["client", "advocate", "volunteer", "trainee"] satisfies Role[];
 const ROLE_TAB: Partial<Record<Role, string>> = { advocate: "Advocates", volunteer: "Volunteers", trainee: "Trainees" };
 
 export const sheetOn = () => !!(env.sheetId && env.driveUpload);
@@ -167,16 +168,32 @@ export async function mirrorMember(accountId: string, pin: string): Promise<void
   }
 }
 
+/** The roles this number has in the old app. Empty when the Sheet is off or cannot be read. */
+export async function sheetRoles(phone: string): Promise<{ role: Role; hasPin: boolean }[]> {
+  if (!sheetOn()) return [];
+  try {
+    const { rows } = await readTab("Users");
+    return rows
+      .filter((r) => r.Phone === phone && MEMBER_ROLES.includes(r.Role ?? ""))
+      .map((r) => ({ role: r.Role as Role, hasPin: !!(r.PinHash && r.Salt) }));
+  } catch (error) {
+    console.error("Could not read roles from the Sheet:", (error as Error).message);
+    return [];
+  }
+}
+
 /**
  * Copies a member who signed up in the old app, with the old app's PIN hash. The PIN is not checked here:
- * the normal sign-in does that, with its attempt limit. An account that already has a PIN is left alone.
+ * the normal sign-in does that, with its attempt limit. An account that already has a PIN is left alone,
+ * and a number that already has another role here does not get a second one.
  */
 export async function importFromSheet(role: Role, phone: string): Promise<boolean> {
   if (!sheetOn() || role === "staff") return false;
   try {
     // Nothing to copy for an account that already has a PIN, so the Sheet is not read for it.
-    const existing = (await findAccounts(phone)).find((a) => a.role === role);
-    if (existing?.pin_hash) return false;
+    const accounts = await findAccounts(phone);
+    const existing = accounts.find((a) => a.role === role);
+    if (existing?.pin_hash || (!existing && accounts.length)) return false;
 
     const users = await readTab("Users");
     const user = users.rows.find((r) => r.Phone === phone && r.Role === role);
@@ -198,6 +215,7 @@ export async function importFromSheet(role: Role, phone: string): Promise<boolea
          on conflict (phone) do update set deleted_at = null returning id`,
         [phone, user.Name || phone, district, district ? null : user.District || null, state]
       );
+      await assertOnlyRole(db, person.rows[0]!.id, role);
       const account = await db.query<{ id: string }>(
         `insert into accounts (person_id, role, user_code, pin_hash, pin_salt, pin_algo, approval, source)
          values ($1, $2, $3, $4, $5, 'sha256_legacy', $6, 'sheet')

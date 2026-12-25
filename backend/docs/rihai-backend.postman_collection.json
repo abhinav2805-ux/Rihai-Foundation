@@ -2080,7 +2080,7 @@
         "value": "application/json"
        }
       ],
-      "description": "Same fields as Register a matter, plus `name`, `phone`, optional `leadId`. Accepts `documents` as form-data\n\nReturns: `{id, caseId}`. The family can later register on the same number and see it. If that mobile number already belongs to a person, their name and district stay as they are",
+      "description": "Same fields as Register a matter, plus `name`, `phone`, optional `leadId`. Accepts `documents` as form-data\n\nReturns: `{id, caseId}`. The family can later register on the same number and see it. If that mobile number already belongs to a person, their name and district stay as they are. A number that belongs to an advocate, Seva Sathi, intern or team member gets 409 `other_role`",
       "auth": {
        "type": "bearer",
        "bearer": [

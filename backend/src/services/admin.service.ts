@@ -8,7 +8,8 @@ import { resolvePlace } from "./location.service";
 import { notify } from "./notification.service";
 import type { Auth } from "./session.service";
 import { readFile, removeFiles, saveFileRow, uploadFiles } from "./storage.service";
-import { findAccounts, getUser, upsertPerson } from "./user.service";
+import { assertRoleFree } from "./role.service";
+import { assertOnlyRole, findAccounts, getUser, upsertPerson } from "./user.service";
 import { cancelCaseVisit, releaseVisitsOf } from "./visit-state.service";
 
 const REAL = "not c.is_test and c.deleted_at is null";
@@ -539,10 +540,11 @@ export async function registerForFamily(
   }
   const existing = (await findAccounts(input.phone)).find((a) => a.role === "client");
   if (existing?.approval === "suspended") throw new AppError(409, "suspended", "This family's account is suspended");
+  await assertRoleFree(input.phone, "client");
   const accountId =
     existing?.id ??
     (await transaction(staffId, async (db) => {
-      const known = await db.query<{ id: string }>("select id from people where phone = $1", [input.phone]);
+      const known = await db.query<{ id: string }>("select id from people where phone = $1 for update", [input.phone]);
       const personId = known.rows[0]
         ? known.rows[0].id
         : await upsertPerson(db, {
@@ -553,6 +555,7 @@ export async function registerForFamily(
             stateCode: place.stateCode,
           });
       if (known.rows[0]) await db.query("update people set deleted_at = null where id = $1 and deleted_at is not null", [personId]);
+      await assertOnlyRole(db, personId, "client");
       const { rows } = await db.query<{ id: string }>(
         `insert into accounts (person_id, role, user_code, approval, source) values ($1, 'client', $2, 'not_needed', $3)
          on conflict (person_id, role) do update set deleted_at = null returning id`,
