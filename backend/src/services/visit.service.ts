@@ -1,6 +1,6 @@
 import { one, transaction } from "../config/db";
 import { VISIT } from "../config/visit";
-import { listOpenSlots, visitStatusChangeAllowed, type VisitStatus } from "../rules/visit";
+import { listOpenSlots, visitExpired, visitStatusChangeAllowed, type VisitStatus } from "../rules/visit";
 import { conflict, forbidden, invalid, notFoundError } from "../utils/errors";
 import { openCase } from "./case.service";
 import type { Auth } from "./session.service";
@@ -41,7 +41,10 @@ async function loadVisit(caseId: string) {
 }
 
 function stepsOf(visit: NonNullable<Awaited<ReturnType<typeof loadVisit>>>, caseCreated: Date) {
-  const assigned = visit.status !== "Open" && visit.status !== "Cancelled";
+  // A visit can be put on hold before anyone was chosen.
+  const assigned =
+    ["Accepted", "On the way", "Arrived", "Done"].includes(visit.status) ||
+    (visit.status === "On hold" && !!visit.volunteer_account_id);
   return [
     { key: "registered", at: caseCreated, done: true },
     { key: assigned ? "assigned" : "searching", at: visit.accepted_at, done: assigned },
@@ -66,6 +69,7 @@ export async function getVisit(auth: Auth, ref: string) {
   return {
     id: visit.id,
     status: visit.status,
+    askAgain: visit.status === "Cancelled" || visitExpired(visit.status, visit.slot_start, new Date()),
     slotStart: visit.slot_start,
     slotEnd: visit.slot_end,
     house: visit.house,

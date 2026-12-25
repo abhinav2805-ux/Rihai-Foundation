@@ -9,6 +9,7 @@ import {
   roundHalfKm,
   slotAllowed,
   visitCodeState,
+  visitExpired,
   visitStatusChangeAllowed,
 } from "./visit";
 
@@ -46,6 +47,15 @@ describe("visit rules", () => {
     assert.equal(visitStatusChangeAllowed("Accepted", "Open", "staff"), true);
     assert.equal(visitStatusChangeAllowed("On hold", "Cancelled", "staff"), true);
     assert.equal(visitStatusChangeAllowed("Done", "Open", "staff"), false);
+  });
+
+  it("lets a visit expire only when nobody was chosen before its time", () => {
+    const now = ist("2026-12-25T13:00:00");
+    assert.equal(visitExpired("Open", ist("2026-12-25T13:00:00"), now), true);
+    assert.equal(visitExpired("Open", ist("2026-12-25T14:00:00"), now), false);
+    assert.equal(visitExpired("Open", null, now), false);
+    assert.equal(visitExpired("Accepted", ist("2026-12-25T12:00:00"), now), false);
+    assert.equal(visitExpired("On hold", ist("2026-12-25T12:00:00"), now), false);
   });
 
   it("measures a straight-line distance and rounds it to half a kilometre", () => {

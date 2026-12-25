@@ -1,6 +1,6 @@
 import type { Db } from "../config/db";
 import { OPEN_VISIT_STATUSES, VISIT } from "../config/visit";
-import { inIndia, pinCodeOk, slotAllowed } from "../rules/visit";
+import { inIndia, pinCodeOk, slotAllowed, visitExpired, type VisitStatus } from "../rules/visit";
 import { conflict, invalid } from "../utils/errors";
 import { notify } from "./notification.service";
 
@@ -37,11 +37,18 @@ export function checkVisitInput(input: VisitInput, now = new Date()) {
 export async function insertVisit(db: Db, caseId: string, accountId: string, input: VisitInput) {
   const visit = checkVisitInput(input);
   const slotEnd = new Date(visit.slotStart.getTime() + VISIT.slotHours * 60 * 60 * 1000);
-  const open = await db.query("select id from visits where case_id = $1 and status = any($2::text[]) for update", [
-    caseId,
-    OPEN_VISIT,
-  ]);
-  if (open.rowCount) throw conflict("visit_open", "This matter already has a visit");
+  const open = (
+    await db.query<{ id: string; status: VisitStatus; slot_start: Date | null }>(
+      "select id, status, slot_start from visits where case_id = $1 and status = any($2::text[]) for update",
+      [caseId, OPEN_VISIT]
+    )
+  ).rows[0];
+  if (open) {
+    if (!visitExpired(open.status, open.slot_start, new Date()))
+      throw conflict("visit_open", "This matter already has a visit");
+    // Only one open visit is allowed per matter, so the one nobody took is closed first.
+    await db.query("update visits set status = 'Cancelled', note = 'No Seva Sathi in time' where id = $1", [open.id]);
+  }
   const { rows } = await db.query<{ id: string }>(
     `insert into visits (case_id, status, slot_start, slot_end, house, area, landmark, pin_code, address,
        family_lat, family_lng, location_accuracy)

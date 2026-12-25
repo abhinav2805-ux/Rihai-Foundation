@@ -68,6 +68,11 @@ export function visitStatusChangeAllowed(from: VisitStatus, to: VisitStatus, act
   return STATUS_CHANGES[actor][from]?.includes(to) ?? false;
 }
 
+/** Nobody was chosen before the visit time came, so the family may ask for a new time. */
+export function visitExpired(status: VisitStatus, slotStart: Date | null, now: Date) {
+  return status === "Open" && !!slotStart && slotStart.getTime() <= now.getTime();
+}
+
 /** Straight-line distance in kilometres. */
 export function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number) {
   const toRad = (deg: number) => (deg * Math.PI) / 180;

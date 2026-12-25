@@ -284,12 +284,12 @@ Returns: `{slots, rules}`. `slots` are ISO times that can still be chosen. `rule
 
 JSON: `lat`, `lng`, `accuracy`, `house`, `area`, `landmark`, `pinCode`, `slotStart`
 
-Returns: `{id}`. 409 if the matter is closed or already has an open visit.
+Returns: `{id}`. 409 `closed` if the matter is closed, `visit_open` if it already has a visit, `slot_gone` if the time can no longer be chosen. A visit whose time passed with nobody chosen is cancelled and replaced.
 
 ### One visit
 `GET /api/cases/{{caseId}}/visit` · login: Family or team · success 200
 
-Returns: `{id, status, slotStart, slotEnd, house, area, landmark, pinCode, address, sathiName, holdReason, familyLat, familyLng, steps, position, code}`. `position` and `code` are null for now. Nobody receives a phone number.
+Returns: `{id, status, askAgain, slotStart, slotEnd, house, area, landmark, pinCode, address, sathiName, holdReason, familyLat, familyLng, steps, position, code}`. `askAgain` is true when the visit was cancelled, or its time passed with nobody chosen. `position` and `code` are null for now. Nobody receives a phone number.
 
 ### Cancel a visit
 `POST /api/cases/{{caseId}}/visit/cancel` · login: Family · success 200
