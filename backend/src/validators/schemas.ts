@@ -29,8 +29,10 @@ const uuid = z.uuid("Invalid id");
 export const otpSend = z.object({
   phone,
   purpose: z.enum(["login", "register", "reset_pin"]).default("login"),
+  // The role being registered or reset. Not used for `login`, which is for families only.
+  role: z.preprocess(blank, loginRole.optional()),
   voice: flag,
-});
+}).refine((v) => v.purpose === "login" || !!v.role, { path: ["role"], message: "Choose a role" });
 export const otpVerify = z.object({ phone, code, purpose: z.enum(["login", "register", "reset_pin"]).default("login") });
 export const login = z.object({ role: loginRole, phone, pin: z.coerce.string().max(6) });
 // The proof from /auth/otp/verify (purpose register or reset_pin). A plain code is still accepted.

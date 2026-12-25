@@ -365,7 +365,7 @@
         "value": "application/json"
        }
       ],
-      "description": "`phone`; `purpose` = `login` (default) / `register` / `reset_pin`; `voice` true for a call\n\nReturns: `{message, resendAfterSeconds}`. Wait that many seconds before asking again",
+      "description": "`phone`; `purpose` = `login` (default) / `register` / `reset_pin`; `role`, required for `register` and `reset_pin`; `voice` true for a call. For a sign-up, 409 `exists` or `other_role` and no SMS when the number already has an account\n\nReturns: `{message, resendAfterSeconds}`. Wait that many seconds before asking again",
       "auth": {
        "type": "noauth"
       },
@@ -1124,7 +1124,7 @@
       },
       "body": {
        "mode": "raw",
-       "raw": "{\n  \"phone\": \"{{advocatePhone}}\",\n  \"purpose\": \"register\"\n}",
+       "raw": "{\n  \"phone\": \"{{advocatePhone}}\",\n  \"purpose\": \"register\",\n  \"role\": \"advocate\"\n}",
        "options": {
         "raw": {
          "language": "json"
@@ -1294,7 +1294,7 @@
       },
       "body": {
        "mode": "raw",
-       "raw": "{\n  \"phone\": \"{{volunteerPhone}}\",\n  \"purpose\": \"register\"\n}",
+       "raw": "{\n  \"phone\": \"{{volunteerPhone}}\",\n  \"purpose\": \"register\",\n  \"role\": \"volunteer\"\n}",
        "options": {
         "raw": {
          "language": "json"
@@ -1438,7 +1438,7 @@
       },
       "body": {
        "mode": "raw",
-       "raw": "{\n  \"phone\": \"{{traineePhone}}\",\n  \"purpose\": \"register\"\n}",
+       "raw": "{\n  \"phone\": \"{{traineePhone}}\",\n  \"purpose\": \"register\",\n  \"role\": \"trainee\"\n}",
        "options": {
         "raw": {
          "language": "json"
@@ -1515,13 +1515,13 @@
         "value": "application/json"
        }
       ],
-      "description": "Returns: `{message, resendAfterSeconds}`. An unknown number gets the same answer, but no SMS is sent",
+      "description": "Returns: `{message, resendAfterSeconds}`. A number without an account in this `role` gets the same answer, but no SMS is sent",
       "auth": {
        "type": "noauth"
       },
       "body": {
        "mode": "raw",
-       "raw": "{\n  \"phone\": \"{{familyPhone}}\",\n  \"purpose\": \"reset_pin\"\n}",
+       "raw": "{\n  \"phone\": \"{{familyPhone}}\",\n  \"purpose\": \"reset_pin\",\n  \"role\": \"client\"\n}",
        "options": {
         "raw": {
          "language": "json"
@@ -1852,7 +1852,7 @@
       },
       "body": {
        "mode": "raw",
-       "raw": "{\n  \"phone\": \"{{staffPhone}}\",\n  \"purpose\": \"reset_pin\"\n}",
+       "raw": "{\n  \"phone\": \"{{staffPhone}}\",\n  \"purpose\": \"reset_pin\",\n  \"role\": \"staff\"\n}",
        "options": {
         "raw": {
          "language": "json"

@@ -64,6 +64,7 @@ export const findAccounts = (phone: string) =>
     [phone]
   );
 
+export const registered = () => conflict("exists", "This number is already registered. Please log in.");
 export const otherRole = () =>
   conflict("other_role", "This mobile number is already registered in another role. One number can have only one role.");
 

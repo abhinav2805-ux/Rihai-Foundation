@@ -47,7 +47,7 @@ Voice OTP works only with 2Factor. To test it, send `"voice": true` to `/auth/ot
 | --- | --- |
 | `req` (422) | A field is missing or wrong (`field` names it) |
 | `auth` (401) | Sign in again |
-| `wrong` (401) | Wrong mobile number or PIN. Also for an unknown number, another role and an account without a PIN, so nobody can test which numbers are registered |
+| `wrong` (401) | Wrong mobile number or PIN. Also for an unknown number, another role and an account without a PIN, so signing in does not show which numbers are registered (**Send OTP** for a sign-up does) |
 | `locked` (429), `suspended` (403) | 5 wrong PINs lock the account for 15 minutes. Suspended is only told to someone who knows the PIN (or the SMS code) |
 | `pin_format`, `pin_weak` (422), `pin_exists` (409) | PIN rules (below) not met / a PIN is already set |
 | `not_registered` (403) | A signed-in number that has not registered tried a member-only route |
@@ -124,7 +124,9 @@ New family: set `familyPhone`, send the code, put it in the `otp` variable, veri
 }
 ```
 
-Fields: `phone`; `purpose` = `login` (default) / `register` / `reset_pin`; `voice` true for a call
+Fields: `phone`; `purpose` = `login` (default) / `register` / `reset_pin`; `role`, required for `register` and `reset_pin`; `voice` true for a call
+
+The account is looked up before any SMS. For `register`, and for `login` (families only), a number that already has a PIN in that role gets 409 `exists`, and a number in another role gets 409 `other_role`. The old Sheet is checked too. An account without a PIN still gets the code
 
 Returns: `{message, resendAfterSeconds}`. Wait that many seconds before asking again
 
@@ -338,11 +340,12 @@ Returns: `{proof, validMinutes}`. Send `proof` as `otpProof` in `/auth/register`
 ```json
 {
   "phone": "{{advocatePhone}}",
-  "purpose": "register"
+  "purpose": "register",
+  "role": "advocate"
 }
 ```
 
-Returns: `{message}`
+Returns: `{message, resendAfterSeconds}`. 409 `exists` or `other_role` and no SMS when the number already has an account
 
 ### Register advocate
 `POST /api/auth/register` · login: - · success 201
@@ -359,11 +362,12 @@ Returns: `{token, user}`. Starts as `pending` until the team approves
 ```json
 {
   "phone": "{{volunteerPhone}}",
-  "purpose": "register"
+  "purpose": "register",
+  "role": "volunteer"
 }
 ```
 
-Returns: `{message}`
+Returns: `{message, resendAfterSeconds}`. 409 `exists` or `other_role` and no SMS when the number already has an account
 
 ### Register volunteer
 `POST /api/auth/register` · login: - · success 201
@@ -382,11 +386,12 @@ Returns: `{token, user}`. Starts as `pending` until the team approves
 ```json
 {
   "phone": "{{traineePhone}}",
-  "purpose": "register"
+  "purpose": "register",
+  "role": "trainee"
 }
 ```
 
-Returns: `{message}`
+Returns: `{message, resendAfterSeconds}`. 409 `exists` or `other_role` and no SMS when the number already has an account
 
 ### Register trainee
 `POST /api/auth/register` · login: - · success 201
@@ -417,11 +422,12 @@ Returns: `{token, phone, user, profile, hasPin}`. Starts as `pending` until the 
 ```json
 {
   "phone": "{{familyPhone}}",
-  "purpose": "reset_pin"
+  "purpose": "reset_pin",
+  "role": "client"
 }
 ```
 
-Returns: `{message, resendAfterSeconds}`. An unknown number gets the same answer (and the same limits), but no SMS is sent
+Returns: `{message, resendAfterSeconds}`. A number without an account in this `role` gets the same answer (and the same limits), but no SMS is sent
 
 ### Set new PIN
 `POST /api/auth/pin/reset` · login: - · success 200
@@ -532,7 +538,8 @@ First create your staff account once: `npm run make-admin -- <your number> "Your
 ```json
 {
   "phone": "{{staffPhone}}",
-  "purpose": "reset_pin"
+  "purpose": "reset_pin",
+  "role": "staff"
 }
 ```
 

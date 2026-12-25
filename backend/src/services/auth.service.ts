@@ -5,8 +5,8 @@ import { assertPinAllowed } from "../utils/pin";
 import { checkProof, consumeOtp, markOtpUsed, requestOtp, RESEND_SECONDS, verifyOtp, type OtpPurpose } from "./otp.service";
 import { createSession } from "./session.service";
 import { removeFiles, saveFileRow, uploadFiles, type Stored } from "./storage.service";
-import { assertRoleFree } from "./role.service";
-import { assertOnlyRole, findAccounts, getUser, upsertPerson, type Role } from "./user.service";
+import { assertCanSignUp, assertRoleFree } from "./role.service";
+import { assertOnlyRole, findAccounts, getUser, registered, upsertPerson, type Role } from "./user.service";
 import { inIndia } from "../rules/visit";
 import { findPlace, resolvePlace } from "./location.service";
 import { getProfile } from "./profile.service";
@@ -17,7 +17,7 @@ const LOCK_AFTER = 5;
 const LOCK_MINUTES = 15;
 
 const suspended = () => new AppError(403, "suspended", "This account is suspended. Please contact Rihai Foundation.");
-// One answer for an unknown number, another role, no PIN and a wrong PIN, so nobody can test which numbers are registered.
+// One answer for an unknown number, another role, no PIN and a wrong PIN, so signing in never shows which numbers are registered.
 const wrongPin = () => new AppError(401, "wrong", "Wrong mobile number or PIN");
 const wrongCode = () => badRequest("otp_wrong", "Wrong or expired code");
 
@@ -47,9 +47,17 @@ export async function accountState(accountId: string | null, phone: string) {
   };
 }
 
-export async function sendOtp(phone: string, purpose: OtpPurpose, voice: boolean) {
-  // A PIN reset for a number with no account is recorded and limited the same way, but no SMS is spent on it.
-  const deliver = purpose !== "reset_pin" || (await findAccounts(phone)).length > 0;
+/** Looks for the account first, in the role asked for. Signing in by code is for families only. */
+export async function sendOtp(phone: string, purpose: OtpPurpose, voice: boolean, role: Role = "client") {
+  let deliver = true;
+  if (purpose === "reset_pin") {
+    // Someone from the old app may never have signed in here yet.
+    await importFromSheet(role, phone);
+    // A PIN reset without an account is recorded and limited the same way, but no SMS is spent on it.
+    deliver = (await findAccounts(phone)).some((a) => a.role === role);
+  } else {
+    await assertCanSignUp(phone, purpose === "login" ? "client" : role);
+  }
   await requestOtp(phone, purpose, voice, deliver);
   return { resendAfterSeconds: RESEND_SECONDS };
 }
@@ -192,7 +200,7 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
   await importFromSheet(role, phone);
   const existing = (await findAccounts(phone)).find((a) => a.role === role);
   if (existing?.approval === "suspended") throw suspended();
-  if (existing?.pin_hash) throw conflict("exists", "This number is already registered. Please log in.");
+  if (existing?.pin_hash) throw registered();
   await assertRoleFree(phone, role);
   const at = role === "volunteer" && input.lat !== undefined && input.lng !== undefined ? { lat: input.lat, lng: input.lng } : null;
   if (at && !inIndia(at.lat, at.lng)) throw invalid("Your location is outside India");
@@ -251,7 +259,7 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
         [personId, role, newCode("A"), pinHash, role === "client" ? "not_needed" : "pending", input.source ?? "direct"]
       );
       const id = rows[0]?.id;
-      if (!id) throw conflict("exists", "This number is already registered. Please log in.");
+      if (!id) throw registered();
       await db.query("select set_config('app.account_id', $1, true)", [id]);
 
       if (role === "advocate") {

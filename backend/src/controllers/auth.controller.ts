@@ -7,7 +7,7 @@ import { session } from "../middleware/auth";
 
 export async function sendOtp(req: Request, res: Response) {
   const body = schema.otpSend.parse(req.body);
-  const { resendAfterSeconds } = await auth.sendOtp(body.phone, body.purpose, !!body.voice);
+  const { resendAfterSeconds } = await auth.sendOtp(body.phone, body.purpose, !!body.voice, body.role);
   res.json({ message: "Code sent", resendAfterSeconds });
 }
 
