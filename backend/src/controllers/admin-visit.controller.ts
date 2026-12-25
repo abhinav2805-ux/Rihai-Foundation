@@ -33,3 +33,7 @@ export async function cancel(req: Request, res: Response) {
 export async function handleAlert(req: Request, res: Response) {
   res.json(await visits.handleAlert(staff(req), visitId(req)));
 }
+
+export async function nearest(req: Request, res: Response) {
+  res.json(await visits.nearestSathis(visitId(req)));
+}

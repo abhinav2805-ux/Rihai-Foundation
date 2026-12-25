@@ -379,7 +379,10 @@ export async function setApproval(staffId: string, id: string, approval: "approv
             [open.rows.map((row) => row.case_id)]
           );
         }
-        if (current.role === "volunteer") await releaseVisitsOf(db, id);
+        if (current.role === "volunteer") {
+          await releaseVisitsOf(db, id);
+          await db.query("update volunteer_profiles set last_lat = null, last_lng = null, last_located_at = null where account_id = $1", [id]);
+        }
         await db.query("update id_cards set revoked_at = now() where account_id = $1 and revoked_at is null", [id]);
       }
       if (approval === "suspended") await db.query("delete from sessions where account_id = $1", [id]);

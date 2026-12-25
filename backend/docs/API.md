@@ -732,6 +732,11 @@ Returns: a list of `{id, caseId, status, slotStart, slotEnd, area, district, sta
 
 Returns: the same with `caseRef, address, landmark, familyName, familyPhone, sathiId, sathiPhone, distanceKm, acceptedAt, startedAt, arrivedDistanceM, codeVerifiedAt, doneAt, papers, holdReason, note, missed, created, arrivalNote, alert, refusals` and `offers`: `[{id, name, phone, district, km, offeredAt, openCases}]`. Never the code.
 
+### Nearest Seva Sathis for a visit
+`GET /api/admin/visits/{{visitId}}/sathis` · login: Team · success 200
+
+Returns up to 50 approved Seva Sathis: `[{id, name, km, locatedAt, openCases}]`, nearest first by where their phone last was. `km` is null when it was never read. The place itself is not returned.
+
 ### Confirm a Seva Sathi for a visit
 `POST /api/admin/visits/{{visitId}}/confirm` · login: Team · success 200
 
@@ -840,7 +845,7 @@ Returns: `{pending, cases[]}`. Each case includes `allotment` (`offered` or `acc
 
 JSON: `lat`, `lng`, optional `km` (1 to 10, 4 if left out)
 
-Returns: `{visits, rules}`. Each visit: `{id, caseId, km, slotStart, slotEnd, offered}`. `caseId` is null when no matter is registered yet. `km` is rounded to half a kilometre. No name, number, address or place. Sensitive matters are never listed. The location is not saved. 409 `not_approved`.
+Returns: `{visits, rules}`. Each visit: `{id, caseId, km, slotStart, slotEnd, offered}`. `caseId` is null when no matter is registered yet. `km` is rounded to half a kilometre. No name, number, address or place. Sensitive matters are never listed. The place is the phone's own, read when the list opens; only the latest one is kept, for the team's nearest list. 409 `not_approved`.
 
 ### Offer to go, or take the offer back
 `POST /api/member/visits/{{visitId}}/offer` · login: Seva Sathi (approved) · success 200

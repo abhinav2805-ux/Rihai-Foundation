@@ -1,5 +1,5 @@
 import { one, query, transaction, type Db } from "../config/db";
-import { canChooseSathi, visitExpired, type VisitStatus } from "../rules/visit";
+import { canChooseSathi, distanceKm, shownKm, visitExpired, type VisitStatus } from "../rules/visit";
 import { conflict, notFoundError } from "../utils/errors";
 import type { Page } from "./admin.service";
 import { assignIn } from "./assignment.service";
@@ -72,6 +72,39 @@ export async function visitDetail(id: string) {
     [id]
   );
   return { ...visit, alert, refusals, missed: visitExpired(visit.status, visit.slotStart, new Date()), offers };
+}
+
+const NEAREST_SHOWN = 50;
+
+/** Every approved Seva Sathi, nearest to this home first, by where their phone last was. */
+export async function nearestSathis(visitId: string) {
+  const home = await one<{ lat: number | null; lng: number | null }>("select family_lat as lat, family_lng as lng from visits where id = $1", [
+    visitId,
+  ]);
+  if (!home) throw notFoundError("Visit not found");
+  const rows = await query<{
+    id: string;
+    name: string;
+    lat: number | null;
+    lng: number | null;
+    locatedAt: Date | null;
+    openCases: number;
+  }>(
+    `select a.id, p.full_name as name, vp.last_lat as lat, vp.last_lng as lng, vp.last_located_at as "locatedAt",
+            (select count(*) from case_assignments x join cases c on c.id = x.case_id
+              where x.account_id = a.id and x.status in ('offered','accepted')
+                and c.deleted_at is null and c.status not in ('Closed','Declined')) as "openCases"
+     from accounts a join people p on p.id = a.person_id left join volunteer_profiles vp on vp.account_id = a.id
+     where a.role = 'volunteer' and a.approval = 'approved' and a.deleted_at is null and p.deleted_at is null
+     order by p.full_name, a.id`
+  );
+  return rows
+    .map(({ lat, lng, ...row }) => ({
+      ...row,
+      km: lat === null || lng === null || home.lat === null || home.lng === null ? null : shownKm(distanceKm(home.lat, home.lng, lat, lng)),
+    }))
+    .sort((a, b) => (a.km ?? Infinity) - (b.km ?? Infinity) || a.openCases - b.openCases)
+    .slice(0, NEAREST_SHOWN);
 }
 
 /** Confirms one Seva Sathi. A registered matter goes through the usual allotment, so there is one rule, not two. */

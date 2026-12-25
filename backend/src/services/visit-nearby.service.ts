@@ -1,4 +1,4 @@
-import { query, transaction } from "../config/db";
+import { pool, query, transaction, type Db } from "../config/db";
 import { VISIT } from "../config/visit";
 import { boxAround, distanceKm, shownKm } from "../rules/visit";
 import { conflict, notFoundError } from "../utils/errors";
@@ -27,9 +27,19 @@ export function approvedSathi(auth: Auth) {
   return auth.accountId!;
 }
 
-/** Only the case number, a rough distance and the time. The location sent is used once and never stored. */
+/** Replaces the last place of a Seva Sathi's phone. The team sees only how far it is from a visit. */
+export async function saveLastPlace(db: Db, accountId: string, at: Point) {
+  await db.query(
+    `insert into volunteer_profiles (account_id, last_lat, last_lng, last_located_at) values ($1, $2, $3, now())
+     on conflict (account_id) do update set last_lat = excluded.last_lat, last_lng = excluded.last_lng, last_located_at = now()`,
+    [accountId, at.lat, at.lng]
+  );
+}
+
+/** Visits around the phone's place right now. Only the case number, a rough distance and the time. */
 export async function listNearby(auth: Auth, from: Point, km: number) {
   const accountId = approvedSathi(auth);
+  await saveLastPlace(pool, accountId, from);
   const box = boxAround(from.lat, from.lng, km + 0.5);
   const rows = await query<NearbyRow>(
     `select v.id, c.case_code, v.slot_start, v.slot_end, v.family_lat, v.family_lng, r.status as offer

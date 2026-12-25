@@ -16,6 +16,7 @@ router.patch("/cases/:ref", c.patchCase);
 router.put("/cases/:ref/assignment", c.assign);
 router.get("/visits", visits.list);
 router.get("/visits/:id", visits.detail);
+router.get("/visits/:id/sathis", visits.nearest);
 router.post("/visits/:id/confirm", visits.confirm);
 router.post("/visits/:id/hold", visits.hold);
 router.post("/visits/:id/resume", visits.resume);

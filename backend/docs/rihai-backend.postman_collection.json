@@ -2589,6 +2589,16 @@
      }
     },
     {
+     "name": "Nearest Seva Sathis",
+     "request": {
+      "method": "GET",
+      "url": { "raw": "{{baseUrl}}/admin/visits/{{visitId}}/sathis", "host": ["{{baseUrl}}"], "path": ["admin", "visits", "{{visitId}}", "sathis"] },
+      "header": [],
+      "description": "Nearest first. Only the distance, never the place.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }] }
+     }
+    },
+    {
      "name": "Confirm a Seva Sathi",
      "request": {
       "method": "POST",
