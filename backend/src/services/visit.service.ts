@@ -1,6 +1,6 @@
 import { one, transaction } from "../config/db";
 import { VISIT } from "../config/visit";
-import { listOpenSlots, visitExpired, type VisitStatus } from "../rules/visit";
+import { listOpenSlots, visitCodeState, visitExpired, type VisitStatus } from "../rules/visit";
 import { conflict, forbidden, notFoundError } from "../utils/errors";
 import { openCase } from "./case.service";
 import type { Auth } from "./session.service";
@@ -34,16 +34,24 @@ type VisitRow = {
   hold_reason: string | null;
   case_created_at: Date | null;
   sathi_name: string | null;
+  lat: number | null;
+  lng: number | null;
+  position_at: Date | null;
+  code: string | null;
+  code_expires_at: Date | null;
+  wrong_tries: number | null;
 };
 
 const VISIT_ROW = `
   select v.id, v.case_id, v.family_account_id, v.status, v.slot_start, v.slot_end, v.house, v.area, v.landmark,
          v.pin_code, v.address, v.family_lat, v.family_lng, v.accepted_at, v.started_at, v.code_verified_at,
-         v.done_at, v.hold_reason, c.created_at as case_created_at, p.full_name as sathi_name
+         v.done_at, v.hold_reason, c.created_at as case_created_at, p.full_name as sathi_name,
+         l.lat, l.lng, l.position_at, l.code, l.code_expires_at, l.wrong_tries
   from visits v
   left join cases c on c.id = v.case_id
   left join accounts a on a.id = v.volunteer_account_id
-  left join people p on p.id = a.person_id`;
+  left join people p on p.id = a.person_id
+  left join visit_live l on l.visit_id = v.id`;
 
 /** The family that owns the matter, or that asked for the visit before a matter existed. */
 const OWN_VISIT = "coalesce(c.client_account_id, v.family_account_id) = $1 and c.deleted_at is null";
@@ -66,7 +74,13 @@ function stepsOf(visit: VisitRow) {
   return steps;
 }
 
-function visitView(visit: VisitRow) {
+/** The code is for the family alone. The team sees the same page without it. */
+function visitView(visit: VisitRow, viewer: "family" | "staff") {
+  const moving = visit.status === "On the way" && visit.lat !== null && visit.lng !== null;
+  const code =
+    viewer === "family" && visit.status === "Arrived" && visitCodeState(visit.code_expires_at, visit.wrong_tries ?? 0, new Date()) === "valid"
+      ? visit.code
+      : null;
   return {
     id: visit.id,
     caseId: visit.case_id,
@@ -84,8 +98,8 @@ function visitView(visit: VisitRow) {
     familyLat: visit.family_lat,
     familyLng: visit.family_lng,
     steps: stepsOf(visit),
-    position: null,
-    code: null,
+    position: moving ? { lat: visit.lat, lng: visit.lng, at: visit.position_at } : null,
+    code,
   };
 }
 
@@ -95,7 +109,7 @@ export async function getCaseVisit(auth: Auth, ref: string) {
   if (viewer !== "family" && viewer !== "staff") throw forbidden();
   const visit = await one<VisitRow>(`${VISIT_ROW} where v.case_id = $1 order by v.created_at desc limit 1`, [row.id]);
   if (!visit) throw notFoundError("Visit not found");
-  return visitView(visit);
+  return visitView(visit, viewer);
 }
 
 /** The open visit a family asked for before registering a matter, or null. */
@@ -104,13 +118,13 @@ export async function getEarlyVisit(accountId: string) {
     `${VISIT_ROW} where v.family_account_id = $1 and v.case_id is null and v.status = any($2::text[])`,
     [accountId, OPEN_VISIT]
   );
-  return { visit: visit ? visitView(visit) : null };
+  return { visit: visit ? visitView(visit, "family") : null };
 }
 
 export async function getOwnVisit(accountId: string, visitId: string) {
   const visit = await one<VisitRow>(`${VISIT_ROW} where v.id = $2 and ${OWN_VISIT}`, [accountId, visitId]);
   if (!visit) throw notFoundError("Visit not found");
-  return visitView(visit);
+  return visitView(visit, "family");
 }
 
 export async function requestCaseVisit(auth: Auth, ref: string, input: VisitInput) {

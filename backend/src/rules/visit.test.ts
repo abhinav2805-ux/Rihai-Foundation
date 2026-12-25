@@ -6,6 +6,7 @@ import {
   canChooseSathi,
   distanceKm,
   inIndia,
+  leaveFrom,
   listOpenSlots,
   pinCodeOk,
   roundHalfKm,
@@ -59,6 +60,10 @@ describe("visit rules", () => {
     assert.equal(visitExpired("Open", null, now), false);
     assert.equal(visitExpired("Accepted", ist("2026-12-25T12:00:00"), now), false);
     assert.equal(visitExpired("On hold", ist("2026-12-25T12:00:00"), now), false);
+  });
+
+  it("lets a Seva Sathi leave from 90 minutes before the visit", () => {
+    assert.equal(leaveFrom(ist("2026-12-26T10:00:00")).getTime(), ist("2026-12-26T08:30:00").getTime());
   });
 
   it("lets the team choose a Seva Sathi only before they arrive", () => {

@@ -2590,6 +2590,16 @@
      }
     },
     {
+     "name": "Request for help handled",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/admin/visits/{{visitId}}/help-handled", "host": ["{{baseUrl}}"], "path": ["admin", "visits", "{{visitId}}", "help-handled"] },
+      "header": [],
+      "description": "No body.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }] }
+     }
+    },
+    {
      "name": "Put a visit on hold",
      "request": {
       "method": "POST",
@@ -3038,6 +3048,80 @@
       "header": [],
       "description": "Returns `{offered: false}`.",
       "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] }
+     }
+    },
+    {
+     "name": "My home visits",
+     "request": {
+      "method": "GET",
+      "url": { "raw": "{{baseUrl}}/member/visits", "host": ["{{baseUrl}}"], "path": ["member", "visits"] },
+      "header": [],
+      "description": "Visits confirmed for this Seva Sathi.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] }
+     }
+    },
+    {
+     "name": "One of my visits",
+     "request": {
+      "method": "GET",
+      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}"] },
+      "header": [],
+      "description": "Address, place and time. Never a phone number or the code.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] }
+     }
+    },
+    {
+     "name": "Leave for a visit",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/leave", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "leave"] },
+      "header": [],
+      "description": "From 90 minutes before the visit.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] }
+     }
+    },
+    {
+     "name": "Send my position",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/position", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "position"] },
+      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "description": "Only on the way. Only the latest is kept.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
+      "body": { "mode": "raw", "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67\n}" }
+     }
+    },
+    {
+     "name": "Arrive",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/arrive", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "arrive"] },
+      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "description": "Returns `{arrived, metres}`. `reason` accepts an arrival further than 150 m.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
+      "body": { "mode": "raw", "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67\n}" }
+     }
+    },
+    {
+     "name": "Cannot go",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/cannot-go", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "cannot-go"] },
+      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "description": "JSON: `{reason}`",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
+      "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Unwell\"\n}" }
+     }
+    },
+    {
+     "name": "Ask for help on a visit",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/help", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "help"] },
+      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "description": "Shows on the team's home.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
+      "body": { "mode": "raw", "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67\n}" }
      }
     },
     {

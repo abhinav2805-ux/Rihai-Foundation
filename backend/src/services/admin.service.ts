@@ -28,6 +28,7 @@ export async function stats() {
           and not exists (select 1 from case_assignments a where a.case_id = c.id and a.role = 'volunteer' and a.status in ('offered','accepted'))) as "casesWithoutSathi",
        (select count(*) from visits v left join cases c on c.id = v.case_id
           where v.status = 'Open' and v.slot_start > now() and c.deleted_at is null) as "visitsToConfirm",
+       (select count(*) from visit_alerts h where h.handled_at is null) as "visitAlerts",
        (select count(*) from leads l where l.deleted_at is null and l.status = 'new') as "newLeads",
        (select count(*) from leads l where l.deleted_at is null and l.next_follow_up <= (now() at time zone 'Asia/Kolkata')::date
           and l.status not in ('closed','declined','registered')) as "followUpsDue",

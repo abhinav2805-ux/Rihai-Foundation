@@ -5,13 +5,14 @@ import type { Page } from "./admin.service";
 import { assignIn } from "./assignment.service";
 import { acceptVisit, assertChange, cancelVisitIn, holdVisit, lockVisit, resumeVisit, type LockedVisit } from "./visit-state.service";
 
-export type VisitListView = "waiting" | "confirmed" | "missed" | "hold";
+export type VisitListView = "waiting" | "confirmed" | "missed" | "hold" | "help";
 
 const VIEWS: Record<VisitListView, { where: string; order: string }> = {
   waiting: { where: "v.status = 'Open' and v.slot_start > now()", order: "v.slot_start" },
   confirmed: { where: "v.status in ('Accepted','On the way','Arrived')", order: "v.slot_start" },
   missed: { where: "v.status = 'Open' and v.slot_start <= now()", order: "v.slot_start desc" },
   hold: { where: "v.status = 'On hold'", order: "v.slot_start" },
+  help: { where: "exists (select 1 from visit_alerts h where h.visit_id = v.id and h.handled_at is null)", order: "v.slot_start" },
 };
 
 const FROM = `from visits v
@@ -44,7 +45,7 @@ export async function visitDetail(id: string) {
             coalesce(c.contact_phone, fp.phone) as "familyPhone", v.volunteer_account_id as "sathiId", vp.phone as "sathiPhone",
             v.distance_km as "distanceKm", v.accepted_at as "acceptedAt", v.started_at as "startedAt",
             v.arrived_distance_m as "arrivedDistanceM", v.code_verified_at as "codeVerifiedAt", v.done_at as "doneAt",
-            v.hold_reason as "holdReason", v.note, v.created_at as created
+            v.arrival_note as "arrivalNote", v.hold_reason as "holdReason", v.note, v.created_at as created
      ${FROM} where v.id = $1 and c.deleted_at is null`,
     [id]
   );
@@ -60,7 +61,16 @@ export async function visitDetail(id: string) {
      order by r.distance_km nulls last, r.created_at`,
     [id]
   );
-  return { ...visit, missed: visitExpired(visit.status, visit.slotStart, new Date()), offers };
+  const alert = await one(
+    `select lat, lng, created_at as at from visit_alerts where visit_id = $1 and handled_at is null`,
+    [id]
+  );
+  const refusals = await query(
+    `select p.full_name as name, r.note from visit_requests r join accounts a on a.id = r.account_id join people p on p.id = a.person_id
+     where r.visit_id = $1 and r.status = 'withdrawn' and r.note is not null order by r.created_at`,
+    [id]
+  );
+  return { ...visit, alert, refusals, missed: visitExpired(visit.status, visit.slotStart, new Date()), offers };
 }
 
 /** Confirms one Seva Sathi. A registered matter goes through the usual allotment, so there is one rule, not two. */
@@ -100,6 +110,17 @@ export const hold = (staffId: string, visitId: string, reason: string) =>
     assertChange(visit, "On hold", "staff");
     await holdVisit(db, visit, reason);
   });
+
+/** The team has dealt with a request for help. The place it came from is no longer needed. */
+export async function handleAlert(staffId: string, visitId: string) {
+  const rows = await query(
+    `update visit_alerts set handled_at = now(), handled_by = $2, lat = null, lng = null
+     where visit_id = $1 and handled_at is null returning id`,
+    [visitId, staffId]
+  );
+  if (!rows.length) throw notFoundError("Nothing is waiting");
+  return visitDetail(visitId);
+}
 
 export const resume = (staffId: string, visitId: string) =>
   change(staffId, visitId, async (db, visit) => {

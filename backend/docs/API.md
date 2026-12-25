@@ -294,7 +294,7 @@ Returns: `{visit}`, the same fields as "One visit", or `{visit: null}`.
 ### One visit
 `GET /api/visits/{{visitId}}` · login: Family · success 200
 
-Returns: `{id, caseId, status, askAgain, slotStart, slotEnd, house, area, landmark, pinCode, address, sathiName, holdReason, familyLat, familyLng, steps, position, code}`. `caseId` is null until the matter is registered. `askAgain` is true when the visit was cancelled, or its time passed with nobody chosen. `position` and `code` are null for now. Nobody receives a phone number.
+Returns: `{id, caseId, status, askAgain, slotStart, slotEnd, house, area, landmark, pinCode, address, sathiName, holdReason, familyLat, familyLng, steps, position, code}`. `caseId` is null until the matter is registered. `askAgain` is true when the visit was cancelled, or its time passed with nobody chosen. `position` is `{lat, lng, at}` only while the Seva Sathi is on the way. `code` is given to the family alone, only after arrival. Nobody receives a phone number.
 
 ### Cancel a visit
 `POST /api/visits/{{visitId}}/cancel` · login: Family · success 200
@@ -718,19 +718,22 @@ Returns: `{id, status, note}`
 ### Home visits
 `GET /api/admin/visits?view=waiting` · login: Team · success 200
 
-`view`: `waiting` (nobody chosen yet), `confirmed`, `missed` (the time passed with nobody chosen), `hold`. Also `page`, `limit`.
+`view`: `waiting` (nobody chosen yet), `confirmed`, `missed` (the time passed with nobody chosen), `hold`, `help` (a Seva Sathi asked for help). Also `page`, `limit`.
 
 Returns: a list of `{id, caseId, status, slotStart, slotEnd, area, district, state, sensitive, sathiName, offers, totalCount}`.
 
 ### One home visit
 `GET /api/admin/visits/{{visitId}}` · login: Team · success 200
 
-Returns: the same with `caseRef, address, landmark, familyName, familyPhone, sathiId, sathiPhone, distanceKm, acceptedAt, startedAt, arrivedDistanceM, codeVerifiedAt, doneAt, holdReason, note, missed, created` and `offers`: `[{id, name, phone, district, km, offeredAt, openCases}]`. Never the code.
+Returns: the same with `caseRef, address, landmark, familyName, familyPhone, sathiId, sathiPhone, distanceKm, acceptedAt, startedAt, arrivedDistanceM, codeVerifiedAt, doneAt, holdReason, note, missed, created, arrivalNote, alert, refusals` and `offers`: `[{id, name, phone, district, km, offeredAt, openCases}]`. Never the code.
 
 ### Confirm a Seva Sathi for a visit
 `POST /api/admin/visits/{{visitId}}/confirm` · login: Team · success 200
 
 JSON: `{accountId}`. Any approved Seva Sathi, whether they offered or not. A registered matter is allotted to the same person, with the family's number hidden. 409 `visit_expired`, `visit_locked`, `not_approved`, `case_closed`.
+
+### A request for help was handled
+`POST /api/admin/visits/{{visitId}}/help-handled` · login: Team · success 200
 
 ### Hold, resume or cancel a visit
 `POST /api/admin/visits/{{visitId}}/hold` and `/cancel` with `{reason}`, `/resume` without a body · login: Team · success 200
@@ -840,6 +843,23 @@ Returns: `{visits, rules}`. Each visit: `{id, caseId, km, slotStart, slotEnd, of
 JSON: `lat`, `lng`. Only the rounded distance is saved, for the team. Returns: `{offered: true}`. 409 `visit_taken`, `visit_far`.
 
 `POST /api/member/visits/{{visitId}}/withdraw` returns `{offered: false}`.
+
+### My home visits
+`GET /api/member/visits` and `GET /api/member/visits/{{visitId}}` · login: Seva Sathi (approved) · success 200
+
+Returns: `{id, caseId, status, slotStart, slotEnd, address, landmark, lat, lng, familyName, leaveFrom, codeVerified, matterRegistered, positionEveryMs}`. Only visits the team confirmed for this person. Never a phone number or the code; no name on a sensitive matter.
+
+### Leave, send position, arrive
+`POST /api/member/visits/{{visitId}}/leave` · from 90 minutes before the visit. 409 `visit_early`, `visit_locked`.
+
+`POST /api/member/visits/{{visitId}}/position` with `lat`, `lng` · every 10 seconds, only on the way. Only the latest is kept.
+
+`POST /api/member/visits/{{visitId}}/arrive` with `lat`, `lng`, optional `reason` · Returns `{arrived, metres}`. Further than 150 m without a reason: `arrived` is false and nothing changes. Arriving makes the family's code.
+
+### Cannot go, or need help
+`POST /api/member/visits/{{visitId}}/cannot-go` with `{reason}` · until arrival. The visit goes back to the list.
+
+`POST /api/member/visits/{{visitId}}/help` with optional `lat`, `lng` · shows on the team's home until handled.
 
 ### Accept or decline a matter
 `POST /api/member/cases/{{caseId}}/response` · login: Advocate · success 200

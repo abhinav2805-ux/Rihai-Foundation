@@ -73,6 +73,11 @@ export function visitExpired(status: VisitStatus, slotStart: Date | null, now: D
   return status === "Open" && !!slotStart && slotStart.getTime() <= now.getTime();
 }
 
+/** A Seva Sathi may set out from 90 minutes before the visit. Being late is not refused. */
+export function leaveFrom(slotStart: Date) {
+  return new Date(slotStart.getTime() - VISIT.leaveEarlyMinutes * 60 * 1000);
+}
+
 /** The team may choose, or change, the Seva Sathi until they are at the door. A visit on hold is resumed first. */
 export function canChooseSathi(status: VisitStatus) {
   return status === "Open" || status === "Accepted" || status === "On the way";

@@ -9,6 +9,7 @@ export const VISIT = {
   minKm: 1,
   maxKm: 10,
   defaultKm: 4,
+  leaveEarlyMinutes: 90,
   arriveMetres: 150,
   positionEveryMs: 10_000,
   positionOldMs: 60_000,

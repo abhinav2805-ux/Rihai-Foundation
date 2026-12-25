@@ -1,8 +1,9 @@
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import argon2 from "argon2";
 
 export const newToken = () => randomBytes(32).toString("base64url");
 export const sha256Hex = (value: string) => createHash("sha256").update(value, "utf8").digest("hex");
+export const newDigits = (length: number) => String(randomInt(0, 10 ** length)).padStart(length, "0");
 export const newCode = (prefix: string, bytes = 4) => prefix + randomBytes(bytes).toString("hex").toUpperCase();
 
 export const hashPin = (pin: string) => argon2.hash(pin, { type: argon2.argon2id });

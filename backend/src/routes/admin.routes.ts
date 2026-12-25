@@ -20,6 +20,7 @@ router.post("/visits/:id/confirm", visits.confirm);
 router.post("/visits/:id/hold", visits.hold);
 router.post("/visits/:id/resume", visits.resume);
 router.post("/visits/:id/cancel", visits.cancel);
+router.post("/visits/:id/help-handled", visits.handleAlert);
 router.post("/case-reviews/:id", c.checkReview);
 router.get("/members", c.members);
 router.get("/members/:id", c.member);
