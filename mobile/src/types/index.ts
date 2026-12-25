@@ -144,6 +144,15 @@ export type CaseDraft = {
   } | null;
   /** Files chosen for this draft. On the phone they are copied into app storage. */
   documents?: Attachment[];
+  visit?: {
+    lat: number;
+    lng: number;
+    accuracy?: number;
+    house: string;
+    area: string;
+    landmark: string;
+    pinCode: string;
+  } | null;
 };
 
 export type CaseType = { code: string; nameEn: string; nameHi: string; group: "criminal" | "civil_family"; isSensitive: boolean };
