@@ -10,7 +10,8 @@ import { assertOnlyRole, findAccounts, getUser, registered, upsertPerson, type R
 import { inIndia } from "../rules/visit";
 import { findPlace, resolvePlace } from "./location.service";
 import { getProfile } from "./profile.service";
-import { importFromSheet, mirrorMember } from "./sheet.service";
+import { mirrorMember } from "./sheet.service";
+import { copyOldCases, importFromSheet } from "./sheet-import.service";
 import { saveLastPlace } from "./visit-nearby.service";
 
 const LOCK_AFTER = 5;
@@ -124,6 +125,7 @@ export async function loginWithPin(role: Role, phone: string, pin: string) {
   if (outcome === "locked") throw new AppError(429, "locked", `Too many wrong attempts. Try again after ${LOCK_MINUTES} minutes.`);
   if (outcome === "suspended") throw suspended();
   if (outcome === "wrong") throw wrongPin();
+  if (role === "client") await copyOldCases(phone);
   const token = await createSession(account.id, phone);
   return { token, ...(await accountState(account.id, phone)) };
 }
@@ -148,6 +150,7 @@ export async function resetPin(role: Role, phone: string, pin: string, given: { 
     return createSession(account.id, phone, db);
   });
   await mirrorMember(account.id, pin);
+  if (role === "client") await copyOldCases(phone);
   return { token, ...(await accountState(account.id, phone)) };
 }
 

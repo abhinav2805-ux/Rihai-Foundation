@@ -30,6 +30,23 @@ export function sheetTime(text: string | undefined) {
   return new Date(at.getTime() + 5.5 * 3_600_000).toISOString().startsWith(date) ? at : null;
 }
 
+/** A date with no time from the old Sheet, "25/12/2026" or "2026-12-25", as YYYY-MM-DD. */
+export function sheetDay(text: string | undefined) {
+  const value = text?.trim() ?? "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return Number.isNaN(Date.parse(value)) ? null : value;
+  const at = sheetTime(value);
+  return at ? new Date(at.getTime() + 5.5 * 3_600_000).toISOString().slice(0, 10) : null;
+}
+
+const UPDATE_TYPES = ["hearing", "order", "bail", "docs", "general", "closed"];
+
+/** An update from the old app as this app keeps it. A hearing without a date is kept as a plain note. */
+export function oldUpdate(type: string | undefined, hearingDate: string | null) {
+  const known = type?.trim().toLowerCase() ?? "";
+  if (!UPDATE_TYPES.includes(known) || (known === "hearing" && !hearingDate)) return { type: "general", hearingDate };
+  return { type: known, hearingDate };
+}
+
 /** An ID may be marked correct only after an image has loaded or a PDF has been opened. */
 export function idFileSeen(fileType: string | null | undefined, imageLoaded: boolean, pdfOpened: boolean) {
   if (!fileType) return false;

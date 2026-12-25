@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { documentKindsFor, familyStatusMessage, idFileSeen, needsAgreement, paymentStepAllowed, sheetTime, summaryHasPhone } from "./team";
+import { documentKindsFor, familyStatusMessage, idFileSeen, needsAgreement, oldUpdate, paymentStepAllowed, sheetDay, sheetTime, summaryHasPhone } from "./team";
 
 describe("team rules", () => {
   it("asks each role for the right document", () => {
@@ -68,5 +68,15 @@ describe("team rules", () => {
     assert.equal(sheetTime("true"), null);
     assert.equal(sheetTime(""), null);
     assert.equal(sheetTime(undefined), null);
+    assert.equal(sheetDay("05/01/2027"), "2027-01-05");
+    assert.equal(sheetDay("2027-01-05"), "2027-01-05");
+    assert.equal(sheetDay("soon"), null);
+  });
+
+  it("keeps an old hearing without a date as a plain note", () => {
+    assert.deepEqual(oldUpdate("Hearing", "2027-01-05"), { type: "hearing", hearingDate: "2027-01-05" });
+    assert.deepEqual(oldUpdate("hearing", null), { type: "general", hearingDate: null });
+    assert.deepEqual(oldUpdate("bail", null), { type: "bail", hearingDate: null });
+    assert.deepEqual(oldUpdate("something", null), { type: "general", hearingDate: null });
   });
 });

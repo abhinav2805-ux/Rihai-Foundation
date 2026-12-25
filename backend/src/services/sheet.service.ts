@@ -1,7 +1,7 @@
 /**
  * Keeps members the same in the old Google Sheet and the database while both apps are in use.
  * - A sign-up or new PIN here is also written to the Sheet, so the old app accepts it.
- * - A member who signed up in the old app is copied here the first time they sign in.
+ * - A member who signed up in the old app is copied here, with their matters (sheet-import.service.ts).
  * PINs are never stored as typed. The Sheet keeps the old app's format: base64(SHA-256("salt:pin")).
  * Without real SMS codes (no OTP provider set up) a PIN already in the Sheet is never changed: otherwise anyone
  * who can reach a development server could take over a live account.
@@ -9,20 +9,19 @@
  */
 import { createHash, randomUUID } from "node:crypto";
 import { env } from "../config/env";
-import { one, transaction } from "../config/db";
-import { sheetTime } from "../rules/team";
+import { one } from "../config/db";
 import { userToken } from "./drive.service";
-import { assertOnlyRole, findAccounts, type Role } from "./user.service";
+import type { Role } from "./user.service";
 
-const MEMBER_ROLES: readonly string[] = ["client", "advocate", "volunteer", "trainee"] satisfies Role[];
-const ROLE_TAB: Partial<Record<Role, string>> = { advocate: "Advocates", volunteer: "Volunteers", trainee: "Trainees" };
+export const MEMBER_ROLES: readonly string[] = ["client", "advocate", "volunteer", "trainee"] satisfies Role[];
+export const ROLE_TAB: Partial<Record<Role, string>> = { advocate: "Advocates", volunteer: "Volunteers", trainee: "Trainees" };
 
 export const sheetOn = () => !!(env.sheetId && env.driveUpload);
 
 export const legacyPinHash = (pin: string, salt: string) =>
   createHash("sha256").update(`${salt}:${pin}`, "utf8").digest("base64");
 
-type Row = Record<string, string> & { _row: string };
+export type Row = Record<string, string> & { _row: string };
 type Value = string | boolean | Date;
 
 async function sheets<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
@@ -39,7 +38,7 @@ async function sheets<T>(path: string, init: { method?: string; body?: unknown }
 const a1 = (tab: string, cells = "") => `'${tab}'${cells && `!${cells}`}`;
 const range = (tab: string, cells = "") => `/${encodeURIComponent(a1(tab, cells))}`;
 
-async function readTab(tab: string): Promise<{ header: string[]; rows: Row[] }> {
+export async function readTab(tab: string): Promise<{ header: string[]; rows: Row[] }> {
   const data = await sheets<{ values?: string[][] }>(range(tab));
   const [header = [], ...body] = data.values ?? [];
   const rows = body.map((cells, i) => {
@@ -179,98 +178,5 @@ export async function sheetRoles(phone: string): Promise<{ role: Role; hasPin: b
   } catch (error) {
     console.error("Could not read roles from the Sheet:", (error as Error).message);
     return [];
-  }
-}
-
-/**
- * Copies a member who signed up in the old app, with the old app's PIN hash. The PIN is not checked here:
- * the normal sign-in does that, with its attempt limit. An account that already has a PIN is left alone,
- * and a number that already has another role here does not get a second one.
- */
-export async function importFromSheet(role: Role, phone: string): Promise<boolean> {
-  if (!sheetOn() || role === "staff") return false;
-  try {
-    // Nothing to copy for an account that already has a PIN, so the Sheet is not read for it.
-    const accounts = await findAccounts(phone);
-    const existing = accounts.find((a) => a.role === role);
-    if (existing?.pin_hash || (!existing && accounts.length)) return false;
-
-    const users = await readTab("Users");
-    const user = users.rows.find((r) => r.Phone === phone && r.Role === role);
-    if (!user?.PinHash || !user.Salt || !user.UserId) return false;
-    const tab = ROLE_TAB[role];
-    const extra = tab ? (await readTab(tab)).rows.find((r) => r.UserId === user.UserId) : undefined;
-    const approval = role === "client" ? "not_needed" : /^true$/i.test(extra?.Approved ?? "") ? "approved" : "pending";
-
-    await transaction(null, async (db) => {
-      const place = await db.query<{ state: string | null; district: number | null }>(
-        `select s.code as state, d.id as district from states s
-           left join districts d on d.state_code = s.code and lower(d.name) = lower($2)
-          where lower(s.name) = lower($1)`,
-        [user.State.trim(), user.District.trim()]
-      );
-      const { state = null, district = null } = place.rows[0] ?? {};
-      const person = await db.query<{ id: string }>(
-        `insert into people (phone, full_name, district_id, district_other, state_code) values ($1, $2, $3, $4, $5)
-         on conflict (phone) do update set deleted_at = null returning id`,
-        [phone, user.Name || phone, district, district ? null : user.District || null, state]
-      );
-      await assertOnlyRole(db, person.rows[0]!.id, role);
-      const account = await db.query<{ id: string }>(
-        `insert into accounts (person_id, role, user_code, pin_hash, pin_salt, pin_algo, approval, source)
-         values ($1, $2, $3, $4, $5, 'sha256_legacy', $6, 'sheet')
-         on conflict (person_id, role) do update set pin_hash = excluded.pin_hash, pin_salt = excluded.pin_salt,
-           pin_algo = 'sha256_legacy', deleted_at = null
-         where accounts.pin_hash is null
-         returning id`,
-        [person.rows[0]!.id, role, user.UserId, user.PinHash, user.Salt, approval]
-      );
-      const id = account.rows[0]?.id;
-      if (!id) return;
-      await db.query("select set_config('app.account_id', $1, true)", [id]);
-
-      if (role === "volunteer") {
-        await db.query(
-          `insert into volunteer_profiles (account_id, occupation, hours_per_week, skills) values ($1, $2, $3, $4)
-           on conflict do nothing`,
-          [id, extra?.Occupation || null, extra?.Hours || null, (extra?.Skills ?? "").split(",").map((s) => s.trim()).filter(Boolean)]
-        );
-        // Without a time in the Sheet, the Seva Sathi is asked to agree in the app.
-        const agreedAt = sheetTime(extra?.AgreedAt);
-        if (agreedAt) {
-          await db.query(
-            "insert into consents (account_id, kind, version, agreed_at) values ($1, 'volunteer_agreement', '1.0', $2) on conflict do nothing",
-            [id, agreedAt]
-          );
-        }
-      } else if (role === "advocate") {
-        await db.query("insert into advocate_profiles (account_id) values ($1) on conflict do nothing", [id]);
-      } else if (role === "trainee") {
-        await db.query("insert into trainee_profiles (account_id, college, course) values ($1, $2, $3) on conflict do nothing", [
-          id,
-          extra?.College || null,
-          extra?.Course || null,
-        ]);
-      }
-
-      const fileId = extra?.IdCardFile?.match(/[-\w]{25,}/)?.[0];
-      if (fileId) {
-        const kind = role === "advocate" ? "bar_council_id" : "photo_id";
-        const file = await db.query<{ id: string }>(
-          `insert into files (storage, storage_key, file_name, drive_url) values ('drive', $1, $2, $3)
-           on conflict (storage, storage_key) do update set drive_url = excluded.drive_url returning id`,
-          [fileId, kind, `https://drive.google.com/file/d/${fileId}/view`]
-        );
-        await db.query(
-          `insert into id_documents (account_id, kind, file_id)
-           select $1, $2, $3 where not exists (select 1 from id_documents where account_id = $1 and file_id = $3)`,
-          [id, kind, file.rows[0]!.id]
-        );
-      }
-    });
-    return true;
-  } catch (error) {
-    console.error("Could not copy the member from the Sheet:", (error as Error).message);
-    return false;
   }
 }
