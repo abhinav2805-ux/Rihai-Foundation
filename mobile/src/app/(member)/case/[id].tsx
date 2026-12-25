@@ -106,7 +106,7 @@ function MemberCaseBody({
 
   return (
     <>
-      <PageIntro title={caseInfo.caseId} subtitle={caseInfo.status} />
+      <PageIntro title={caseInfo.caseId} subtitle={t.family.caseStatus[caseInfo.status as keyof typeof t.family.caseStatus] ?? caseInfo.status} />
       <View className="rounded-xl border border-line">
         <ListRow icon="map-pin" caption={caseInfo.district} title={`${caseInfo.district}, ${caseInfo.state}`} />
         {caseInfo.personConcerned ? (

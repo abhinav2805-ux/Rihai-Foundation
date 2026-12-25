@@ -13,9 +13,12 @@ export type Auth = {
 
 export async function createSession(accountId: string | null, phone: string, db: Db = pool): Promise<string> {
   const token = newToken();
+  const staff = accountId
+    ? (await db.query<{ role: string }>("select role from accounts where id = $1", [accountId])).rows[0]?.role === "staff"
+    : false;
   await db.query(
     `insert into sessions (token_hash, account_id, phone, expires_at) values ($1, $2, $3, now() + make_interval(days => $4))`,
-    [sha256Hex(token), accountId, phone, env.sessionDays]
+    [sha256Hex(token), accountId, phone, staff ? env.teamSessionDays : env.sessionDays]
   );
   return token;
 }

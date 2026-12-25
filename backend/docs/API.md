@@ -23,6 +23,7 @@
 | `SUPPORT_PHONE`, `SUPPORT_WHATSAPP` | The foundation's published help numbers, 10-digit Indian mobiles | The help screen shows no call or WhatsApp button |
 | `CORS_ORIGINS` | Your website address(es), comma separated, in production | Any website may call the API from a browser |
 | `TRUST_PROXY` | `1` when hosted behind Render, Railway, Nginx and similar | All visitors may share one rate limit |
+| `TEAM_SESSION_DAYS` | Optional. How many days a team login lasts | 7 days |
 
 Check the setup: `GET /api/health/ready` shows true/false for database, OTP, file storage and Drive.
 
@@ -582,7 +583,7 @@ Returns: `{id, status}`
 
 Fields: `approval` = approved/pending/rejected/suspended, optional `note`
 
-Returns: `{user}`. A Seva Sathi needs a photo ID and the agreement (else 409). Suspended members are signed out
+Returns: `{user}`. Approval needs an accepted ID of the right kind (else 409 `id_required`). A Seva Sathi also needs the agreement (else 409 `agreement_required`). Reject and suspend need a note. Suspended members are signed out
 
 ### Approve volunteer
 `POST /api/admin/members/{{volunteerId}}/approval` · login: Staff · success 200
@@ -595,7 +596,7 @@ Returns: `{user}`. A Seva Sathi needs a photo ID and the agreement (else 409). S
 
 Fields: `approval` = approved/pending/rejected/suspended, optional `note`
 
-Returns: `{user}`. A Seva Sathi needs a photo ID and the agreement (else 409). Suspended members are signed out
+Returns: `{user}`. Approval needs an accepted ID of the right kind (else 409 `id_required`). A Seva Sathi also needs the agreement (else 409 `agreement_required`). Reject and suspend need a note. Suspended members are signed out
 
 ### Approve trainee
 `POST /api/admin/members/{{traineeId}}/approval` · login: Staff · success 200
@@ -608,7 +609,7 @@ Returns: `{user}`. A Seva Sathi needs a photo ID and the agreement (else 409). S
 
 Fields: `approval` = approved/pending/rejected/suspended, optional `note`
 
-Returns: `{user}`. A Seva Sathi needs a photo ID and the agreement (else 409). Suspended members are signed out
+Returns: `{user}`. Approval needs an accepted college ID (else 409 `id_required`). Reject and suspend need a note. Suspended members are signed out
 
 ### Issue Seva Sathi ID card
 `POST /api/admin/members/{{volunteerId}}/id-card` · login: Staff · success 201
@@ -626,7 +627,7 @@ Returns: `{card: {idNo, issued, validTill}}`
 }
 ```
 
-Fields: `status` (New, Under review, Advocate assigned, In progress, Hearing scheduled, Bail granted, Closed, Declined), `teamNote`, `traineeSummary`, `courtLevel`, `courtName`, `courtCaseNo`, `cnrNumber`, `closeReason`, `isTest`
+Fields: `status` (New, Under review, In progress, Hearing scheduled, Bail granted, Closed, Declined), `teamNote`, `traineeSummary`, `courtLevel`, `courtName`, `courtCaseNo`, `cnrNumber`, `closeReason`, `isTest`. `Advocate assigned` cannot be set by hand. Closed and Declined need `closeReason`. A summary with a 10-digit mobile is refused (`summary_private`)
 
 Returns: The changed case
 
@@ -642,7 +643,7 @@ Returns: The changed case
 }
 ```
 
-Fields: Send only what changes; `null` removes. `shareContact` = share phone numbers between family and advocate
+Fields: Send only what changes; `null` removes. A request touches only the roles it contains. `shareContact` = share phone numbers between family and advocate. No allotment on a Closed or Declined case (`case_closed`). An intern needs a summary (`summary_required`)
 
 Returns: The case with `assigned`
 
@@ -682,7 +683,7 @@ Returns: Payments
 }
 ```
 
-Fields: `status` verified/failed/refunded, optional `note`. Check the UTR in the bank statement first
+Fields: `status` verified/failed/refunded, `note` required for failed and refunded. Allowed steps: pending to verified or failed, verified to refunded. Any other step is 409 `bad_state`. Check the UTR in the bank statement first
 
 Returns: `{id, receiptNo, status}`
 

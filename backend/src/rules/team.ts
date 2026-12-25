@@ -1,0 +1,49 @@
+/** Pure team-panel rules. The services call these before they change a row. */
+
+export type MemberRole = "advocate" | "volunteer" | "trainee";
+export type PaymentStatus = "pending" | "verified" | "failed" | "refunded";
+
+const DOCUMENT_KINDS: Record<MemberRole, readonly string[]> = {
+  advocate: ["bar_council_id"],
+  volunteer: ["aadhaar", "driving_licence", "photo_id"],
+  trainee: ["college_id"],
+};
+
+export function documentKindsFor(role: string): readonly string[] {
+  return role === "advocate" || role === "volunteer" || role === "trainee" ? DOCUMENT_KINDS[role] : [];
+}
+
+export function needsAgreement(role: string) {
+  return role === "volunteer";
+}
+
+/** True when the summary still contains a 10-digit mobile number. */
+export function summaryHasPhone(text: string) {
+  return /(?<!\d)\d{10}(?!\d)/.test(text);
+}
+
+const PAYMENT_STEPS: Record<PaymentStatus, readonly PaymentStatus[]> = {
+  pending: ["verified", "failed"],
+  verified: ["refunded"],
+  failed: [],
+  refunded: [],
+};
+
+export function paymentStepAllowed(from: string, to: string) {
+  return (PAYMENT_STEPS[from as PaymentStatus] ?? []).includes(to as PaymentStatus);
+}
+
+export const FAMILY_STATUS: Record<string, string> = {
+  New: "Your matter has been received. आपका मामला मिल गया है।",
+  "Under review": "Your matter is under review. आपका मामला समीक्षा में है।",
+  "Advocate assigned": "Your matter has been shared for discussion. आपका मामला चर्चा के लिए साझा किया गया है।",
+  "In progress": "Work on your matter is in progress. आपके मामले पर काम चल रहा है।",
+  "Hearing scheduled": "A hearing date has been set. सुनवाई की तारीख तय हो गई है।",
+  "Bail granted": "Bail has been granted. ज़मानत मिल गई है।",
+  Closed: "Your matter has been closed. आपका मामला बंद कर दिया गया है।",
+  Declined: "Your matter was not taken up. आपका मामला नहीं लिया गया।",
+};
+
+export function familyStatusMessage(caseId: string, status: string) {
+  return `${caseId}: ${FAMILY_STATUS[status] ?? "Your matter has been updated. आपका मामला अपडेट हो गया है।"}`;
+}

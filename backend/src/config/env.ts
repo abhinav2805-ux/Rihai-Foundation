@@ -17,6 +17,7 @@ const schema = z.object({
   CORS_ORIGINS: optional,
   TRUST_PROXY: optional,
   SESSION_DAYS: number(90),
+  TEAM_SESSION_DAYS: number(7),
   RATE_LIMIT_FACTOR: number(1),
 
   SMS_PROVIDER: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["messagecentral", "2factor"]).default("messagecentral")),
@@ -65,6 +66,7 @@ export const env = {
   corsOrigins: e.CORS_ORIGINS?.split(",").map((s) => s.trim()).filter(Boolean) ?? [],
   trustProxy: e.TRUST_PROXY ? Number(e.TRUST_PROXY) : 0,
   sessionDays: e.SESSION_DAYS,
+  teamSessionDays: e.TEAM_SESSION_DAYS,
   rateLimitFactor: e.RATE_LIMIT_FACTOR,
   sms: {
     provider: e.SMS_PROVIDER,

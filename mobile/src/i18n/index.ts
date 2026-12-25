@@ -58,6 +58,18 @@ export function errorText(t: Messages, error: unknown): string {
       return t.errors.couldNotReadFile;
     case "vol_id":
       return t.errors.sathiId;
+    case "id_required":
+      return t.errors.idRequired;
+    case "agreement_required":
+      return t.errors.agreementRequired;
+    case "summary_required":
+      return t.errors.summaryRequired;
+    case "summary_private":
+      return t.errors.summaryPrivate;
+    case "case_closed":
+      return t.errors.caseClosed;
+    case "bad_state":
+      return t.errors.badState;
     default:
       return t.errors.generic;
   }

@@ -48,7 +48,7 @@ function AssignedMatters() {
                   {item.district}, {item.state}
                 </AppText>
                 <AppText size="small" tone="secondary" className="mt-1">
-                  {item.status}
+                  {t.family.caseStatus[item.status as keyof typeof t.family.caseStatus] ?? item.status}
                   {item.allotment === "offered" ? ` · ${t.member.offered}` : ` · ${t.member.accepted}`}
                 </AppText>
               </Pressable>

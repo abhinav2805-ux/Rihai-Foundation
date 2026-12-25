@@ -1,4 +1,5 @@
-import { one, query, transaction } from "../config/db";
+import { one, query, transaction, type Db } from "../config/db";
+import { documentKindsFor, familyStatusMessage, needsAgreement, summaryHasPhone } from "../rules/team";
 import { AppError, conflict, invalid, notFoundError } from "../utils/errors";
 import { newCode } from "../utils/crypto";
 import { createCase, type NewCase } from "./case.service";
@@ -51,7 +52,7 @@ export async function stats() {
 export type Page = { page: number; limit: number };
 const offset = (p: Page) => (p.page - 1) * p.limit;
 
-export async function listCases(filter: Page & { status?: string; districtId?: number; unassigned?: boolean; q?: string }) {
+export async function listCases(filter: Page & { id?: string; status?: string; districtId?: number; unassigned?: boolean; q?: string }) {
   return query(
     `select c.id, c.case_code as "caseId", c.case_type as "caseType", c.status, c.contact_name as "clientName",
             c.contact_phone as "clientPhone", c.person_concerned as "personConcerned", d.id as "districtId", d.name as district,
@@ -67,8 +68,9 @@ export async function listCases(filter: Page & { status?: string; districtId?: n
        and ($2::int is null or c.district_id = $2)
        and (not $3::boolean or not exists (select 1 from case_assignments a where a.case_id = c.id and a.status in ('offered','accepted')))
        and ($4::text is null or c.case_code ilike '%' || $4 || '%' or c.contact_name ilike '%' || $4 || '%' or c.contact_phone like '%' || $4 || '%')
-     order by c.created_at desc limit $5 offset $6`,
-    [filter.status ?? null, filter.districtId ?? null, !!filter.unassigned, filter.q ?? null, filter.limit, offset(filter)]
+       and ($7::uuid is null or c.id = $7)
+     order by c.created_at desc, c.id limit $5 offset $6`,
+    [filter.status ?? null, filter.districtId ?? null, !!filter.unassigned, filter.q ?? null, filter.limit, offset(filter), filter.id ?? null]
   );
 }
 
@@ -76,7 +78,9 @@ export async function listMembers(filter: Page & { role?: string; approval?: str
   return query(
     `select a.id, a.user_code as code, a.role, a.approval, p.full_name as name, p.phone, d.name as district, s.name as state,
             a.team_note as "teamNote", a.created_at as created,
-            (select count(*) from case_assignments x where x.account_id = a.id and x.status in ('offered','accepted')) as "activeCases",
+            (select count(*) from case_assignments x join cases c on c.id = x.case_id
+              where x.account_id = a.id and x.status in ('offered','accepted')
+                and c.deleted_at is null and c.status not in ('Closed','Declined')) as "activeCases",
             exists (select 1 from id_documents i where i.account_id = a.id and i.status <> 'rejected') as "hasId",
             count(*) over () as "totalCount"
      from accounts a join people p on p.id = a.person_id
@@ -105,31 +109,75 @@ export async function getMember(id: string) {
 }
 
 export async function setApproval(staffId: string, id: string, approval: "approved" | "pending" | "rejected" | "suspended", note?: string) {
+  if ((approval === "rejected" || approval === "suspended") && !note?.trim()) throw invalid("A note is required", "req");
   try {
     await transaction(staffId, async (db) => {
-      const result = await db.query(
+      const current = (
+        await db.query<{ role: string; approval: string }>(
+          "select role, approval from accounts where id = $1 and role in ('client','advocate','volunteer','trainee') and deleted_at is null for update",
+          [id]
+        )
+      ).rows[0];
+      if (!current) throw notFoundError("Member not found");
+      if (approval === "approved" && current.approval !== "approved") await assertCanApprove(db, id, current.role);
+      await db.query(
         `update accounts set approval = $2, team_note = coalesce($3, team_note),
            approved_by = case when $2 = 'approved' then $4::uuid else approved_by end,
            approved_at = case when $2 = 'approved' then now() else approved_at end
-         where id = $1 and role in ('client','advocate','volunteer','trainee') and deleted_at is null returning role`,
+         where id = $1`,
         [id, approval, note ?? null, staffId]
       );
-      if (!result.rowCount) throw notFoundError("Member not found");
       if (approval === "rejected" || approval === "suspended") {
-        await db.query(
-          "update case_assignments set status = 'removed', ended_at = now() where account_id = $1 and status in ('offered','accepted')",
+        const open = await db.query<{ case_id: string }>(
+          `update case_assignments set status = 'removed', ended_at = now()
+           where account_id = $1 and status in ('offered','accepted') returning case_id`,
           [id]
         );
+        if (current.role === "advocate" && open.rowCount) {
+          await db.query(
+            `update cases set status = 'Under review'
+             where id = any($1::uuid[]) and status = 'Advocate assigned' and deleted_at is null`,
+            [open.rows.map((row) => row.case_id)]
+          );
+        }
         await db.query("update id_cards set revoked_at = now() where account_id = $1 and revoked_at is null", [id]);
       }
       if (approval === "suspended") await db.query("delete from sessions where account_id = $1", [id]);
+      if (approval === "approved" && current.approval !== "approved") {
+        await notify(db, {
+          accountId: id,
+          caseId: null,
+          type: "general",
+          title: "Registration confirmed",
+          message:
+            "Your registration with Rihai Foundation is confirmed. Please open the app. आपका पंजीकरण मंज़ूर हो गया है। कृपया ऐप खोलें।",
+          whatsapp: true,
+        });
+      }
     });
   } catch (error) {
-    if ((error as { code?: string }).code === "P0001")
-      throw conflict("vol_id", "A Seva Sathi needs a photo ID on file and the signed agreement before approval");
+    if ((error as { code?: string }).code === "P0001") {
+      const text = (error as Error).message;
+      if (text.includes("agreement")) throw conflict("agreement_required", "The Seva Sathi agreement is required before approval");
+      throw conflict("id_required", "An accepted ID document is required before approval");
+    }
     throw error;
   }
   return getUser(id);
+}
+
+async function assertCanApprove(db: Db, id: string, role: string) {
+  const kinds = documentKindsFor(role);
+  if (!kinds.length) return;
+  const doc = await db.query(
+    `select 1 from id_documents where account_id = $1 and kind = any($2::text[]) and file_id is not null and status = 'accepted'`,
+    [id, kinds]
+  );
+  if (!doc.rowCount) throw conflict("id_required", "An accepted ID document is required before approval");
+  if (needsAgreement(role)) {
+    const agreed = await db.query("select 1 from consents where account_id = $1 and kind = 'volunteer_agreement'", [id]);
+    if (!agreed.rowCount) throw conflict("agreement_required", "The Seva Sathi agreement is required before approval");
+  }
 }
 
 export async function reviewDocument(staffId: string, documentId: string, status: "accepted" | "rejected", last4?: string) {
@@ -178,11 +226,13 @@ export async function assign(staffId: string, ref: string, input: Assignment) {
       [found.id]
     );
     const c = rows[0]!;
+    if (c.status === "Closed" || c.status === "Declined") throw conflict("case_closed", "This case is closed");
     const wanted = { advocate: input.advocateId, volunteer: input.volunteerId, trainee: input.traineeId };
     let status: string = c.status;
 
     for (const role of ["advocate", "volunteer", "trainee"] as const) {
       const id = wanted[role];
+      if (id === undefined) continue;
       const current = (
         await db.query<{ id: string; account_id: string }>(
           "select id, account_id from case_assignments where case_id = $1 and role = $2 and status in ('offered','accepted')",
@@ -192,8 +242,8 @@ export async function assign(staffId: string, ref: string, input: Assignment) {
       // Volunteers need the number to visit; on sensitive matters only when the team ticks it. Trainees never get it.
       const share = role === "advocate" ? !!input.shareContact : role === "volunteer" ? !c.is_sensitive || !!input.shareContact : false;
 
-      if (id === undefined || (current && current.account_id === id)) {
-        if (current && input.shareContact !== undefined && role !== "trainee")
+      if (current && current.account_id === id) {
+        if (input.shareContact !== undefined && role !== "trainee")
           await db.query("update case_assignments set share_contact = $2 where id = $1", [current.id, share]);
         continue;
       }
@@ -207,6 +257,7 @@ export async function assign(staffId: string, ref: string, input: Assignment) {
         [id, role]
       );
       if (!member.rowCount) throw conflict("not_approved", `That member is not an approved ${role}`);
+      if (role === "trainee" && !String(c.trainee_summary ?? "").trim()) throw conflict("summary_required", "Write the intern summary first");
       await db.query(
         "insert into case_assignments (case_id, account_id, role, status, share_contact, assigned_by) values ($1,$2,$3,$4,$5,$6)",
         [c.id, id, role, role === "advocate" ? "offered" : "accepted", share, staffId]
@@ -233,7 +284,7 @@ export async function assign(staffId: string, ref: string, input: Assignment) {
     }
     if (status !== c.status) await db.query("update cases set status = $2 where id = $1", [c.id, status]);
   });
-  return (await listCases({ page: 1, limit: 1, q: (await one<{ case_code: string }>("select case_code from cases where id = $1", [found.id]))!.case_code }))[0];
+  return (await listCases({ page: 1, limit: 1, id: found.id }))[0];
 }
 
 export type CasePatch = {
@@ -263,6 +314,11 @@ const PATCHABLE: Record<keyof CasePatch, string> = {
 export async function updateCase(staffId: string, ref: string, patch: CasePatch) {
   const keys = (Object.keys(patch) as (keyof CasePatch)[]).filter((k) => patch[k] !== undefined);
   if (!keys.length) throw invalid("Nothing to change");
+  if (patch.status === "Advocate assigned") throw invalid("Only allotment can share a matter for discussion", "req");
+  if ((patch.status === "Closed" || patch.status === "Declined") && !patch.closeReason?.trim())
+    throw invalid("A close reason is required", "req");
+  if (patch.traineeSummary !== undefined && summaryHasPhone(patch.traineeSummary))
+    throw invalid("Remove phone numbers from the intern summary", "summary_private");
   return transaction(staffId, async (db) => {
     const before = (
       await db.query("select * from cases where (id::text = $1 or upper(case_code) = upper($1)) and deleted_at is null for update", [ref])
@@ -282,7 +338,7 @@ export async function updateCase(staffId: string, ref: string, patch: CasePatch)
         caseId: before.id,
         type: patch.status === "Under review" ? "case_under_review" : "general",
         title: patch.status === "Under review" ? "Case under review" : "Case status changed",
-        message: `${before.case_code}: status is now "${patch.status}".`,
+        message: familyStatusMessage(before.case_code, patch.status),
       });
     }
     return rows[0];

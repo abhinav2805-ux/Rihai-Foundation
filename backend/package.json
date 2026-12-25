@@ -9,6 +9,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/rules/team.test.ts",
     "migrate": "tsx src/scripts/migrate.ts",
     "make-admin": "tsx src/scripts/make-admin.ts",
     "drive:setup": "tsx src/scripts/drive-setup.ts",

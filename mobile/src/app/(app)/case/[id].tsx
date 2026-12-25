@@ -90,7 +90,7 @@ function Details({ data, onChanged }: { data: CaseDetail; onChanged: () => void 
   }
 
   const rows = [
-    { icon: "activity", caption: t.family.currentStatus, title: caseInfo.status },
+    { icon: "activity", caption: t.family.currentStatus, title: t.family.caseStatus[caseInfo.status as keyof typeof t.family.caseStatus] ?? caseInfo.status },
     { icon: "calendar", caption: t.family.nextHearing, title: nextHearing && formatDate(nextHearing) },
     { icon: "user", caption: t.family.personConcerned, title: caseInfo.personConcerned },
     { icon: "map-pin", caption: t.family.district, title: `${caseInfo.district}, ${caseInfo.state}` },

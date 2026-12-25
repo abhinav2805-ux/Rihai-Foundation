@@ -1,4 +1,5 @@
 import { one, query, transaction } from "../config/db";
+import { paymentStepAllowed } from "../rules/team";
 import { conflict, invalid, notFoundError } from "../utils/errors";
 import { newCode } from "../utils/crypto";
 
@@ -54,7 +55,11 @@ export const listPayments = (status: string | undefined, page: number, limit: nu
   );
 
 export async function verifyPayment(staffId: string, id: string, status: "verified" | "failed" | "refunded", note?: string) {
+  if ((status === "failed" || status === "refunded") && !note?.trim()) throw invalid("A note is required", "req");
   const row = await transaction(staffId, async (db) => {
+    const current = (await db.query<{ status: string }>("select status from payments where id = $1 for update", [id])).rows[0];
+    if (!current) throw notFoundError("Payment not found");
+    if (!paymentStepAllowed(current.status, status)) throw conflict("bad_state", "That payment change is not allowed");
     const result = await db.query(
       `update payments set status = $2, verified_by = $3, verified_at = case when $2 = 'verified' then now() else verified_at end,
          team_note = coalesce($4, team_note)
