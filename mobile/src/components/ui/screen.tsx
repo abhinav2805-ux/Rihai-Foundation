@@ -45,11 +45,16 @@ type ScreenProps = {
   tabbed?: boolean;
   /** Language selection already offers both languages. */
   languageSwitch?: boolean;
+  /** Wider column on a laptop. Existing screens stay unchanged. */
+  wide?: boolean;
+  /** The child is a list, so Screen does not wrap it in a ScrollView. */
+  list?: boolean;
 };
 
-export function Screen({ children, header, footer, tabbed, languageSwitch = true }: ScreenProps) {
+export function Screen({ children, header, footer, tabbed, languageSwitch = true, wide, list }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const bottom = tabbed ? 0 : insets.bottom;
+  const width = wide ? "max-w-5xl" : "max-w-xl";
 
   return (
     <View className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
@@ -67,14 +72,18 @@ export function Screen({ children, header, footer, tabbed, languageSwitch = true
         behavior={Platform.OS === "ios" ? "padding" : Platform.OS === "android" ? "height" : undefined}
         className="flex-1"
       >
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          automaticallyAdjustKeyboardInsets
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: footer ? 16 : bottom }}
-        >
-          <View className="w-full max-w-xl flex-1 self-center px-5 pb-6">{children}</View>
-        </ScrollView>
+        {list ? (
+          <View className={`w-full ${width} flex-1 self-center px-5 pb-6`}>{children}</View>
+        ) : (
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            automaticallyAdjustKeyboardInsets
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: footer ? 16 : bottom }}
+          >
+            <View className={`w-full ${width} flex-1 self-center px-5 pb-6`}>{children}</View>
+          </ScrollView>
+        )}
         {footer ? (
           <View
             className="border-t border-line px-5 pt-3"

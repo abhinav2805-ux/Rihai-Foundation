@@ -15,12 +15,15 @@ const TABS: Record<string, { label: "home" | "myCases" | "newCase" | "updates" |
   profile: { label: "profile", icon: "user" },
 };
 
+export type TabItem = { label: string; icon: keyof typeof Feather.glyphMap };
+
 type TabBarProps = {
   state: { index: number; routes: { key: string; name: string }[] };
   navigateToTab: (routeKey: string) => void;
+  items?: Record<string, TabItem>;
 };
 
-export function TabBar({ state, navigateToTab }: TabBarProps) {
+export function TabBar({ state, navigateToTab, items }: TabBarProps) {
   const insets = useSafeAreaInsets();
   const t = useT();
 
@@ -30,18 +33,21 @@ export function TabBar({ state, navigateToTab }: TabBarProps) {
       style={{ paddingBottom: Math.max(insets.bottom, 8) }}
     >
       {state.routes.map((route, index) => {
-        const tab = TABS[route.name];
+        const custom = items?.[route.name];
+        const tab = custom ?? TABS[route.name];
         if (!tab) return null;
         const active = state.index === index;
+        const label = custom ? custom.label : t.family[(tab as (typeof TABS)[string]).label];
 
         return (
           <Pressable
             key={route.key}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
+            accessibilityLabel={label}
             onPress={() => {
               // The case form is full screen, so it opens above the tabs.
-              if (route.name === "new") router.push("/new-case");
+              if (!items && route.name === "new") router.push("/new-case");
               else navigateToTab(route.key);
             }}
             className="min-h-[56px] flex-1 items-center justify-center pt-2 active:opacity-60"
@@ -54,7 +60,7 @@ export function TabBar({ state, navigateToTab }: TabBarProps) {
               className="mt-1"
               numberOfLines={1}
             >
-              {t.family[tab.label]}
+              {label}
             </AppText>
             <View className={`mt-1 h-0.5 w-6 ${active ? "bg-ink" : "bg-transparent"}`} />
           </Pressable>

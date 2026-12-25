@@ -1,12 +1,15 @@
 import { Stack } from "expo-router";
 
-export const unstable_settings = { anchor: "home" };
+export const unstable_settings = { anchor: "(tabs)" };
 
 export default function TeamLayout() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
-      <Stack.Screen name="home" />
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="language" />
+      <Stack.Screen name="donations" />
+      <Stack.Screen name="messages" />
     </Stack>
   );
 }
