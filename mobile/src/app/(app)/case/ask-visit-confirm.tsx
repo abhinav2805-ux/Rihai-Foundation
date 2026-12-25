@@ -22,11 +22,10 @@ export default function AskVisitConfirm() {
     try {
       await requestCaseVisit(id, { ...visit!, slotStart: visit!.slotStart! });
       clear();
-      router.replace({ pathname: "/case/[id]", params: { id } });
+      router.dismissTo({ pathname: "/case/[id]", params: { id } });
     } catch (cause) {
-      if (cause instanceof ApiError && cause.status === 422) {
-        setError(t.family.visitSlotGone);
-        router.replace({ pathname: "/case/ask-visit-time", params: { id } });
+      if (cause instanceof ApiError && cause.code === "slot_gone") {
+        router.dismissTo({ pathname: "/case/ask-visit-time", params: { id, gone: "1" } });
         return;
       }
       setError(errorText(t, cause));

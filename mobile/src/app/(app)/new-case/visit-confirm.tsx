@@ -24,9 +24,8 @@ export default function VisitConfirm() {
       router.push({ pathname: "/case/[id]", params: { id: created.id, submitted: "1" } });
       await clear();
     } catch (cause) {
-      if (cause instanceof ApiError && cause.status === 422) {
-        setError(t.family.visitSlotGone);
-        router.replace("/new-case/visit-time");
+      if (cause instanceof ApiError && cause.code === "slot_gone") {
+        router.dismissTo({ pathname: "/new-case/visit-time", params: { gone: "1" } });
         return;
       }
       setError(errorText(t, cause));

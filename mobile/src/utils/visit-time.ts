@@ -1,0 +1,40 @@
+import type { Language } from "@/types";
+
+const INDIA_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+const DAYS: Record<Language, string[]> = {
+  en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  hi: ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"],
+};
+const MONTHS: Record<Language, string[]> = {
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  hi: ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
+};
+
+/** Visit times are always Indian time, whatever the phone is set to. Read the result with the getUTC methods. */
+const india = (iso: string) => new Date(new Date(iso).getTime() + INDIA_OFFSET_MS);
+
+/** The length of a visit the family sees before it is saved. The server decides and saves the real end time. */
+export const SLOT_HOURS = 1;
+
+/** YYYY-MM-DD in India, for grouping slots by day. */
+export const visitDayKey = (iso: string) => india(iso).toISOString().slice(0, 10);
+
+/** "Sat, 26 Dec" or "शनि, 26 दिसंबर". */
+export function visitDayLabel(iso: string, language: Language) {
+  const at = india(iso);
+  return `${DAYS[language][at.getUTCDay()]}, ${at.getUTCDate()} ${MONTHS[language][at.getUTCMonth()]}`;
+}
+
+/** "9 AM to 10 AM" or "सुबह 9 से 10 बजे". Slots start on the hour. */
+export function visitSlotLabel(iso: string, slotHours: number, language: Language) {
+  const from = india(iso).getUTCHours();
+  const to = from + slotHours;
+  const twelve = (hour: number) => hour % 12 || 12;
+  if (language === "en") {
+    const half = (hour: number) => (hour % 24 < 12 ? "AM" : "PM");
+    return `${twelve(from)} ${half(from)} to ${twelve(to)} ${half(to)}`;
+  }
+  const part = from < 12 ? "सुबह" : from < 16 ? "दोपहर" : "शाम";
+  return `${part} ${twelve(from)} से ${twelve(to)} बजे`;
+}

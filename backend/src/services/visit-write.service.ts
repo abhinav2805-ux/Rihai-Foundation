@@ -24,7 +24,7 @@ export function checkVisitInput(input: VisitInput, now = new Date()) {
   if (!input.area.trim() || input.area.trim().length > 120) throw invalid("Enter the area");
   if ((input.landmark ?? "").length > 120) throw invalid("Landmark is too long");
   const slotStart = new Date(input.slotStart);
-  if (!slotAllowed(slotStart, now)) throw invalid("Choose a visit time from the list");
+  if (!slotAllowed(slotStart, now)) throw conflict("slot_gone", "Choose a visit time from the list");
   return {
     ...input,
     house: input.house.trim(),
