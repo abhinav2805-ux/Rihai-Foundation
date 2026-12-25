@@ -17,6 +17,7 @@ export default function VisitAddress() {
   const { draft, update, save, clear } = useCaseDraft();
   const t = useT();
   const incident = draft.incident;
+  const place = incident ?? draft.visitPlace;
   const [ready, setReady] = useState(false);
   const [problem, setProblem] = useState<LocationProblem | null>(null);
   const [pin, setPin] = useState<MapPin>({ lat: draft.visit?.lat ?? 22.9734, lng: draft.visit?.lng ?? 78.6569 });
@@ -29,16 +30,16 @@ export default function VisitAddress() {
   const geoBusy = useRef(false);
   const geoQueued = useRef<MapPin | null>(null);
   useEffect(() => {
-    if (!incident) return;
+    if (!place) return;
     void (async () => {
       const issue = await askVisitLocation();
       setProblem(issue);
-      if (!draft.visit) setPin(await startPinForDistrict(incident.state, incident.district));
+      if (!draft.visit) setPin(await startPinForDistrict(place.state, place.district));
       setReady(true);
     })();
-  }, [incident, draft.visit]);
+  }, [place, draft.visit]);
 
-  if (!incident) return <Redirect href="/new-case/review" />;
+  if (!place) return <Redirect href="/new-case/review" />;
   async function fillFromPin(next: MapPin) {
     if (geoBusy.current) {
       geoQueued.current = next;
@@ -75,6 +76,10 @@ export default function VisitAddress() {
   }
 
   async function submitWithoutVisit() {
+    if (draft.visitCaseRef) {
+      router.back();
+      return;
+    }
     setError(null);
     try {
       const created = await submitCase(draft, draft.documents ?? []);
@@ -103,7 +108,7 @@ export default function VisitAddress() {
         },
       })
     );
-    router.back();
+    router.push("/new-case/visit-time");
   }
   const problemText =
     problem === "denied" ? t.family.visitDenied : problem === "gps" ? t.family.visitGpsOff : problem === "signal" ? t.family.visitNoSignal : null;

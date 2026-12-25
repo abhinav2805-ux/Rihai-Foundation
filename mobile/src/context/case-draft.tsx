@@ -12,6 +12,8 @@ const emptyDraft: CaseDraft = {
   incident: null,
   documents: [],
   visit: null,
+  visitCaseRef: null,
+  visitPlace: null,
 };
 
 type CaseDraftContextValue = {

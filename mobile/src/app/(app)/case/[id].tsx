@@ -1,6 +1,6 @@
 import { Feather } from "@expo/vector-icons";
-import { useLocalSearchParams } from "expo-router";
-import { useCallback, useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import { Linking, Pressable, View } from "react-native";
 
 import { AttachmentPicker } from "@/components/attachment-picker";
@@ -19,6 +19,8 @@ import { useSession } from "@/context/session";
 import { useRemoteList } from "@/hooks/use-remote-list";
 import { errorText, useT } from "@/i18n";
 import { getCase, uploadCaseDocuments } from "@/services/cases";
+import { getCaseVisit } from "@/services/visits";
+import { useCaseDraft } from "@/context/case-draft";
 import { caseFilePath, openDocument } from "@/services/files";
 import { colors } from "@/theme/colors";
 import type { Attachment, CaseDetail, CaseFile, CaseUpdate } from "@/types";
@@ -72,6 +74,14 @@ function Details({ data, onChanged }: { data: CaseDetail; onChanged: () => void 
   const [files, setFiles] = useState<Attachment[]>([]);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hasVisit, setHasVisit] = useState<boolean | null>(null);
+  const { update, save } = useCaseDraft();
+
+  useEffect(() => {
+    void getCaseVisit(caseInfo.id)
+      .then((visit) => setHasVisit(["Open", "Accepted", "On the way", "Arrived", "On hold"].includes(visit.status)))
+      .catch(() => setHasVisit(false));
+  }, [caseInfo.id]);
 
   async function upload() {
     setUploading(true);
@@ -112,6 +122,16 @@ function Details({ data, onChanged }: { data: CaseDetail; onChanged: () => void 
       <AppText size="title" className="mb-5 mt-2" accessibilityRole="header">
         {language === "hi" ? caseInfo.caseTypeNameHi : caseInfo.caseTypeName}
       </AppText>
+      {hasVisit === false && caseInfo.appStatus !== "closed" ? (
+        <Button
+          label={t.family.visitAskAgain}
+          onPress={async () => {
+            await save(update({ visit: null, visitCaseRef: caseInfo.id, visitPlace: { state: caseInfo.state, district: caseInfo.district } }));
+            router.push("/new-case/visit-address");
+          }}
+          className="mb-4"
+        />
+      ) : null}
 
       <View className="rounded-xl border border-line">
         {rows

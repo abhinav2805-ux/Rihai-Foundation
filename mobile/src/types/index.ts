@@ -152,7 +152,10 @@ export type CaseDraft = {
     area: string;
     landmark: string;
     pinCode: string;
+    slotStart?: string;
   } | null;
+  visitCaseRef?: string | null;
+  visitPlace?: { state: string; district: string } | null;
 };
 
 export type CaseType = { code: string; nameEn: string; nameHi: string; group: "criminal" | "civil_family"; isSensitive: boolean };

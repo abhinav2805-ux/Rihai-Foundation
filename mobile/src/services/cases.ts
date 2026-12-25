@@ -58,6 +58,21 @@ export async function submitCase(
     if (value?.trim()) form.append(key, value.trim());
   }
   await appendFiles(form, "documents", documents);
+  if (draft.visit?.slotStart) {
+    form.append(
+      "visit",
+      JSON.stringify({
+        lat: draft.visit.lat,
+        lng: draft.visit.lng,
+        accuracy: draft.visit.accuracy,
+        house: draft.visit.house,
+        area: draft.visit.area,
+        landmark: draft.visit.landmark,
+        pinCode: draft.visit.pinCode,
+        slotStart: draft.visit.slotStart,
+      })
+    );
+  }
 
   return apiRequest("/cases", { method: "POST", body: form });
 }
