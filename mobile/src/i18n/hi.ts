@@ -33,7 +33,8 @@ export const hi: Messages = {
     codeLimit: "बहुत सारे कोड माँगे गए। कृपया कुछ देर बाद फिर से कोशिश करें।",
     codeSendFailed: "कोड नहीं भेजा जा सका। कृपया फिर से कोशिश करें।",
     rateLimit: "बहुत अधिक प्रयास हुए। कृपया कुछ मिनट रुककर फिर से कोशिश करें।",
-    pinFormat: (min: number, max: number) => `आपका PIN ${min} से ${max} अंकों का होना चाहिए।`,
+    pinFormat: (min: number, max: number) =>
+      min === max ? `आपका PIN ${min} अंकों का होना चाहिए।` : `आपका PIN ${min} से ${max} अंकों का होना चाहिए।`,
     pinWeak: "यह PIN आसानी से अनुमान लगाया जा सकता है। एक जैसे अंक (0000) और क्रम (1234) न रखें।",
     pinMismatch: "दोनों PIN मेल नहीं खाते।",
     pinExists: "इस खाते का PIN पहले से सेट है।",
@@ -118,7 +119,8 @@ export const hi: Messages = {
   pinField: {
     show: "PIN दिखाएँ",
     hide: "PIN छिपाएँ",
-    helper: (min: number, max: number) => `${min} से ${max} अंक। 0000 या 1234 जैसा PIN न रखें।`,
+    helper: (min: number, max: number) =>
+      min === max ? `${min} अंक। 000000 या 123456 जैसा PIN न रखें।` : `${min} से ${max} अंक। 0000 या 1234 जैसा PIN न रखें।`,
   },
 
   signIn: {
@@ -129,6 +131,14 @@ export const hi: Messages = {
     forgotPin: "PIN भूल गए?",
     noPinYet: "पहले पंजीकरण किया था पर PIN नहीं बनाया? PIN बनाने के लिए \"PIN भूल गए?\" चुनें।",
     newHere: "रिहाई फ़ाउंडेशन पर नए हैं?",
+    teamSignIn: "टीम साइन-इन",
+  },
+
+  team: {
+    signInTitle: "टीम साइन-इन",
+    signInSubtitle: "अपना टीम मोबाइल नंबर और 6 अंकों का PIN दर्ज करें।",
+    homeTitle: "टीम",
+    signedIn: "आप टीम पैनल में साइन इन हैं।",
   },
 
   forgotPin: {

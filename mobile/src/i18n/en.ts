@@ -31,7 +31,8 @@ export const en = {
     codeLimit: "Too many codes requested. Please wait a while and try again.",
     codeSendFailed: "Could not send the code. Please try again.",
     rateLimit: "Too many attempts. Please wait a few minutes and try again.",
-    pinFormat: (min: number, max: number) => `Your PIN must be ${min} to ${max} digits.`,
+    pinFormat: (min: number, max: number) =>
+      min === max ? `Your PIN must be ${min} digits.` : `Your PIN must be ${min} to ${max} digits.`,
     pinWeak: "This PIN is too easy to guess. Avoid repeated digits (0000) and sequences (1234).",
     pinMismatch: "The two PINs do not match.",
     pinExists: "A PIN is already set for this account.",
@@ -116,7 +117,8 @@ export const en = {
   pinField: {
     show: "Show PIN",
     hide: "Hide PIN",
-    helper: (min: number, max: number) => `${min} to ${max} digits. Avoid 0000 or 1234.`,
+    helper: (min: number, max: number) =>
+      min === max ? `${min} digits. Avoid 000000 or 123456.` : `${min} to ${max} digits. Avoid 0000 or 1234.`,
   },
 
   signIn: {
@@ -127,6 +129,14 @@ export const en = {
     forgotPin: "Forgot PIN?",
     noPinYet: "Registered before but never set a PIN? Use Forgot PIN to create one.",
     newHere: "New to Rihai Foundation?",
+    teamSignIn: "Team sign-in",
+  },
+
+  team: {
+    signInTitle: "Team sign-in",
+    signInSubtitle: "Enter your team mobile number and 6-digit PIN.",
+    homeTitle: "Team",
+    signedIn: "You are signed in to the team panel.",
   },
 
   forgotPin: {

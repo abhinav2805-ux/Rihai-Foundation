@@ -78,6 +78,7 @@ export default function SignIn() {
               </AppText>
             </Pressable>
           </View>
+          <TextButton label={t.signIn.teamSignIn} onPress={() => router.push("/team-sign-in")} />
         </>
       }
     >

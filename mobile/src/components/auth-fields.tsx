@@ -61,6 +61,7 @@ export function PinField({
   error,
   showHelper,
   autoFocus,
+  length,
 }: {
   label: string;
   value: string;
@@ -69,18 +70,22 @@ export function PinField({
   /** Explains the PIN rules; for fields that create a PIN. */
   showHelper?: boolean;
   autoFocus?: boolean;
+  /** Exact length, used for the team PIN. */
+  length?: number;
 }) {
   const t = useT();
   const [visible, setVisible] = useState(false);
+  const max = length ?? PIN_MAX_LENGTH;
+  const min = length ?? PIN_MIN_LENGTH;
 
   return (
     <TextField
       label={label}
       value={value}
-      onChangeText={(text) => onChange(text.replace(/\D/g, "").slice(0, PIN_MAX_LENGTH))}
+      onChangeText={(text) => onChange(text.replace(/\D/g, "").slice(0, max))}
       keyboardType="number-pad"
       secureTextEntry={!visible}
-      maxLength={PIN_MAX_LENGTH}
+      maxLength={max}
       autoComplete="off"
       autoCorrect={false}
       importantForAutofill="no"
@@ -88,7 +93,7 @@ export function PinField({
       contextMenuHidden
       autoFocus={autoFocus}
       error={error ?? undefined}
-      helper={showHelper ? t.pinField.helper(PIN_MIN_LENGTH, PIN_MAX_LENGTH) : undefined}
+      helper={showHelper ? t.pinField.helper(min, max) : undefined}
       style={{ fontSize: 20, letterSpacing: 6 }}
       trailing={
         <Pressable

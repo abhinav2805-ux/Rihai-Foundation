@@ -1,4 +1,5 @@
 import { Feather } from "@expo/vector-icons";
+import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ErrorText, Notice, PageIntro } from "@/components/ui/display";
 import { SelectField } from "@/components/ui/fields";
 import { BackHeader, Screen } from "@/components/ui/screen";
-import { CODE_LENGTH } from "@/constants/auth";
+import { CODE_LENGTH, STAFF_PIN_LENGTH } from "@/constants/auth";
 import { useOnboarding } from "@/context/onboarding";
 import { useSession } from "@/context/session";
 import { useClearOnBlur } from "@/hooks/use-clear-on-blur";
@@ -26,14 +27,15 @@ export default function ForgotPin() {
   const t = useT();
   const { signIn } = useSession();
   const onboarding = useOnboarding();
+  const staff = useLocalSearchParams<{ staff?: string }>().staff === "1";
   const [stage, setStage] = useState<"phone" | "code" | "pin">("phone");
   const [phone, setPhone] = useState(onboarding.phone);
-  const [role, setRole] = useState<Role>("client");
+  const [role, setRole] = useState<Role>(staff ? "staff" : "client");
   const [code, setCode] = useState("");
   // Memory only, never saved or logged.
   const [proof, setProof] = useState("");
   const [resendAfter, setResendAfter] = useState(0);
-  const pins = useNewPin();
+  const pins = useNewPin(staff ? STAFF_PIN_LENGTH : undefined);
   const [error, setError] = useState<string | null>(null);
   const { run, busy } = useSubmit();
   useClearOnBlur(() => {
@@ -122,18 +124,20 @@ export default function ForgotPin() {
           title={t.forgotPin.title}
           subtitle={t.forgotPin.subtitle}
         />
-        <SelectField
-          label={t.signInRole.label}
-          value={role}
-          placeholder={t.signInRole.label}
-          options={[
-            { value: "client", label: t.signInRole.client },
-            { value: "advocate", label: t.signInRole.advocate },
-            { value: "volunteer", label: t.signInRole.volunteer },
-            { value: "trainee", label: t.signInRole.trainee },
-          ]}
-          onChange={(value) => setRole(value as Role)}
-        />
+        {staff ? null : (
+          <SelectField
+            label={t.signInRole.label}
+            value={role}
+            placeholder={t.signInRole.label}
+            options={[
+              { value: "client", label: t.signInRole.client },
+              { value: "advocate", label: t.signInRole.advocate },
+              { value: "volunteer", label: t.signInRole.volunteer },
+              { value: "trainee", label: t.signInRole.trainee },
+            ]}
+            onChange={(value) => setRole(value as Role)}
+          />
+        )}
         <PhoneField
           value={phone}
           onChange={(next) => {
@@ -221,6 +225,7 @@ export default function ForgotPin() {
       <PinField
         label={t.forgotPin.newPin}
         value={pins.pin}
+        length={staff ? STAFF_PIN_LENGTH : undefined}
         onChange={(next) => {
           pins.setPin(next);
           setError(null);
@@ -231,6 +236,7 @@ export default function ForgotPin() {
       <PinField
         label={t.forgotPin.confirmPin}
         value={pins.confirm}
+        length={staff ? STAFF_PIN_LENGTH : undefined}
         onChange={(next) => {
           pins.setConfirm(next);
           setError(null);

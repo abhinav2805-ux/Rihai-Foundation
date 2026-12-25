@@ -7,6 +7,7 @@ export const PHONE_PATTERN = /^[6-9]\d{9}$/;
 
 export const PIN_MIN_LENGTH = 4;
 export const PIN_MAX_LENGTH = 6;
+export const STAFF_PIN_LENGTH = 6;
 export const CODE_LENGTH = 6;
 
 /** Used when the server does not say how long to wait before resending. */

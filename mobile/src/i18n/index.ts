@@ -75,8 +75,8 @@ export function errorText(t: Messages, error: unknown): string {
   }
 }
 
-export function pinProblemText(t: Messages, problem: PinProblem): string | null {
-  if (problem === "format") return t.errors.pinFormat(PIN_MIN_LENGTH, PIN_MAX_LENGTH);
+export function pinProblemText(t: Messages, problem: PinProblem, length?: number): string | null {
+  if (problem === "format") return t.errors.pinFormat(length ?? PIN_MIN_LENGTH, length ?? PIN_MAX_LENGTH);
   if (problem === "weak") return t.errors.pinWeak;
   return null;
 }

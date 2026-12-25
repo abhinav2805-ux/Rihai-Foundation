@@ -5,7 +5,7 @@
 
 export type Language = "hi" | "en";
 
-export type Role = "client" | "advocate" | "volunteer" | "trainee";
+export type Role = "client" | "advocate" | "volunteer" | "trainee" | "staff";
 
 export type Approval = "not_needed" | "pending" | "approved" | "rejected" | "suspended";
 
