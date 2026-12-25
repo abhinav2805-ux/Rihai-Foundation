@@ -20,14 +20,10 @@ export default function VisitAddress() {
         router.push("/new-case/visit-time");
       }}
       onWithout={async () => {
-        try {
-          const created = await submitCase(draft, draft.documents ?? []);
-          router.dismissTo("/home");
-          router.push({ pathname: "/case/[id]", params: { id: created.id, submitted: "1" } });
-          await clear();
-        } catch {
-          // The form stays open so the user can try again.
-        }
+        const created = await submitCase({ ...draft, visit: null }, draft.documents ?? []);
+        router.dismissTo("/home");
+        router.push({ pathname: "/case/[id]", params: { id: created.id, submitted: "1" } });
+        await clear();
       }}
     />
   );

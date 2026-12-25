@@ -55,7 +55,9 @@ export function CaseDraftProvider({ children }: { children: ReactNode }) {
   }
 
   async function save(value: CaseDraft = draft) {
-    await storage.set(draftKey, value);
+    // A browser File cannot be saved as text. Keep it in memory only.
+    const documents = value.documents?.map(({ file: _file, ...rest }) => rest);
+    await storage.set(draftKey, { ...value, documents });
   }
 
   async function clear() {

@@ -54,7 +54,8 @@ export default function ReviewCase() {
     setError(null);
     try {
       await save(update({ documents: files }));
-      const created = await submitCase(draft, files);
+      // This path is the answer "No", so an address chosen earlier is not sent.
+      const created = await submitCase({ ...draft, visit: null }, files);
       router.dismissTo("/home");
       router.push({ pathname: "/case/[id]", params: { id: created.id, submitted: "1" } });
       await clear();
@@ -122,6 +123,7 @@ export default function ReviewCase() {
         onClose={() => setOfferOpen(false)}
         onYes={() => {
           setOfferOpen(false);
+          update({ documents: files });
           router.push("/new-case/visit-address");
         }}
         onNo={() => {

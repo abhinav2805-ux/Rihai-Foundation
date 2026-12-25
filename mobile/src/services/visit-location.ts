@@ -11,8 +11,18 @@ export async function askVisitLocation(): Promise<LocationProblem | null> {
   return null;
 }
 
+const LOCATION_WAIT_MS = 15_000;
+
+/** Throws when no position arrives in time, for example indoors with a weak signal. */
 export async function currentVisitPin() {
-  const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const tooLong = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Error("No position in time")), LOCATION_WAIT_MS);
+  });
+  const position = await Promise.race([
+    Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }),
+    tooLong,
+  ]).finally(() => clearTimeout(timer));
   return {
     lat: position.coords.latitude,
     lng: position.coords.longitude,
@@ -20,6 +30,7 @@ export async function currentVisitPin() {
   };
 }
 
+/** Where the map opens before the user has chosen a place. Never sent as the home. */
 export async function startPinForDistrict(state: string, district: string) {
   try {
     const found = await Location.geocodeAsync(`${district}, ${state}, India`);
