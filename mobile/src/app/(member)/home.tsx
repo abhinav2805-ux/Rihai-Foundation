@@ -110,15 +110,6 @@ function SathiHome() {
             </View>
             <View>
               <AppText size="caption" tone="muted">
-                {t.sathiHome.district}
-              </AppText>
-              <AppText weight="semibold" className="mt-1">
-                {profile?.district}
-                {profile?.state ? `, ${profile.state}` : ""}
-              </AppText>
-            </View>
-            <View>
-              <AppText size="caption" tone="muted">
                 {t.sathiHome.status}
               </AppText>
               <AppText weight="semibold" className="mt-1">

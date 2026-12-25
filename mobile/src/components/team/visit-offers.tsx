@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { View } from "react-native";
 
 import { confirmAction } from "@/components/team/confirm";
-import { MemberPicker } from "@/components/team/member-picker";
+import { NearestSathis } from "@/components/team/nearest-sathis";
 import { AppText } from "@/components/ui/app-text";
 import { Button, TextButton } from "@/components/ui/button";
 import { ErrorText, Notice, SectionLabel } from "@/components/ui/display";
@@ -48,15 +48,7 @@ export function VisitOffers({ visit, onSaved }: { visit: TeamVisitDetail; onSave
       ))}
       <ErrorText message={error} />
       <TextButton label={t.teamVisit.chooseOther} icon="users" onPress={() => setPicking(!picking)} />
-      {picking ? (
-        <MemberPicker
-          role="volunteer"
-          state={visit.state}
-          district={visit.district}
-          onError={fail}
-          onPick={(member) => choose(member.id, member.name)}
-        />
-      ) : null}
+      {picking ? <NearestSathis visitId={visit.id} onPick={(sathi) => choose(sathi.id, sathi.name)} /> : null}
     </View>
   );
 }

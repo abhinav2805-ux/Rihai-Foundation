@@ -15,16 +15,9 @@ import { errorText, useT } from "@/i18n";
 import { getCase } from "@/services/cases";
 import { cancelVisit, type HomeVisit } from "@/services/visits";
 import { colors } from "@/theme/colors";
+import { kmBetween, roundHalfKm } from "@/utils/distance";
 import { visitNow, visitStepLabel } from "@/utils/visit-steps";
 import { visitDayLabel, visitHours, visitSlotLabel } from "@/utils/visit-time";
-
-function kmBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const dLat = toRad(b.lat - a.lat);
-  const dLng = toRad(b.lng - a.lng);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
-  return Math.round(2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h))) * 2) / 2;
-}
 
 export function VisitFamily({ visit, onChanged }: { visit: HomeVisit; onChanged: () => void }) {
   const t = useT();
@@ -120,7 +113,7 @@ export function VisitFamily({ visit, onChanged }: { visit: HomeVisit; onChanged:
         <View className="mt-4">
           <VisitTrackMap home={home} sathi={visit.position} />
           {visit.position ? (
-            <AppText size="small">{t.family.visitAboutKm(String(kmBetween(home, visit.position)))}</AppText>
+            <AppText size="small">{t.family.visitAboutKm(String(roundHalfKm(kmBetween(home, visit.position))))}</AppText>
           ) : null}
           {visit.position && ageMin >= 1 ? <AppText size="caption">{t.family.visitLastSeen(ageMin)}</AppText> : null}
         </View>

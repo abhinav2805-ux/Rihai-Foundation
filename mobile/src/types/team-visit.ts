@@ -25,6 +25,15 @@ export type TeamVisitOffer = {
   openCases: number;
 };
 
+export type NearestSathi = {
+  id: string;
+  name: string;
+  /** Null when their phone's place was never read. */
+  km: number | null;
+  locatedAt: string | null;
+  openCases: number;
+};
+
 export type TeamVisitDetail = Omit<TeamVisitRow, "offers"> & {
   caseRef: string | null;
   address: string | null;

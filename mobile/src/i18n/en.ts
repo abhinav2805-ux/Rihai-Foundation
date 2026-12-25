@@ -481,7 +481,6 @@ export const en = {
   sathiHome: {
     title: "Seva Sathi",
     subtitle: "Your account details from Rihai Foundation.",
-    district: "District",
     status: "Account approval",
     pending: "Waiting for approval",
     approved: "Approved",
@@ -541,7 +540,7 @@ export const en = {
   sathiVisit: {
     nearbyTitle: "Visits near you",
     nearbyRow: "Families near you waiting for a visit",
-    within: (km: number) => `Within ${km} km`,
+    within: (km: number) => `Within ${km} km of where you are now`,
     km: (km: number) => `About ${km} km away`,
     noMatterYet: "New matter, not registered yet",
     canGo: "I can go",
@@ -549,7 +548,7 @@ export const en = {
     takeBack: "I cannot go now",
     emptyTitle: "No visit nearby",
     empty: "No family is waiting within this distance. Increase the distance or look again later.",
-    whyLocation: "Your location is needed to find visits near you. It is used only while the app is open and is not saved.",
+    whyLocation: "Visits are found from where your phone is right now (GPS). Your latest place is saved so the team can give you visits near you. It is read only while the app is open.",
     denied: "Location permission was refused. Allow it in the settings.",
     gpsOff: "Location is turned off on the phone. Turn it on and try again.",
     noSignal: "Your location was not found. Go to an open place and try again.",
@@ -656,6 +655,9 @@ export const en = {
     couldNotGo: "Could not go",
     done: "Finished",
     papers: "Papers added",
+    nearest: "Nearest Seva Sathis",
+    noPlaceYet: "Location not known yet",
+    placeAt: (when: string) => `seen ${when}`,
   },
 
   location: {

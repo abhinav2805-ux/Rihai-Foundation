@@ -1,5 +1,5 @@
 import { apiRequest } from "@/services/api";
-import type { TeamVisitDetail, TeamVisitRow, TeamVisitView } from "@/types/team-visit";
+import type { NearestSathi, TeamVisitDetail, TeamVisitRow, TeamVisitView } from "@/types/team-visit";
 
 const path = (id: string) => `/admin/visits/${encodeURIComponent(id)}`;
 
@@ -9,6 +9,10 @@ export function listTeamVisits(view: TeamVisitView, page: number, limit: number)
 
 export function getTeamVisit(id: string) {
   return apiRequest<TeamVisitDetail>(path(id));
+}
+
+export function listNearestSathis(id: string) {
+  return apiRequest<NearestSathi[]>(`${path(id)}/sathis`);
 }
 
 export function confirmTeamVisit(id: string, accountId: string) {
