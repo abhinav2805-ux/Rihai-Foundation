@@ -58,6 +58,9 @@ export async function checkReview(req: Request, res: Response) {
 export async function leads(req: Request, res: Response) {
   res.json(await admin.listLeads(schema.leadList.parse(req.query)));
 }
+export async function lead(req: Request, res: Response) {
+  res.json(await admin.getLead(id(req)));
+}
 export async function createLead(req: Request, res: Response) {
   res.status(201).json(await admin.createLead(staff(req), schema.newLead.parse(req.body)));
 }

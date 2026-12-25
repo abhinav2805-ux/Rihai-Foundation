@@ -5,6 +5,7 @@ import { FlatList, Pressable, RefreshControl, View } from "react-native";
 import { statusLabel } from "@/components/team/labels";
 import { LocationFields } from "@/components/location-fields";
 import { AppText } from "@/components/ui/app-text";
+import { Button } from "@/components/ui/button";
 import { EmptyState, ListState } from "@/components/ui/display";
 import { SelectField, TextField } from "@/components/ui/fields";
 import { Screen } from "@/components/ui/screen";
@@ -61,6 +62,7 @@ export default function TeamCases() {
 
   return (
     <Screen tabbed wide list>
+      <Button label={t.team.newMatter} onPress={() => router.push("/team/case/new")} />
       <TextField label={t.team.search} value={search} onChangeText={setSearch} />
       <SelectField
         label={t.team.filterStatus}

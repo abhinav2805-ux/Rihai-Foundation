@@ -22,6 +22,7 @@ router.post("/members/:id/id-card", c.idCard);
 router.post("/id-documents/:id/review", c.reviewDocument);
 router.get("/leads", c.leads);
 router.post("/leads", c.createLead);
+router.get("/leads/:id", c.lead);
 router.patch("/leads/:id", c.patchLead);
 router.get("/payments", c.listPayments);
 router.post("/payments/:id/verify", c.verifyPayment);

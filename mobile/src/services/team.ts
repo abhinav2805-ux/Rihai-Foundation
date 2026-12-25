@@ -1,7 +1,7 @@
 import { apiRequest } from "@/services/api";
 import { appendFiles } from "@/services/files";
 import type { Attachment } from "@/types";
-import type { TeamCaseDetail, TeamCaseRow, TeamLeadRow, TeamMemberDetail, TeamMemberRow, TeamStats } from "@/types/team";
+import type { TeamCaseDetail, TeamCaseRow, TeamLeadDetail, TeamLeadRow, TeamMemberDetail, TeamMemberRow, TeamStats } from "@/types/team";
 
 function query(params: Record<string, string | number | boolean | undefined>) {
   const search = new URLSearchParams();
@@ -27,6 +27,27 @@ export function listTeamMembers(params: Record<string, string | number | boolean
 
 export function listTeamLeads(params: Record<string, string | number | boolean | undefined>) {
   return apiRequest<TeamLeadRow[]>(`/admin/leads${query(params)}`);
+}
+
+export function getTeamLead(id: string) {
+  return apiRequest<TeamLeadDetail>(`/admin/leads/${id}`);
+}
+
+export function createTeamLead(body: Record<string, unknown>) {
+  return apiRequest<TeamLeadDetail>("/admin/leads", { method: "POST", body });
+}
+
+export function patchTeamLead(id: string, body: Record<string, unknown>) {
+  return apiRequest(`/admin/leads/${id}`, { method: "PATCH", body });
+}
+
+export async function createTeamCase(fields: Record<string, string | undefined>, files: Attachment[] = []) {
+  const form = new FormData();
+  for (const [key, value] of Object.entries(fields)) {
+    if (value?.trim()) form.append(key, value.trim());
+  }
+  await appendFiles(form, "documents", files);
+  return apiRequest<{ id: string; caseId: string }>("/admin/cases", { method: "POST", body: form });
 }
 
 export function getTeamMember(id: string) {

@@ -2527,6 +2527,35 @@
      ]
     },
     {
+     "name": "One enquiry",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/admin/leads/{{leadId}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "leads",
+        "{{leadId}}"
+       ]
+      },
+      "header": [],
+      "description": "Returns: The enquiry, with message, channel, follow-up date and decline reason",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
      "name": "Add an enquiry",
      "request": {
       "method": "POST",

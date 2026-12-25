@@ -12,6 +12,9 @@ export default function TeamLayout() {
       <Stack.Screen name="messages" />
       <Stack.Screen name="member/[id]" />
       <Stack.Screen name="case/[id]" />
+      <Stack.Screen name="case/new" />
+      <Stack.Screen name="enquiry/[id]" />
+      <Stack.Screen name="enquiry/new" />
     </Stack>
   );
 }

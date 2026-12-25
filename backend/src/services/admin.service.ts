@@ -568,11 +568,13 @@ export async function registerForFamily(
   return createCase(accountId, input, files, staffId, input.leadId);
 }
 
+const LEAD_SELECT = `select l.id, l.lead_no as "leadNo", l.channel, l.wants, l.full_name as name, l.phone, l.email, l.message, l.page,
+            coalesce(d.name, l.district_text) as district, coalesce(s.name, l.state_text) as state, l.status, l.decline_reason as "declineReason",
+            l.next_follow_up as "nextFollowUp", l.created_at as created`;
+
 export async function listLeads(filter: Page & { status?: string; wants?: string; q?: string; state?: string; district?: string; due?: boolean }) {
   return query(
-    `select l.id, l.lead_no as "leadNo", l.channel, l.wants, l.full_name as name, l.phone, l.email, l.message, l.page,
-            coalesce(d.name, l.district_text) as district, coalesce(s.name, l.state_text) as state, l.status, l.decline_reason as "declineReason",
-            l.next_follow_up as "nextFollowUp", l.created_at as created, count(*) over () as "totalCount"
+    `${LEAD_SELECT}, count(*) over () as "totalCount"
      from leads l
      left join districts d on d.id = l.district_id
      left join states s on s.code = d.state_code
@@ -585,6 +587,19 @@ export async function listLeads(filter: Page & { status?: string; wants?: string
      order by l.created_at desc, l.id limit $4 offset $5`,
     [filter.status ?? null, filter.wants ?? null, filter.q ?? null, filter.limit, offset(filter), filter.state ?? null, filter.district ?? null, !!filter.due]
   );
+}
+
+export async function getLead(id: string) {
+  const row = await one(
+    `${LEAD_SELECT}
+     from leads l
+     left join districts d on d.id = l.district_id
+     left join states s on s.code = d.state_code
+     where l.id = $1 and l.deleted_at is null`,
+    [id]
+  );
+  if (!row) throw notFoundError("Enquiry not found");
+  return row;
 }
 
 export async function createLead(

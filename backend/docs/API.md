@@ -679,6 +679,11 @@ Fields: optional `status`, `wants`, `state`, `district`, `due=true`, `q`, `page`
 
 Returns: Enquiries
 
+### One enquiry
+`GET /api/admin/leads/{{leadId}}` · login: Staff · success 200
+
+Returns: The enquiry, with message, channel, follow-up date and decline reason
+
 ### Add an enquiry
 `POST /api/admin/leads` · login: Staff · success 201
 

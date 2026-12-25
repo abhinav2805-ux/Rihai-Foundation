@@ -134,12 +134,26 @@ export type TeamMemberDetail = {
 
 export type TeamLeadRow = {
   id: string;
+  leadNo?: string;
   name: string | null;
   phone: string | null;
   status: string;
   wants: string;
+  channel?: string;
+  message?: string | null;
   district: string | null;
   state: string | null;
   nextFollowUp: string | null;
+  declineReason?: string | null;
+  created?: string;
   totalCount?: number;
+};
+
+export type TeamLeadDetail = TeamLeadRow & {
+  channel: string;
+  message: string | null;
+  email: string | null;
+  page: string | null;
+  declineReason: string | null;
+  created: string;
 };

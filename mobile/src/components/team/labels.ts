@@ -37,6 +37,21 @@ export function statusLabel(t: Messages, status: string) {
   return labels[status] ?? status;
 }
 
+export function leadStatusLabel(t: Messages, status: string) {
+  const labels = t.team.leadStatus as Record<string, string>;
+  return labels[status] ?? status;
+}
+
+export function leadWantsLabel(t: Messages, wants: string) {
+  const labels = t.team.leadWants as Record<string, string>;
+  return labels[wants] ?? wants;
+}
+
+export function leadChannelLabel(t: Messages, channel: string) {
+  const labels = t.team.leadChannel as Record<string, string>;
+  return labels[channel] ?? channel;
+}
+
 export function kindLabel(t: Messages, kind: string) {
   if (kind === "bar_council_id") return t.team.kindBar;
   if (kind === "aadhaar") return t.team.kindAadhaar;
