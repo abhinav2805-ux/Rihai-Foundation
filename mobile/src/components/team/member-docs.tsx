@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Image, View } from "react-native";
 
 import { confirmAction } from "@/components/team/confirm";
+import { idFileSeen } from "@/components/team/id-seen";
 import { idStatusLabel, kindLabel } from "@/components/team/labels";
 import { AppText } from "@/components/ui/app-text";
 import { Button, TextButton } from "@/components/ui/button";
@@ -14,7 +15,7 @@ import type { TeamMemberDetail } from "@/types/team";
 
 type Doc = TeamMemberDetail["documents"][number];
 
-function MemberDoc({ doc, onSaved }: { doc: Doc; onSaved: () => void }) {
+function MemberDoc({ doc, onSaved, onReload }: { doc: Doc; onSaved: () => void; onReload: () => void }) {
   const t = useT();
   const { run, busy } = useSubmit();
   const [preview, setPreview] = useState<string | null>(null);
@@ -24,7 +25,8 @@ function MemberDoc({ doc, onSaved }: { doc: Doc; onSaved: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const image = !!doc.fileType?.startsWith("image/");
   const pdf = doc.fileType === "application/pdf";
-  const seen = image ? !!preview : pdf ? opened : !!doc.fileId;
+  const unknown = !!doc.fileId && !image && !pdf;
+  const seen = idFileSeen(doc.fileType, !!preview, opened);
 
   useEffect(() => {
     let live = true;
@@ -67,12 +69,16 @@ function MemberDoc({ doc, onSaved }: { doc: Doc; onSaved: () => void }) {
         {idStatusLabel(t, doc.status === "pending" ? "waiting" : doc.fileId ? doc.status : "missing")}
       </AppText>
       {preview ? <Image source={{ uri: preview }} style={{ marginTop: 8, height: 224, width: "100%" }} resizeMode="contain" /> : null}
-      {loadFailed ? (
+      {loadFailed || unknown ? (
         <View className="mt-2">
           <AppText size="small" tone="danger">
             {t.team.photoFailed}
           </AppText>
-          <TextButton label={t.common.tryAgain} icon="refresh-cw" onPress={() => setAttempt(attempt + 1)} />
+          <TextButton
+            label={t.common.tryAgain}
+            icon="refresh-cw"
+            onPress={() => (unknown ? onReload() : setAttempt(attempt + 1))}
+          />
         </View>
       ) : null}
       {doc.fileId && pdf ? (
@@ -106,7 +112,15 @@ function MemberDoc({ doc, onSaved }: { doc: Doc; onSaved: () => void }) {
   );
 }
 
-export function MemberDocs({ documents, onSaved }: { documents: TeamMemberDetail["documents"]; onSaved: () => void }) {
+export function MemberDocs({
+  documents,
+  onSaved,
+  onReload,
+}: {
+  documents: TeamMemberDetail["documents"];
+  onSaved: () => void;
+  onReload: () => void;
+}) {
   const t = useT();
   return (
     <>
@@ -116,7 +130,7 @@ export function MemberDocs({ documents, onSaved }: { documents: TeamMemberDetail
           {t.team.idMissing}
         </AppText>
       ) : (
-        documents.map((doc) => <MemberDoc key={doc.id} doc={doc} onSaved={onSaved} />)
+        documents.map((doc) => <MemberDoc key={doc.id} doc={doc} onSaved={onSaved} onReload={onReload} />)
       )}
     </>
   );

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { documentKindsFor, familyStatusMessage, needsAgreement, paymentStepAllowed, summaryHasPhone } from "./team";
+import { documentKindsFor, familyStatusMessage, idFileSeen, needsAgreement, paymentStepAllowed, summaryHasPhone } from "./team";
 
 describe("team rules", () => {
   it("asks each role for the right document", () => {
@@ -44,6 +44,15 @@ describe("team rules", () => {
     assert.equal(paymentStepAllowed("pending", "refunded"), false);
     assert.equal(paymentStepAllowed("verified", "failed"), false);
     assert.equal(paymentStepAllowed("failed", "verified"), false);
+  });
+
+  it("counts an ID as seen only after the photo or PDF has been opened", () => {
+    assert.equal(idFileSeen("image/jpeg", true, false), true);
+    assert.equal(idFileSeen("image/jpeg", false, false), false);
+    assert.equal(idFileSeen("application/pdf", false, true), true);
+    assert.equal(idFileSeen("application/pdf", false, false), false);
+    assert.equal(idFileSeen(null, true, true), false);
+    assert.equal(idFileSeen("application/octet-stream", true, true), false);
   });
 
   it("never tells a family the raw Advocate assigned status", () => {

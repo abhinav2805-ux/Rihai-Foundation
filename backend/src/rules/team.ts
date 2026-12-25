@@ -17,6 +17,14 @@ export function needsAgreement(role: string) {
   return role === "volunteer";
 }
 
+/** An ID may be marked correct only after an image has loaded or a PDF has been opened. */
+export function idFileSeen(fileType: string | null | undefined, imageLoaded: boolean, pdfOpened: boolean) {
+  if (!fileType) return false;
+  if (fileType.startsWith("image/")) return imageLoaded;
+  if (fileType === "application/pdf") return pdfOpened;
+  return false;
+}
+
 /** True when the summary still contains an Indian mobile number, with or without spaces or a country code. */
 export function summaryHasPhone(text: string) {
   const plain = text

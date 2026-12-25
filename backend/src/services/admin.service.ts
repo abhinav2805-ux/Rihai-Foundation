@@ -1,12 +1,13 @@
 import { one, query, transaction, type Db } from "../config/db";
 import { documentKindsFor, familyStatusMessage, needsAgreement, summaryHasPhone } from "../rules/team";
 import { AppError, conflict, invalid, notFoundError } from "../utils/errors";
+import { detectFileType, safeFileName } from "../utils/fileType";
 import { newCode } from "../utils/crypto";
 import { caseDetail, createCase, type NewCase } from "./case.service";
 import { resolvePlace } from "./location.service";
 import { notify } from "./notification.service";
 import type { Auth } from "./session.service";
-import { removeFiles, saveFileRow, uploadFiles } from "./storage.service";
+import { readFile, removeFiles, saveFileRow, uploadFiles } from "./storage.service";
 import { findAccounts, getUser, upsertPerson } from "./user.service";
 
 const REAL = "not c.is_test and c.deleted_at is null";
@@ -127,13 +128,23 @@ export async function getMember(id: string) {
   );
   if (!extra) throw notFoundError("Member not found");
   const profile = await memberProfile(id, user.role);
-  const documents = await query(
+  const documents = await query<{
+    id: string;
+    kind: string;
+    status: string;
+    fileId: string | null;
+    fileName: string | null;
+    fileType: string | null;
+    receivedNote: string | null;
+    createdAt: Date;
+  }>(
     `select i.id, i.kind, i.status, i.file_id as "fileId", f.file_name as "fileName", f.mime_type as "fileType",
             i.received_note as "receivedNote", i.created_at as "createdAt"
      from id_documents i left join files f on f.id = i.file_id
      where i.account_id = $1 order by i.created_at desc, i.id`,
     [id]
   );
+  await fillMissingIdTypes(documents);
   const consents = await query(
     `select kind, version, agreed_at as "agreedAt" from consents where account_id = $1 order by agreed_at, kind`,
     [id]
@@ -154,6 +165,37 @@ export async function getMember(id: string) {
     consents,
     openCases,
   };
+}
+
+/** Old Sheet copies have a file with no type. Read it once, save the type, and leave the row if that fails. */
+async function fillMissingIdTypes(
+  documents: { fileId: string | null; fileName: string | null; fileType: string | null }[]
+) {
+  for (const doc of documents) {
+    if (!doc.fileId || doc.fileType) continue;
+    try {
+      const file = await one<{ storage: string; storage_key: string; file_name: string }>(
+        "select storage, storage_key, file_name from files where id = $1 and deleted_at is null",
+        [doc.fileId]
+      );
+      if (!file) continue;
+      const type = detectFileType(await readFile(file.storage, file.storage_key));
+      if (!type) {
+        console.error("Could not tell the type of an ID file");
+        continue;
+      }
+      const fileName = safeFileName(file.file_name, type.ext);
+      await query("update files set mime_type = $2, file_name = $3 where id = $1 and mime_type is null", [
+        doc.fileId,
+        type.mime,
+        fileName,
+      ]);
+      doc.fileType = type.mime;
+      doc.fileName = fileName;
+    } catch {
+      console.error("Could not read an ID file to find its type");
+    }
+  }
 }
 
 async function memberProfile(id: string, role: string) {

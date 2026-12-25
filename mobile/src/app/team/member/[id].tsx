@@ -94,7 +94,7 @@ export default function TeamMemberDetail() {
                 {agreed ? t.team.agreementYes : t.team.agreementNo}
               </AppText>
             ) : null}
-            <MemberDocs documents={member.documents} onSaved={reload} />
+            <MemberDocs documents={member.documents} onSaved={reload} onReload={reload} />
             <SectionLabel>{t.team.addId}</SectionLabel>
             <SelectField
               label={t.team.idKind}
