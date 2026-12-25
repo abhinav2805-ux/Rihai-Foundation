@@ -48,3 +48,10 @@ export async function areaFromPin(lat: number, lng: number) {
   const area = [first.street, first.district, first.city, first.subregion].filter(Boolean).join(", ");
   return { area, pinCode: first.postalCode?.replace(/\D/g, "").slice(0, 6) ?? "" };
 }
+
+/** Follows the phone while the caller's screen is open. Never in the background. */
+export function followPosition(onMove: (at: { lat: number; lng: number }) => void) {
+  return Location.watchPositionAsync({ accuracy: Location.Accuracy.High, timeInterval: 5000, distanceInterval: 0 }, (position) =>
+    onMove({ lat: position.coords.latitude, lng: position.coords.longitude })
+  );
+}

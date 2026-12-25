@@ -1,4 +1,4 @@
-export type TeamVisitView = "waiting" | "confirmed" | "missed" | "hold";
+export type TeamVisitView = "waiting" | "confirmed" | "missed" | "hold" | "help";
 
 export type TeamVisitRow = {
   id: string;
@@ -34,6 +34,10 @@ export type TeamVisitDetail = Omit<TeamVisitRow, "offers"> & {
   sathiPhone: string | null;
   distanceKm: number | null;
   arrivedDistanceM: number | null;
+  /** Given when the phone did not show them at the house. */
+  arrivalNote: string | null;
+  alert: { lat: number | null; lng: number | null; at: string } | null;
+  refusals: { name: string; note: string }[];
   holdReason: string | null;
   note: string | null;
   missed: boolean;

@@ -15,6 +15,6 @@ export function confirmTeamVisit(id: string, accountId: string) {
   return apiRequest<TeamVisitDetail>(`${path(id)}/confirm`, { method: "POST", body: { accountId } });
 }
 
-export function changeTeamVisit(id: string, change: "hold" | "resume" | "cancel", reason?: string) {
+export function changeTeamVisit(id: string, change: "hold" | "resume" | "cancel" | "help-handled", reason?: string) {
   return apiRequest<TeamVisitDetail>(`${path(id)}/${change}`, { method: "POST", body: reason ? { reason } : undefined });
 }

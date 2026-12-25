@@ -85,6 +85,16 @@ export default function TeamHome() {
         {t.team.homeTitle}
       </AppText>
       <ListState isLoading={isLoading && !stats} error={error && !stats ? errorText(t, error) : null} onRetry={() => reload()}>
+        {count(totals?.visitAlerts) > 0 ? (
+          <View className="mt-4 rounded-xl border-2 border-danger">
+            <ListRow
+              icon="alert-triangle"
+              title={t.teamVisit.helpRow}
+              trailing={<AppText weight="semibold">{count(totals?.visitAlerts)}</AppText>}
+              onPress={() => router.push(`/team/visits?view=help&stamp=${Date.now()}` as Href)}
+            />
+          </View>
+        ) : null}
         <View className="mt-4 flex-row flex-wrap gap-3">
           {[
             [t.team.matters, count(totals?.cases)],

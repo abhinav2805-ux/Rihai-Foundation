@@ -7,6 +7,7 @@ export type TeamTotals = {
   newCases: number;
   casesWithoutSathi: number;
   visitsToConfirm: number;
+  visitAlerts: number;
   newLeads: number;
   followUpsDue: number;
   pendingPayments: number;

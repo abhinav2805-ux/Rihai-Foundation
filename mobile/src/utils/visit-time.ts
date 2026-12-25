@@ -26,6 +26,17 @@ export function visitDayLabel(iso: string, language: Language) {
   return `${DAYS[language][at.getUTCDay()]}, ${at.getUTCDate()} ${MONTHS[language][at.getUTCMonth()]}`;
 }
 
+/** "8:30 AM" or "सुबह 8:30", in India. */
+export function visitClock(iso: string, language: Language) {
+  const at = india(iso);
+  const hour = at.getUTCHours();
+  const time = `${hour % 12 || 12}:${String(at.getUTCMinutes()).padStart(2, "0")}`;
+  if (language === "en") return `${time} ${hour < 12 ? "AM" : "PM"}`;
+  return `${partOfDay(hour)} ${time}`;
+}
+
+const partOfDay = (hour: number) => (hour < 12 ? "सुबह" : hour < 16 ? "दोपहर" : "शाम");
+
 /** How long a visit lasts, from the times the server saved. */
 export function visitHours(visit: { slotStart: string | null; slotEnd: string | null }) {
   if (!visit.slotStart || !visit.slotEnd) return SLOT_HOURS;
@@ -41,6 +52,5 @@ export function visitSlotLabel(iso: string, slotHours: number, language: Languag
     const half = (hour: number) => (hour % 24 < 12 ? "AM" : "PM");
     return `${twelve(from)} ${half(from)} to ${twelve(to)} ${half(to)}`;
   }
-  const part = from < 12 ? "सुबह" : from < 16 ? "दोपहर" : "शाम";
-  return `${part} ${twelve(from)} से ${twelve(to)} बजे`;
+  return `${partOfDay(from)} ${twelve(from)} से ${twelve(to)} बजे`;
 }

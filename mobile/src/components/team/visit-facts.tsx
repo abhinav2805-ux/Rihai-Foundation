@@ -40,6 +40,15 @@ export function VisitFacts({ visit }: { visit: TeamVisitDetail }) {
       <FactRow label={t.teamVisit.address} value={visit.address} />
       <FactRow label={t.teamVisit.family} value={`${visit.familyName} · ${visit.familyPhone}`} />
       <FactRow label={t.teamVisit.sathi} value={visit.sathiName ? `${visit.sathiName} · ${visit.sathiPhone}` : null} />
+      <FactRow
+        label={t.teamVisit.arrivalNote(
+          visit.arrivedDistanceM === null ? t.teamVisit.placeUnknown : t.teamVisit.metresAway(visit.arrivedDistanceM)
+        )}
+        value={visit.arrivalNote}
+      />
+      {visit.refusals.map((refusal, index) => (
+        <FactRow key={index} label={`${t.teamVisit.couldNotGo}: ${refusal.name}`} value={refusal.note} />
+      ))}
       <FactRow label={t.teamVisit.reason} value={visit.status === "On hold" ? visit.holdReason : visit.note} />
     </View>
   );

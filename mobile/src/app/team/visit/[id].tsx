@@ -2,6 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 
 import { VisitActions } from "@/components/team/visit-actions";
+import { VisitAlert } from "@/components/team/visit-alert";
 import { VisitFacts } from "@/components/team/visit-facts";
 import { VisitOffers } from "@/components/team/visit-offers";
 import { ListState } from "@/components/ui/display";
@@ -29,6 +30,7 @@ export default function TeamVisitScreen() {
       <ListState isLoading={isLoading} error={error && !visit ? t.team.loadFailed : null} onRetry={reload}>
         {visit ? (
           <>
+            <VisitAlert visit={visit} onSaved={setSaved} />
             <VisitFacts visit={visit} />
             {CAN_CHOOSE.includes(visit.status) && !visit.missed ? <VisitOffers visit={visit} onSaved={setSaved} /> : null}
             {FINISHED.includes(visit.status) ? null : <VisitActions visit={visit} onSaved={setSaved} />}

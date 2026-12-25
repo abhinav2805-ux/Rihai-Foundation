@@ -30,7 +30,7 @@ export default function VisitScreen() {
     if (!visit || visit.askAgain || visit.status === "Done") return;
     const timer = setInterval(() => {
       if (AppState.currentState === "active") void reload();
-    }, visit.status === "On the way" ? everyMs : CHECK_EVERY_MS);
+    }, visit.status === "On the way" || visit.status === "Arrived" ? everyMs : CHECK_EVERY_MS);
     return () => clearInterval(timer);
   }, [visit?.status, visit?.askAgain, everyMs, reload]);
 
