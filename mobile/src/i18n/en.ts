@@ -896,6 +896,7 @@ export const en = {
     visitFinished: "The home visit is finished.",
     visitNobody: "Nobody was found in time. Ask for a new time.",
     visitLoadFailed: "Could not load the visit.",
+    visitStale: "This page is not up to date. Check your internet. We are trying again.",
     submit: "Submit case",
     submitFailed: "Could not submit your case.",
     completeEarlier: "Please complete the earlier steps first.",

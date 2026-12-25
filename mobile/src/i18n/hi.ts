@@ -898,6 +898,7 @@ export const hi: Messages = {
     visitFinished: "घर की मुलाकात पूरी हो गई।",
     visitNobody: "समय पर कोई नहीं मिला। नया समय माँगें।",
     visitLoadFailed: "मुलाकात लोड नहीं हो सकी।",
+    visitStale: "ताज़ा जानकारी नहीं आ रही है। अपना इंटरनेट जाँचें। हम फिर से कोशिश कर रहे हैं।",
     submit: "मामला जमा करें",
     submitFailed: "मामला जमा नहीं हो सका।",
     completeEarlier: "कृपया पहले वाले चरण पूरे करें।",

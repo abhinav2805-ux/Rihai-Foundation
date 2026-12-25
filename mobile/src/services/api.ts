@@ -51,7 +51,8 @@ function isNetworkFailure(cause: unknown) {
   const message = cause instanceof Error ? cause.message : String(cause ?? "");
   if (/FormData|BodyInit|Unsupported FormDataPart|READ permission|FileSystemFile\.bytes/i.test(message)) return false;
   if (cause instanceof TypeError) return true;
-  return /network request failed|failed to fetch|network error|internet/i.test(message);
+  // Expo reports a request it could not finish, a timeout included, as "fetch failed: ...".
+  return /network request failed|failed to fetch|fetch failed|network error|internet/i.test(message);
 }
 
 export async function apiRequest<T>(
@@ -65,6 +66,7 @@ export async function apiRequest<T>(
   const timeout = setTimeout(() => controller.abort(), upload ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS);
 
   let response: Response;
+  let data;
   try {
     response = await fetch(`${API_URL}${path}`, {
       method,
@@ -73,20 +75,29 @@ export async function apiRequest<T>(
       body: upload ? body : body ? JSON.stringify(body) : undefined,
       signal: controller.signal,
     });
+    // Read inside the time limit, or an answer that stops half way would keep the screen waiting for ever.
+    data = await response.json().catch((cause) => {
+      if (controller.signal.aborted) throw cause;
+      return null;
+    });
   } catch (cause) {
-    if (__DEV__) console.error(`API request to ${path} failed`, cause);
+    const unreachable = controller.signal.aborted || isNetworkFailure(cause);
+    // A phone that slept or changed network loses the requests on their way. Reading again is safe; saving is not.
+    if (unreachable && method === "GET" && !retried) return apiRequest<T>(path, options, true);
+    if (__DEV__) {
+      if (unreachable) console.warn(`No answer from the server for ${path}`);
+      else console.error(`API request to ${path} failed`, cause);
+    }
     if (isFileReadFailure(cause)) {
       throw new ApiError("Could not read this file", 0, "file_read");
     }
-    if (isNetworkFailure(cause)) {
+    if (unreachable) {
       throw new ApiError("Could not reach the server. Check your connection and try again.", 0, "network");
     }
     throw new ApiError("Something went wrong. Please try again.", 0, "unknown");
   } finally {
     clearTimeout(timeout);
   }
-
-  const data = await response.json().catch(() => null);
 
   if (!response.ok) {
     if (response.status === 401 && authToken) onUnauthorized?.();
