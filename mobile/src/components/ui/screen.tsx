@@ -1,10 +1,11 @@
 import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { ReactNode, RefObject } from "react";
+import { ReactNode, RefObject, useRef } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, type ScrollViewInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LanguageSwitch } from "@/components/language-switch";
+import { useKeyboardScroll } from "@/hooks/use-keyboard-scroll";
 import { useT } from "@/i18n";
 import { colors } from "@/theme/colors";
 
@@ -56,6 +57,9 @@ type ScreenProps = {
 export function Screen({ children, header, footer, tabbed, languageSwitch = true, wide, list, scrollRef }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const bottom = tabbed ? 0 : insets.bottom;
+  const ownScroll = useRef<ScrollViewInstance>(null);
+  const scroll = scrollRef ?? ownScroll;
+  const keyboard = useKeyboardScroll(scroll);
   const width = wide ? "max-w-5xl" : "max-w-xl";
 
   return (
@@ -78,11 +82,13 @@ export function Screen({ children, header, footer, tabbed, languageSwitch = true
           <View className={`w-full ${width} flex-1 self-center px-5 pb-6`}>{children}</View>
         ) : (
           <ScrollView
-            ref={scrollRef}
+            ref={scroll}
+            onScroll={keyboard.onScroll}
+            scrollEventThrottle={16}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
             automaticallyAdjustKeyboardInsets
-            contentContainerStyle={{ flexGrow: 1, paddingBottom: footer ? 16 : bottom }}
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: (footer ? 16 : bottom) + keyboard.covered }}
           >
             <View className={`w-full ${width} flex-1 self-center px-5 pb-6`}>{children}</View>
           </ScrollView>
