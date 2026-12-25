@@ -1,19 +1,20 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Image, Linking, View } from "react-native";
+import { Linking, View } from "react-native";
 
 import { confirmAction } from "@/components/team/confirm";
-import { approvalLabel, idStatusLabel, kindLabel, kindsForRole, roleLabel } from "@/components/team/labels";
+import { approvalLabel, kindLabel, kindsForRole, roleLabel } from "@/components/team/labels";
+import { MemberDocs } from "@/components/team/member-docs";
+import { MemberProfile } from "@/components/team/member-profile";
 import { IdFileField } from "@/components/id-file-field";
 import { AppText } from "@/components/ui/app-text";
 import { Button, TextButton } from "@/components/ui/button";
-import { ErrorText, ListRow, ListState, SectionLabel } from "@/components/ui/display";
+import { ListRow, ListState, SectionLabel } from "@/components/ui/display";
 import { SelectField, TextField } from "@/components/ui/fields";
 import { BackHeader, Screen } from "@/components/ui/screen";
 import { useSubmit } from "@/hooks/use-submit";
 import { errorText, useT } from "@/i18n";
-import { dropPrivateFile, loadPrivateFile, openDocument } from "@/services/files";
-import { addTeamMemberDocument, getTeamMember, reviewTeamDocument, setTeamApproval } from "@/services/team";
+import { addTeamMemberDocument, getTeamMember, setTeamApproval } from "@/services/team";
 import type { Attachment } from "@/types";
 import type { TeamMemberDetail } from "@/types/team";
 
@@ -22,17 +23,15 @@ export default function TeamMemberDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [member, setMember] = useState<TeamMemberDetail | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [note, setNote] = useState("");
   const [kind, setKind] = useState("");
   const [file, setFile] = useState<Attachment | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
   const { run, busy } = useSubmit();
 
   const reload = useCallback(() => {
     if (!id) return;
-    setLoading(true);
-    setError(null);
     getTeamMember(id)
       .then(setMember)
       .catch(setError)
@@ -40,27 +39,11 @@ export default function TeamMemberDetail() {
   }, [id]);
 
   useEffect(() => {
+    setLoading(true);
+    setMember(null);
+    setError(null);
     reload();
   }, [reload]);
-
-  const doc = member?.documents.find((item) => item.fileId) ?? member?.documents[0];
-  useEffect(() => {
-    let live = true;
-    let uri: string | null = null;
-    setPreview(null);
-    if (!doc?.fileId || !doc.fileType?.startsWith("image/")) return;
-    loadPrivateFile(`/files/${doc.fileId}`, doc.fileName || "id")
-      .then((next) => {
-        uri = next;
-        if (live) setPreview(next);
-        else dropPrivateFile(next);
-      })
-      .catch(() => {});
-    return () => {
-      live = false;
-      dropPrivateFile(uri);
-    };
-  }, [doc?.fileId, doc?.fileName, doc?.fileType]);
 
   const kinds = kindsForRole(member?.user.role ?? "");
   const accepted = member?.documents.some(
@@ -75,18 +58,19 @@ export default function TeamMemberDetail() {
   function act(title: string, message: string, action: () => Promise<void>) {
     run(async () => {
       if (!(await confirmAction(title, message, t.team.confirm, t.common.cancel))) return;
+      setActionError(null);
       try {
         await action();
         reload();
       } catch (cause) {
-        setError(cause);
+        setActionError(errorText(t, cause));
       }
     });
   }
 
   return (
     <Screen header={<BackHeader />} wide>
-      <ListState isLoading={loading} error={error ? errorText(t, error) : null} onRetry={reload}>
+      <ListState isLoading={loading && !member} error={error && !member ? errorText(t, error) : null} onRetry={reload}>
         {member ? (
           <>
             <AppText size="title" accessibilityRole="header">
@@ -104,48 +88,13 @@ export default function TeamMemberDetail() {
               {member.user.district}, {member.user.state}
             </AppText>
             <SectionLabel>{t.team.roleDetails}</SectionLabel>
-            {Object.entries(member.profile ?? {}).map(([key, value]) =>
-              value == null || value === "" ? null : (
-                <AppText key={key} size="small">
-                  {Array.isArray(value) ? value.join(", ") : String(value)}
-                </AppText>
-              )
-            )}
+            <MemberProfile profile={member.profile} />
             {member.user.role === "volunteer" ? (
               <AppText size="small" className="mt-2">
                 {agreed ? t.team.agreementYes : t.team.agreementNo}
               </AppText>
             ) : null}
-            <SectionLabel>{idStatusLabel(t, doc?.status === "accepted" ? "accepted" : doc?.status === "pending" ? "waiting" : doc ? "rejected" : "missing")}</SectionLabel>
-            {preview ? <Image source={{ uri: preview }} style={{ marginTop: 8, height: 224, width: "100%" }} resizeMode="contain" /> : null}
-            {doc?.fileId && doc.fileType === "application/pdf" ? (
-              <Button
-                label={doc.fileName || t.team.idKind}
-                onPress={() => openDocument(`/files/${doc.fileId}`, doc.fileName || "id.pdf", doc.fileType || "application/pdf")}
-              />
-            ) : null}
-            {doc && doc.status === "pending" ? (
-              <View className="mt-3 gap-2">
-                <Button
-                  label={t.team.idCorrect}
-                  onPress={() =>
-                    act(t.team.idCorrect, t.team.confirmIdOk, async () => {
-                      await reviewTeamDocument(doc.id, "accepted");
-                    })
-                  }
-                  loading={busy}
-                />
-                <Button
-                  label={t.team.idWrong}
-                  variant="inverse"
-                  onPress={() =>
-                    act(t.team.idWrong, t.team.confirmIdNo, async () => {
-                      await reviewTeamDocument(doc.id, "rejected");
-                    })
-                  }
-                />
-              </View>
-            ) : null}
+            <MemberDocs documents={member.documents} onSaved={reload} />
             <SectionLabel>{t.team.addId}</SectionLabel>
             <SelectField
               label={t.team.idKind}
@@ -155,6 +104,11 @@ export default function TeamMemberDetail() {
               onChange={setKind}
             />
             <IdFileField label={t.team.addId} hint={t.team.idKind} chooseLabel={t.team.addId} file={file} onChange={setFile} />
+            {actionError ? (
+              <AppText size="small" tone="danger" className="mb-2">
+                {actionError}
+              </AppText>
+            ) : null}
             <Button
               label={t.team.addId}
               disabled={!file || !kind}
@@ -162,11 +116,12 @@ export default function TeamMemberDetail() {
               onPress={() =>
                 run(async () => {
                   if (!file || !id) return;
+                  setActionError(null);
                   try {
                     setMember(await addTeamMemberDocument(id, kind, file));
                     setFile(null);
                   } catch (cause) {
-                    setError(cause);
+                    setActionError(errorText(t, cause));
                   }
                 })
               }
@@ -178,7 +133,13 @@ export default function TeamMemberDetail() {
               </AppText>
             ) : (
               member.openCases.map((item) => (
-                <ListRow key={item.id} icon="folder" title={item.caseId} subtitle={`${item.district}, ${item.state}`} />
+                <ListRow
+                  key={item.id}
+                  icon="folder"
+                  title={item.caseId}
+                  subtitle={`${item.district}, ${item.state}`}
+                  onPress={() => router.push({ pathname: "/team/case/[id]", params: { id: item.id } })}
+                />
               ))
             )}
             {member.user.teamNote ? (
@@ -189,7 +150,11 @@ export default function TeamMemberDetail() {
             ) : null}
             <TextField label={t.team.reason} value={note} onChangeText={setNote} />
             {approveBlocked ? <AppText size="small" tone="muted">{approveBlocked}</AppText> : null}
-            <ErrorText message={error ? errorText(t, error) : null} />
+            {actionError ? (
+              <AppText size="small" tone="danger" className="mt-2">
+                {actionError}
+              </AppText>
+            ) : null}
             <View className="mt-3 gap-2">
               <Button
                 label={t.team.approve}

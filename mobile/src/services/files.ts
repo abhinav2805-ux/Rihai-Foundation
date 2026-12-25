@@ -106,6 +106,13 @@ async function chosenFile(asset: DocumentPicker.DocumentPickerAsset): Promise<At
   }
 }
 
+/** Drive files from before this server live under the case; every other file uses `/files/:id`. */
+export function caseFilePath(fileId: string, caseRef: string) {
+  return fileId.startsWith("drive_")
+    ? `/cases/${caseRef}/drive-documents/${fileId.slice("drive_".length)}`
+    : `/files/${fileId}`;
+}
+
 /** Documents are private, so they are downloaded with the session token and then opened. */
 export async function openDocument(path: string, name: string, mimeType: string) {
   const url = `${API_URL}${path}`;

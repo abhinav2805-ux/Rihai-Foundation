@@ -19,7 +19,7 @@ import { useSession } from "@/context/session";
 import { useRemoteList } from "@/hooks/use-remote-list";
 import { errorText, useT } from "@/i18n";
 import { getCase, uploadCaseDocuments } from "@/services/cases";
-import { openDocument } from "@/services/files";
+import { caseFilePath, openDocument } from "@/services/files";
 import { colors } from "@/theme/colors";
 import type { Attachment, CaseDetail, CaseFile, CaseUpdate } from "@/types";
 import { formatDate } from "@/utils/format";
@@ -30,10 +30,7 @@ function FileRow({ file, caseRef }: { file: CaseFile; caseRef: string }) {
 
   async function open() {
     setError(null);
-    // Documents from before this server are kept in the case's Drive folder.
-    const path = file.id.startsWith("drive_")
-      ? `/cases/${caseRef}/drive-documents/${file.id.slice("drive_".length)}`
-      : `/files/${file.id}`;
+    const path = caseFilePath(file.id, caseRef);
     try {
       await openDocument(path, file.name, file.type);
     } catch (cause) {

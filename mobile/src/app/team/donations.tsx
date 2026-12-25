@@ -80,7 +80,7 @@ function DonationCard({ item, onSaved }: { item: TeamPaymentRow; onSaved: () => 
       <AppText weight="semibold">{item.receiptNo}</AppText>
       <AppText size="small">{item.name}</AppText>
       <AppText size="small">
-        {t.team.amount}: {item.amount}
+        {t.team.amount}: ₹{item.amount}
       </AppText>
       <AppText size="small">
         {t.team.utr}: {item.utr}

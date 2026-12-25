@@ -53,6 +53,7 @@ export type TeamCaseDetail = {
     status: string;
     caseType: string;
     caseTypeName: string;
+    caseTypeNameHi: string;
     state: string;
     district: string;
     policeStation: string | null;

@@ -24,6 +24,7 @@ export default function TeamEnquiryDetail() {
   const [error, setError] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState("new");
+  const [statusPicked, setStatusPicked] = useState(false);
   const [followUp, setFollowUp] = useState("");
   const [reason, setReason] = useState("");
   const { run, busy } = useSubmit();
@@ -35,6 +36,7 @@ export default function TeamEnquiryDetail() {
       .then((next) => {
         setLead(next);
         setStatus(next.status);
+        setStatusPicked(false);
         setFollowUp(next.nextFollowUp ? String(next.nextFollowUp).slice(0, 10) : "");
         setReason(next.declineReason ?? "");
       })
@@ -85,12 +87,20 @@ export default function TeamEnquiryDetail() {
             </AppText>
             <SelectField
               label={t.team.filterStatus}
-              value={STATUSES.includes(status) ? status : "contacted"}
-              placeholder={t.team.filterStatus}
+              value={STATUSES.includes(status) ? status : ""}
+              placeholder={leadStatusLabel(t, lead.status)}
               options={STATUSES.map((value) => ({ value, label: leadStatusLabel(t, value) }))}
-              onChange={setStatus}
+              onChange={(value) => {
+                setStatus(value);
+                setStatusPicked(true);
+              }}
             />
-            <Button label={t.team.saveDetails} loading={busy} onPress={() => save({ status })} />
+            <Button
+              label={t.team.saveDetails}
+              disabled={!statusPicked || !STATUSES.includes(status)}
+              loading={busy}
+              onPress={() => save({ status })}
+            />
             <DateField label={t.team.followUpDate} value={followUp} onChange={setFollowUp} optional />
             <Button
               label={t.team.saveFollowUp}
