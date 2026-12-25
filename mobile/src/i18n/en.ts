@@ -487,6 +487,9 @@ export const en = {
     approved: "Approved",
     rejected: "Not approved",
     suspended: "Suspended",
+    agreeTitle: "One step is left",
+    agreeWhy: "The team can approve you only after you accept the Seva Sathi terms.",
+    agreeSend: "I agree",
   },
 
   waiting: {

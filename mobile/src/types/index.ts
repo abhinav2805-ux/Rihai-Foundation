@@ -35,6 +35,8 @@ export type AccountState = {
   hasPin: boolean;
   role: Role | null;
   approval: Approval | null;
+  /** False when a Seva Sathi still has to accept the agreement. */
+  agreed: boolean;
 };
 
 export type InternDetails = {

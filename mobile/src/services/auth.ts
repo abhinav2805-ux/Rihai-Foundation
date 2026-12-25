@@ -4,7 +4,8 @@ import { appendFiles } from "@/services/files";
 import type { AccountState, AdvocateDetails, InternDetails, SathiDetails, Session } from "@/types";
 
 type OtpPurpose = "login" | "register" | "reset_pin";
-type SignedIn = AccountState & {
+type ServerAccount = Omit<AccountState, "agreed">;
+type SignedIn = ServerAccount & {
   token: string;
   user?: {
     role: Session["role"];
@@ -83,8 +84,9 @@ export async function setPin(pin: string): Promise<void> {
 
 export async function getAccountState(): Promise<AccountState> {
   const data = await apiRequest<
-    AccountState & {
+    ServerAccount & {
       user?: {
+        agreed?: boolean;
         role: Session["role"];
         approval: Session["approval"];
         name?: string;
@@ -99,6 +101,7 @@ export async function getAccountState(): Promise<AccountState> {
     hasPin: data.hasPin,
     role: data.role ?? data.user?.role ?? null,
     approval: data.approval ?? data.user?.approval ?? null,
+    agreed: data.user?.agreed ?? true,
   };
 }
 

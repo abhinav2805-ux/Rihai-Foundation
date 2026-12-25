@@ -58,3 +58,7 @@ export async function sendCaseUpdate(
   await appendFiles(form, "files", files);
   return apiRequest(`/cases/${encodeURIComponent(ref)}/updates`, { method: "POST", body: form });
 }
+
+export function acceptSathiAgreement() {
+  return apiRequest<{ agreed: boolean }>("/member/agreement", { method: "POST", body: { agree: true } });
+}

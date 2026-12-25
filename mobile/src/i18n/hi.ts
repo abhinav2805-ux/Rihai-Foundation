@@ -489,6 +489,9 @@ export const hi: Messages = {
     approved: "स्वीकृत",
     rejected: "स्वीकार नहीं हुआ",
     suspended: "निलंबित",
+    agreeTitle: "एक काम बाकी है",
+    agreeWhy: "सेवा साथी की शर्तें मानने के बाद ही टीम आपको स्वीकृति दे सकती है।",
+    agreeSend: "सहमति दें",
   },
 
   waiting: {
