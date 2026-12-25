@@ -805,6 +805,20 @@ Run after the team has approved and assigned them.
 
 Returns: `{pending, cases[]}`. Each case includes `allotment` (`offered` or `accepted`). A trainee gets only the cleaned summary; a Seva Sathi gets no name on sensitive matters. The list does not include another member's name
 
+### Visits near a Seva Sathi
+`POST /api/member/visits/nearby` · login: Seva Sathi (approved) · success 200
+
+JSON: `lat`, `lng`, optional `km` (1 to 10, 4 if left out)
+
+Returns: `{visits, rules}`. Each visit: `{id, caseId, km, slotStart, slotEnd, offered}`. `caseId` is null when no matter is registered yet. `km` is rounded to half a kilometre. No name, number, address or place. Sensitive matters are never listed. The location is not saved. 409 `not_approved`.
+
+### Offer to go, or take the offer back
+`POST /api/member/visits/{{visitId}}/offer` · login: Seva Sathi (approved) · success 200
+
+JSON: `lat`, `lng`. Only the rounded distance is saved, for the team. Returns: `{offered: true}`. 409 `visit_taken`, `visit_far`.
+
+`POST /api/member/visits/{{visitId}}/withdraw` returns `{offered: false}`.
+
 ### Accept or decline a matter
 `POST /api/member/cases/{{caseId}}/response` · login: Advocate · success 200
 

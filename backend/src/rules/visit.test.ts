@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  boxAround,
   distanceKm,
   inIndia,
   listOpenSlots,
   pinCodeOk,
   roundHalfKm,
+  shownKm,
   slotAllowed,
   visitCodeState,
   visitExpired,
@@ -65,6 +67,14 @@ describe("visit rules", () => {
     assert.equal(roundHalfKm(4.2), 4);
     assert.equal(roundHalfKm(4.3), 4.5);
     assert.equal(roundHalfKm(4.8), 5);
+  });
+
+  it("never shows less than half a kilometre, and searches a square that holds the whole circle", () => {
+    assert.equal(shownKm(0.02), 0.5);
+    assert.equal(shownKm(4.3), 4.5);
+    const box = boxAround(27.49, 77.67, 10);
+    assert.equal(distanceKm(27.49, 77.67, box.north, 77.67) >= 10, true);
+    assert.equal(distanceKm(27.49, 77.67, 27.49, box.east) >= 10, true);
   });
 
   it("treats a code as valid, expired or locked", () => {

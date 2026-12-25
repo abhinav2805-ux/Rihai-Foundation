@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { VISIT } from "../config/visit";
 import { normalizePhone } from "../utils/phone";
 
 // Form-data (file uploads) sends everything as text, so numbers and booleans are read from text too.
@@ -108,15 +109,20 @@ const caseFields = {
   alternatePhone: z.preprocess(blank, phone.optional()),
   source: z.preprocess(blank, z.string().toLowerCase().regex(/^[a-z0-9_]{1,30}$/).optional()),
 };
+const position = { lat: z.coerce.number().gte(-90).lte(90), lng: z.coerce.number().gte(-180).lte(180) };
 export const visitBody = z.object({
-  lat: z.coerce.number().gte(-90).lte(90),
-  lng: z.coerce.number().gte(-180).lte(180),
+  ...position,
   accuracy: z.preprocess(blank, z.coerce.number().nonnegative().optional()),
   house: text(120),
   area: text(120),
   landmark: optionalText(120),
   pinCode: z.coerce.string().regex(/^[0-9]{6}$/, "Enter a 6-digit PIN code"),
   slotStart: z.string().trim().min(1, "Choose a visit time from the list"),
+});
+export const visitPosition = z.object(position);
+export const visitNearby = z.object({
+  ...position,
+  km: z.coerce.number().int().min(VISIT.minKm).max(VISIT.maxKm).default(VISIT.defaultKm),
 });
 export const visitCancel = z.object({ reason: text(500) });
 export const newCase = z.object(caseFields);

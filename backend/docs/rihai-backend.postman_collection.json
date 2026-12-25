@@ -2946,6 +2946,38 @@
      }
     },
     {
+     "name": "Visits near a Seva Sathi",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/member/visits/nearby", "host": ["{{baseUrl}}"], "path": ["member", "visits", "nearby"] },
+      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "description": "`km` is optional (1 to 10). Returns `{visits, rules}` with rough distance and time only.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
+      "body": { "mode": "raw", "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67,\n  \"km\": 4\n}" }
+     }
+    },
+    {
+     "name": "Offer to go",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/offer", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "offer"] },
+      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "description": "Returns `{offered: true}`. Only the rounded distance is saved.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
+      "body": { "mode": "raw", "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67\n}" }
+     }
+    },
+    {
+     "name": "Take the offer back",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/withdraw", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "withdraw"] },
+      "header": [],
+      "description": "Returns `{offered: false}`.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] }
+     }
+    },
+    {
      "name": "Accept or decline a matter",
      "request": {
       "method": "POST",

@@ -87,6 +87,18 @@ export function roundHalfKm(km: number) {
   return Math.round(km * 2) / 2;
 }
 
+/** The only distance a Seva Sathi or the team sees. Half a kilometre is the least, so it never points at a door. */
+export function shownKm(km: number) {
+  return Math.max(0.5, roundHalfKm(km));
+}
+
+/** A square that holds every point within `km`, to narrow the search before measuring. */
+export function boxAround(lat: number, lng: number, km: number) {
+  const latStep = km / 110;
+  const lngStep = latStep / Math.max(0.1, Math.cos((lat * Math.PI) / 180));
+  return { south: lat - latStep, north: lat + latStep, west: lng - lngStep, east: lng + lngStep };
+}
+
 export function visitCodeState(expiresAt: Date | null, wrongTries: number, now: Date): CodeState {
   if (wrongTries >= VISIT.maxWrongTries) return "locked";
   if (!expiresAt || expiresAt.getTime() <= now.getTime()) return "expired";
