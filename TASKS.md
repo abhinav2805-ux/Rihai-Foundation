@@ -72,7 +72,7 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [ ] Training: interns 27 days, a test every 8th day
 - [ ] A video cannot be skipped until 95% is watched; videos set by district
 - [ ] Seva Sathi ID card, only after training
-- [~] Visit booking, offered before the matter form: hourly slots, at least 3 hours ahead, ending by 6 pm. Family part built through `feature/70-visit-pin-keyboard`. Seva Sathi sees nearby visits and offers to go (`feature/71-sathi-nearby-visits`). Team confirms, holds or cancels (`feature/72-team-visit-confirm`). Leaving, live map, arrival and help (`feature/73-sathi-journey`). Code at the door (`feature/74-visit-code`). Papers, details and finish (`feature/75-visit-papers`).
+- [~] Visit booking, offered before the matter form: hourly slots, at least 3 hours ahead, ending by 6 pm. Family part built through `feature/70-visit-pin-keyboard`. Seva Sathi sees nearby visits and offers to go (`feature/71-sathi-nearby-visits`). Team confirms, holds or cancels (`feature/72-team-visit-confirm`). Leaving, live map, arrival and help (`feature/73-sathi-journey`). Code at the door (`feature/74-visit-code`). Papers, details and finish (`feature/75-visit-papers`). Maps use OpenStreetMap, so no Google key is needed (`feature/83-open-map`).
 - [ ] In-app calling and recording, with personal numbers hidden
 - [ ] Voice input and section suggestions
 - [ ] New look (Fibe-style colours, phoenix logo)
