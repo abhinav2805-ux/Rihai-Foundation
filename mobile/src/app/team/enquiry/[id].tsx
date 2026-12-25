@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Linking, View } from "react-native";
 
 import { confirmAction } from "@/components/team/confirm";
@@ -27,32 +27,41 @@ export default function TeamEnquiryDetail() {
   const [statusPicked, setStatusPicked] = useState(false);
   const [followUp, setFollowUp] = useState("");
   const [reason, setReason] = useState("");
+  const edited = useRef({ status: false, followUp: false, reason: false });
   const { run, busy } = useSubmit();
+
+  const apply = useCallback((next: TeamLeadDetail) => {
+    setLead(next);
+    if (!edited.current.status) {
+      setStatus(next.status);
+      setStatusPicked(false);
+    }
+    if (!edited.current.followUp) setFollowUp(next.nextFollowUp ? String(next.nextFollowUp).slice(0, 10) : "");
+    if (!edited.current.reason) setReason(next.declineReason ?? "");
+  }, []);
 
   const reload = useCallback(() => {
     if (!id) return;
-    setLoading(true);
     getTeamLead(id)
-      .then((next) => {
-        setLead(next);
-        setStatus(next.status);
-        setStatusPicked(false);
-        setFollowUp(next.nextFollowUp ? String(next.nextFollowUp).slice(0, 10) : "");
-        setReason(next.declineReason ?? "");
-      })
+      .then(apply)
       .catch(setError)
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [apply, id]);
 
   useEffect(() => {
+    setLoading(true);
+    setLead(null);
+    edited.current = { status: false, followUp: false, reason: false };
     reload();
   }, [reload]);
 
-  function save(body: Record<string, unknown>) {
+  function save(body: Record<string, unknown>, saved: Partial<typeof edited.current>) {
     run(async () => {
       if (!id) return;
+      setError(null);
       try {
         await patchTeamLead(id, body);
+        edited.current = { ...edited.current, ...saved };
         reload();
       } catch (cause) {
         setError(cause);
@@ -62,7 +71,7 @@ export default function TeamEnquiryDetail() {
 
   return (
     <Screen header={<BackHeader />} wide>
-      <ListState isLoading={loading} error={error && !lead ? errorText(t, error) : null} onRetry={reload}>
+      <ListState isLoading={loading && !lead} error={error && !lead ? errorText(t, error) : null} onRetry={reload}>
         {lead ? (
           <>
             <AppText size="title" accessibilityRole="header">
@@ -91,6 +100,7 @@ export default function TeamEnquiryDetail() {
               placeholder={leadStatusLabel(t, lead.status)}
               options={STATUSES.map((value) => ({ value, label: leadStatusLabel(t, value) }))}
               onChange={(value) => {
+                edited.current.status = true;
                 setStatus(value);
                 setStatusPicked(true);
               }}
@@ -99,31 +109,49 @@ export default function TeamEnquiryDetail() {
               label={t.team.saveDetails}
               disabled={!statusPicked || !STATUSES.includes(status)}
               loading={busy}
-              onPress={() => save({ status })}
+              onPress={() => save({ status }, { status: false })}
             />
-            <DateField label={t.team.followUpDate} value={followUp} onChange={setFollowUp} optional />
+            <DateField
+              label={t.team.followUpDate}
+              value={followUp}
+              onChange={(value) => {
+                edited.current.followUp = true;
+                setFollowUp(value);
+              }}
+              optional
+            />
             <Button
               label={t.team.saveFollowUp}
               variant="inverse"
               disabled={!followUp}
-              onPress={() => save({ nextFollowUp: followUp })}
+              onPress={() => save({ nextFollowUp: followUp }, { followUp: false })}
             />
             <Button
               label={t.team.clearFollowUp}
               variant="inverse"
               className="mt-2"
               disabled={!lead.nextFollowUp}
-              onPress={() => save({ nextFollowUp: null })}
+              onPress={() => save({ nextFollowUp: null }, { followUp: false })}
             />
-            <TextField label={t.team.reason} value={reason} onChangeText={setReason} />
+            <TextField
+              label={t.team.reason}
+              value={reason}
+              onChangeText={(value) => {
+                edited.current.reason = true;
+                setReason(value);
+              }}
+            />
             <Button
               label={t.team.declineEnquiry}
               disabled={!reason.trim()}
               onPress={() =>
                 run(async () => {
                   if (!(await confirmAction(t.team.declineEnquiry, t.team.confirmDeclineEnquiry, t.team.confirm, t.common.cancel))) return;
+                  setError(null);
                   try {
                     await patchTeamLead(lead.id, { status: "declined", declineReason: reason.trim() });
+                    edited.current.reason = false;
+                    edited.current.status = false;
                     reload();
                   } catch (cause) {
                     setError(cause);

@@ -68,7 +68,6 @@ export default function TeamCaseDetail() {
 
   function saved(keys: (keyof typeof edited.current)[]) {
     for (const key of keys) edited.current[key] = false;
-    setPickedStatus("");
     reload();
   }
 
@@ -109,7 +108,16 @@ export default function TeamCaseDetail() {
                 summaryY.current = y;
               }}
             />
-            <CaseStatusSave id={info.id} current={info.status} picked={pickedStatus} onPicked={setPickedStatus} onSaved={() => saved([])} />
+            <CaseStatusSave
+              id={info.id}
+              current={info.status}
+              picked={pickedStatus}
+              onPicked={setPickedStatus}
+              onSaved={() => {
+                setPickedStatus("");
+                reload();
+              }}
+            />
             <CaseClose data={data} onSaved={reload} />
             <CaseReview data={data} onSaved={reload} />
           </>
