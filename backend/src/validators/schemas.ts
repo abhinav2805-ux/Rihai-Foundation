@@ -47,8 +47,15 @@ export const register = z.object({
   role: memberRole,
   name,
   phone,
-  state: text(60),
-  district: text(60),
+  state: optionalText(60),
+  district: optionalText(60),
+  // A Seva Sathi sends the phone's place instead of a typed address. `districtNames` is what the phone calls it.
+  lat: z.preprocess(blank, z.coerce.number().gte(-90).lte(90).optional()),
+  lng: z.preprocess(blank, z.coerce.number().gte(-180).lte(180).optional()),
+  districtNames: z.preprocess(
+    (v) => (typeof v === "string" ? v.split(";").map((s) => s.trim()).filter(Boolean) : v),
+    z.array(z.string().max(60)).max(5).optional()
+  ),
   pin,
   ...otpOrProof,
   source: z.preprocess(blank, z.string().toLowerCase().regex(/^[a-z0-9_]{1,30}$/).optional()),
@@ -66,7 +73,12 @@ export const register = z.object({
   hours: optionalText(30),
   agree: flag,
   idKind: z.preprocess(blank, z.enum(["aadhaar", "driving_licence"]).optional()),
-}).refine(hasOtp, needOtp);
+})
+  .refine(hasOtp, needOtp)
+  .refine((v) => (v.state && v.district) || (v.role === "volunteer" && v.lat !== undefined && v.lng !== undefined), {
+    path: ["state"],
+    message: "Please fill all required details",
+  });
 
 const profileFields = { fullName: name, state: text(60), district: text(60) };
 export const profileUpdate = z.object(profileFields);

@@ -6,9 +6,11 @@ import { checkProof, consumeOtp, markOtpUsed, requestOtp, RESEND_SECONDS, verify
 import { createSession } from "./session.service";
 import { removeFiles, saveFileRow, uploadFiles, type Stored } from "./storage.service";
 import { findAccounts, getUser, upsertPerson, type Role } from "./user.service";
-import { resolvePlace } from "./location.service";
+import { inIndia } from "../rules/visit";
+import { findPlace, resolvePlace } from "./location.service";
 import { getProfile } from "./profile.service";
 import { importFromSheet, mirrorMember } from "./sheet.service";
+import { saveLastPlace } from "./visit-nearby.service";
 
 const LOCK_AFTER = 5;
 const LOCK_MINUTES = 15;
@@ -157,8 +159,11 @@ export type RegisterInput = {
   role: Exclude<Role, "staff">;
   name: string;
   phone: string;
-  state: string;
-  district: string;
+  state?: string;
+  district?: string;
+  lat?: number;
+  lng?: number;
+  districtNames?: string[];
   pin: string;
   otp?: string;
   otpProof?: string;
@@ -185,7 +190,9 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
   const existing = (await findAccounts(phone)).find((a) => a.role === role);
   if (existing?.approval === "suspended") throw suspended();
   if (existing?.pin_hash) throw conflict("exists", "This number is already registered. Please log in.");
-  const place = await resolvePlace(input.state, input.district);
+  const at = role === "volunteer" && input.lat !== undefined && input.lng !== undefined ? { lat: input.lat, lng: input.lng } : null;
+  if (at && !inIndia(at.lat, at.lng)) throw invalid("Your location is outside India");
+  const place = at ? await findPlace(input.state, input.districtNames ?? []) : await resolvePlace(input.state ?? "", input.district ?? "");
   if (role === "advocate" && !idCard) throw invalid("A photo of your Bar Council ID is required", "req");
   if (role === "advocate" && !input.agree)
     throw invalid("Please accept the Terms and the Privacy Policy", "req");
@@ -225,6 +232,8 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
         districtId: place.districtId,
         districtOther: place.districtOther,
         stateCode: place.stateCode,
+        // Someone who already gave a district keeps it. The phone may be away from home.
+        keepPlace: !!at,
       });
       const { rows } = await db.query<{ id: string }>(
         `insert into accounts (person_id, role, user_code, pin_hash, pin_algo, approval, phone_verified_at, source)
@@ -254,6 +263,7 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
              hours_per_week = excluded.hours_per_week, training_language = excluded.training_language`,
           [id, input.occupation || null, input.skills ?? [], input.hours || null, input.trainingLanguage]
         );
+        if (at) await saveLastPlace(db, id, at);
       } else if (role === "trainee") {
         await db.query(
           `insert into trainee_profiles (account_id, college, course, training_language) values ($1, $2, $3, $4)

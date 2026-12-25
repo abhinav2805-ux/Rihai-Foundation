@@ -66,14 +66,16 @@ export const findAccounts = (phone: string) =>
 /** One person per mobile number. A number that is already known gets its details refreshed. */
 export async function upsertPerson(
   db: Db,
-  person: { phone: string; name: string; districtId: number | null; districtOther: string | null; stateCode: string }
+  person: { phone: string; name: string; districtId: number | null; districtOther: string | null; stateCode: string | null; keepPlace?: boolean }
 ): Promise<string> {
   const { rows } = await db.query<{ id: string }>(
     `insert into people (phone, full_name, district_id, district_other, state_code) values ($1, $2, $3, $4, $5)
-     on conflict (phone) do update set full_name = excluded.full_name, district_id = excluded.district_id,
-       district_other = excluded.district_other, state_code = excluded.state_code, deleted_at = null
+     on conflict (phone) do update set full_name = excluded.full_name, deleted_at = null,
+       district_id = case when $6 and people.state_code is not null then people.district_id else excluded.district_id end,
+       district_other = case when $6 and people.state_code is not null then people.district_other else excluded.district_other end,
+       state_code = case when $6 and people.state_code is not null then people.state_code else excluded.state_code end
      returning id`,
-    [person.phone, person.name, person.districtId, person.districtOther, person.stateCode]
+    [person.phone, person.name, person.districtId, person.districtOther, person.stateCode, !!person.keepPlace]
   );
   return rows[0]!.id;
 }

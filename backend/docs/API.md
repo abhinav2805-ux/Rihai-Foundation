@@ -367,7 +367,9 @@ Returns: `{message}`
 ### Register volunteer
 `POST /api/auth/register` · login: - · success 201
 
-Form-data: `role`, `name`, `phone`, `state`, `district`, `pin`, `otp`, `agree`, `trainingLanguage`, `idKind`, `occupation`, `skills`, `hours`, `idCard` (file)
+Form-data: `role`, `name`, `phone`, `lat`, `lng`, `state`, `districtNames`, `pin`, `otp`, `agree`, `trainingLanguage`, `idKind`, `occupation`, `skills`, `hours`, `idCard` (file)
+
+The app sends the phone's place (`lat`, `lng`) and no address. `state` and `districtNames` (`a; b`) are what the phone calls that place, used only to fill in the district for the team; both may be missing. `state` and `district` without a place are still accepted.
 
 Fields: Common fields plus `agree` = true, `trainingLanguage` (`hi` or `en`), `idKind` (`aadhaar` or `driving_licence`) and `idCard` (Aadhaar or licence photo), all **required**; `occupation`, `skills` (`a; b`), `hours`. The SMS code is checked before the file is stored, and it stays valid for a retry from the same phone until it expires if the upload or save fails.
 
