@@ -2036,7 +2036,7 @@
        ]
       },
       "header": [],
-      "description": "optional `role`, `approval`, `districtId`, `state`, `district`, `sort`, `q`, `page`, `limit`\n\nReturns: Members with `hasId`, `activeCases`, `idStatus`",
+      "description": "optional `role`, `approval`, `districtId`, `state`, `district`, `sort`, `q`, `page`, `limit`\n\nReturns: Members with `hasId`, `activeCases`, `idStatus`. When no role is given, only advocates, Seva Sathis and interns are returned. Families are not in this list",
       "auth": {
        "type": "bearer",
        "bearer": [

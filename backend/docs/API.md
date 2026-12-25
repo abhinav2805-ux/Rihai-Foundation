@@ -557,7 +557,7 @@ Returns: `{id, caseId}`. The family can later register on the same number and se
 
 Fields: optional `role`, `approval`, `districtId`, `state`, `district`, `sort` (`newest` or `fewest_cases`), `q`, `page`, `limit`
 
-Returns: Members with `hasId`, `activeCases`, `idStatus` (`missing`, `waiting`, `accepted` or `rejected`)
+Returns: Members with `hasId`, `activeCases`, `idStatus` (`missing`, `waiting`, `accepted` or `rejected`). When no `role` is given, only advocates, Seva Sathis and interns are returned. Families are not in this list
 
 ### One member
 `GET /api/admin/members/{{volunteerId}}` · login: Staff · success 200

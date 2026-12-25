@@ -105,7 +105,7 @@ export async function listMembers(filter: Page & { role?: string; approval?: str
             count(*) over () as "totalCount"
      from accounts a join people p on p.id = a.person_id
      left join districts d on d.id = p.district_id left join states s on s.code = coalesce(d.state_code, p.state_code)
-     where a.deleted_at is null and p.deleted_at is null and a.role <> 'staff'
+     where a.deleted_at is null and p.deleted_at is null and a.role in ('advocate','volunteer','trainee')
        and ($1::text is null or a.role = $1) and ($2::text is null or a.approval = $2) and ($3::int is null or p.district_id = $3)
        and ($4::text is null or p.full_name ilike '%' || $4 || '%' or p.phone like '%' || $4 || '%')
        and ($7::text is null or lower(s.name) = lower($7))
