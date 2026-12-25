@@ -476,6 +476,11 @@ export const en = {
     pinTitle: "Create your PIN",
     pinSubtitle: "You will sign in with your mobile number and this PIN.",
     submit: "Register",
+    placeTitle: "Your location",
+    placeWhy: "Your phone's location (GPS) is needed to give you families near you. You do not have to write an address. The team also sees your district from it.",
+    placeTake: "Use my location",
+    placeFound: "Your location was found.",
+    placeAgain: "Take it again",
   },
 
   sathiHome: {

@@ -55,3 +55,17 @@ export function followPosition(onMove: (at: { lat: number; lng: number }) => voi
     onMove({ lat: position.coords.latitude, lng: position.coords.longitude })
   );
 }
+
+/** The server's limit for a place name. */
+const NAME_LIMIT = 60;
+
+/** What the phone calls the state and district of a place. Empty when it cannot say, for example in a browser. */
+export async function namesOfPlace(lat: number, lng: number) {
+  try {
+    const first = (await Location.reverseGeocodeAsync({ latitude: lat, longitude: lng }))[0];
+    const names = [first?.subregion, first?.city, first?.district].filter((name): name is string => !!name);
+    return { state: (first?.region ?? "").slice(0, NAME_LIMIT), districtNames: [...new Set(names.map((name) => name.slice(0, NAME_LIMIT)))] };
+  } catch {
+    return { state: "", districtNames: [] };
+  }
+}

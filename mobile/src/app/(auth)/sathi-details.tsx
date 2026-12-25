@@ -2,7 +2,7 @@ import { Redirect, router } from "expo-router";
 import { useState } from "react";
 
 import { IdFileField } from "@/components/id-file-field";
-import { LocationFields } from "@/components/location-fields";
+import { PlaceField } from "@/components/sathi/place-field";
 import { Button, TextButton } from "@/components/ui/button";
 import { PageIntro } from "@/components/ui/display";
 import { SelectField, TextField } from "@/components/ui/fields";
@@ -11,13 +11,13 @@ import { CheckboxRow } from "@/components/ui/selection";
 import { useOnboarding } from "@/context/onboarding";
 import { useT } from "@/i18n";
 import { peekRegisterProof } from "@/services/register-proof";
-import type { Attachment, Language, SathiDetails } from "@/types";
+import type { Attachment, Language, SathiDetails, SathiPlace } from "@/types";
 
 export default function SathiDetails() {
   const t = useT();
   const { phone, sathi, update } = useOnboarding();
   const [fullName, setFullName] = useState(sathi?.fullName ?? "");
-  const [location, setLocation] = useState({ state: sathi?.state ?? "", district: sathi?.district ?? "" });
+  const [place, setPlace] = useState<SathiPlace | null>(sathi?.place ?? null);
   const [trainingLanguage, setTrainingLanguage] = useState<Language>(sathi?.trainingLanguage ?? "hi");
   const [idKind, setIdKind] = useState<SathiDetails["idKind"]>(sathi?.idKind ?? "aadhaar");
   const [idCard, setIdCard] = useState<Attachment | null>(sathi?.idCard ?? null);
@@ -26,15 +26,14 @@ export default function SathiDetails() {
   if (!phone || !peekRegisterProof()) return <Redirect href="/phone" />;
 
   const valid =
-    fullName.trim().length > 1 && !!location.state && !!location.district && !!idCard && agree;
+    fullName.trim().length > 1 && !!place && !!idCard && agree;
 
   function next() {
-    if (!idCard || !agree) return;
+    if (!place || !idCard || !agree) return;
     update({
       sathi: {
         fullName: fullName.trim(),
-        state: location.state,
-        district: location.district,
+        place,
         trainingLanguage,
         idKind,
         idCard,
@@ -51,7 +50,7 @@ export default function SathiDetails() {
     >
       <PageIntro title={t.sathi.title} subtitle={t.sathi.subtitle} />
       <TextField label={t.details.fullName} required value={fullName} onChangeText={setFullName} autoCapitalize="words" />
-      <LocationFields state={location.state} district={location.district} onChange={setLocation} />
+      <PlaceField place={place} onChange={setPlace} />
       <SelectField
         label={t.intern.trainingLanguage}
         required

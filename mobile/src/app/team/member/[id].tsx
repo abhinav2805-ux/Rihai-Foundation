@@ -85,7 +85,7 @@ export default function TeamMemberDetail() {
               <TextButton label={t.team.whatsapp} onPress={() => Linking.openURL(`https://wa.me/91${member.user.phone}`)} />
             </View>
             <AppText size="small" className="mt-2">
-              {member.user.district}, {member.user.state}
+              {[member.user.district, member.user.state].filter(Boolean).join(", ")}
             </AppText>
             <SectionLabel>{t.team.roleDetails}</SectionLabel>
             <MemberProfile profile={member.profile} />

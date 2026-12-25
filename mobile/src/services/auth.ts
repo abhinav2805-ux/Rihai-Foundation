@@ -167,8 +167,10 @@ export async function registerSathi(
   form.append("role", "volunteer");
   form.append("name", details.fullName);
   form.append("phone", phone);
-  form.append("state", details.state);
-  form.append("district", details.district);
+  form.append("lat", String(details.place.lat));
+  form.append("lng", String(details.place.lng));
+  form.append("state", details.place.state);
+  form.append("districtNames", details.place.districtNames.join(";"));
   form.append("trainingLanguage", details.trainingLanguage);
   form.append("idKind", details.idKind);
   form.append("agree", "true");

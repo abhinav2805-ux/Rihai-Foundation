@@ -59,10 +59,12 @@ export type AdvocateDetails = {
   agree: boolean;
 };
 
+/** Where the phone is, and what it calls the state and district there. */
+export type SathiPlace = { lat: number; lng: number; state: string; districtNames: string[] };
+
 export type SathiDetails = {
   fullName: string;
-  state: string;
-  district: string;
+  place: SathiPlace;
   trainingLanguage: Language;
   idKind: "aadhaar" | "driving_licence";
   idCard: Attachment;
