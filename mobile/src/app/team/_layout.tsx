@@ -11,6 +11,7 @@ export default function TeamLayout() {
       <Stack.Screen name="donations" />
       <Stack.Screen name="messages" />
       <Stack.Screen name="member/[id]" />
+      <Stack.Screen name="case/[id]" />
     </Stack>
   );
 }

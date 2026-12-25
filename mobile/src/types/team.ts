@@ -38,6 +38,62 @@ export type TeamCaseRow = {
   totalCount?: number;
 };
 
+export type TeamHolder = {
+  id: string;
+  name: string;
+  phone: string;
+  status: string;
+  shareContact: boolean;
+};
+
+export type TeamCaseDetail = {
+  caseInfo: {
+    id: string;
+    caseId: string;
+    status: string;
+    caseType: string;
+    caseTypeName: string;
+    state: string;
+    district: string;
+    policeStation: string | null;
+    firNumber: string | null;
+    sections: string | null;
+    courtName: string | null;
+    courtCaseNo: string | null;
+    cnrNumber: string | null;
+    nextDate: string | null;
+    description: string | null;
+    personConcerned: string | null;
+    clientName: string | null;
+    clientPhone: string | null;
+    created: string;
+    teamNote?: string | null;
+    traineeSummary?: string | null;
+    source?: string | null;
+    relation: string | null;
+    inCustody: boolean | null;
+    jailName: string | null;
+    guardianName: string | null;
+    alternatePhone: string | null;
+    courtLevel: string | null;
+    closeReason: string | null;
+    isTest: boolean;
+  };
+  updates: { id: string; type: string; note: string | null; time: string; visibleToFamily: boolean }[];
+  documents: { id: string; name: string; type: string }[];
+  holders: { advocate: TeamHolder | null; volunteer: TeamHolder | null; trainee: TeamHolder | null };
+  pastHolders: TeamHolder[];
+  review: {
+    id: string;
+    summary: string | null;
+    status: string;
+    note: string | null;
+    fileId: string | null;
+    fileName: string | null;
+    fileType: string | null;
+  } | null;
+};
+
 export type TeamMemberRow = {
   id: string;
   name: string;

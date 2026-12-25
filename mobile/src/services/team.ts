@@ -1,7 +1,7 @@
 import { apiRequest } from "@/services/api";
 import { appendFiles } from "@/services/files";
 import type { Attachment } from "@/types";
-import type { TeamCaseRow, TeamLeadRow, TeamMemberDetail, TeamMemberRow, TeamStats } from "@/types/team";
+import type { TeamCaseDetail, TeamCaseRow, TeamLeadRow, TeamMemberDetail, TeamMemberRow, TeamStats } from "@/types/team";
 
 function query(params: Record<string, string | number | boolean | undefined>) {
   const search = new URLSearchParams();
@@ -39,6 +39,32 @@ export function reviewTeamDocument(id: string, status: "accepted" | "rejected") 
 
 export function setTeamApproval(id: string, approval: string, note?: string) {
   return apiRequest(`/admin/members/${id}/approval`, { method: "POST", body: { approval, note } });
+}
+
+export function getTeamCase(ref: string) {
+  return apiRequest<TeamCaseDetail>(`/admin/cases/${encodeURIComponent(ref)}`);
+}
+
+export function patchTeamCase(ref: string, body: Record<string, unknown>) {
+  return apiRequest(`/admin/cases/${encodeURIComponent(ref)}`, { method: "PATCH", body });
+}
+
+export function checkTeamReview(id: string, status: "checked" | "returned", note?: string) {
+  return apiRequest(`/admin/case-reviews/${id}`, { method: "POST", body: { status, note } });
+}
+
+export async function sendTeamUpdate(
+  ref: string,
+  input: { type: string; hearingDate?: string; note?: string; visibleToFamily: boolean },
+  files: Attachment[] = []
+) {
+  const form = new FormData();
+  form.append("type", input.type);
+  form.append("visibleToFamily", input.visibleToFamily ? "true" : "false");
+  if (input.hearingDate?.trim()) form.append("hearingDate", input.hearingDate.trim());
+  if (input.note?.trim()) form.append("note", input.note.trim());
+  await appendFiles(form, "files", files);
+  return apiRequest(`/cases/${encodeURIComponent(ref)}/updates`, { method: "POST", body: form });
 }
 
 export async function addTeamMemberDocument(id: string, kind: string, file: Attachment) {

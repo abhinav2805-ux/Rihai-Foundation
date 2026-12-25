@@ -32,6 +32,11 @@ export function kindsForRole(role: string) {
   return [] as const;
 }
 
+export function statusLabel(t: Messages, status: string) {
+  const labels = t.family.caseStatus as Record<string, string>;
+  return labels[status] ?? status;
+}
+
 export function kindLabel(t: Messages, kind: string) {
   if (kind === "bar_council_id") return t.team.kindBar;
   if (kind === "aadhaar") return t.team.kindAadhaar;
