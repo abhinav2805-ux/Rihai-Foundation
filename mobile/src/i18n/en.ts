@@ -854,6 +854,8 @@ export const en = {
     visitNeedHouse: "Enter the house or flat.",
     visitNeedArea: "Enter the area.",
     visitNeedPin: "Enter a 6-digit PIN code.",
+    mapFailed: "The map could not open. Check your internet.",
+    mapFailedPick: "The map could not open. Use the button below to take your location, or try again.",
     visitPinHint: "Move the map to place the pin on the house.",
     visitNeedPlace: "Choose the place of the house first. Use your current location or move the map.",
     visitNeedPlaceWeb: "Press \"Use my current location\" first, and allow it.",
