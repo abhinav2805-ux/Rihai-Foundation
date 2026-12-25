@@ -1,0 +1,41 @@
+export type TeamVisitView = "waiting" | "confirmed" | "missed" | "hold";
+
+export type TeamVisitRow = {
+  id: string;
+  /** Null when no matter is registered yet. */
+  caseId: string | null;
+  status: string;
+  slotStart: string | null;
+  slotEnd: string | null;
+  area: string | null;
+  district: string | null;
+  state: string | null;
+  sensitive: boolean;
+  sathiName: string | null;
+  offers: number;
+  totalCount?: number;
+};
+
+export type TeamVisitOffer = {
+  id: string;
+  name: string;
+  phone: string;
+  district: string | null;
+  km: number | null;
+  openCases: number;
+};
+
+export type TeamVisitDetail = Omit<TeamVisitRow, "offers"> & {
+  caseRef: string | null;
+  address: string | null;
+  familyName: string;
+  familyPhone: string;
+  sathiId: string | null;
+  sathiPhone: string | null;
+  distanceKm: number | null;
+  arrivedDistanceM: number | null;
+  holdReason: string | null;
+  note: string | null;
+  missed: boolean;
+  offers: TeamVisitOffer[];
+};

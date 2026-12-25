@@ -69,6 +69,10 @@ export function errorText(t: Messages, error: unknown): string {
     case "closed":
     case "case_closed":
       return t.errors.caseClosed;
+    case "visit_started":
+      return t.errors.visitStarted;
+    case "visit_expired":
+      return t.errors.visitExpired;
     case "visit_taken":
       return t.errors.visitTaken;
     case "visit_far":

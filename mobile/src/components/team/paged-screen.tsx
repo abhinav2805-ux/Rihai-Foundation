@@ -33,15 +33,16 @@ export function TeamPagedScreen<T extends { id: string }>({
   renderItem,
 }: {
   title: string;
-  emptyIcon: "folder" | "users" | "inbox" | "heart" | "message-circle";
+  emptyIcon: "folder" | "users" | "inbox" | "heart" | "message-circle" | "home";
   tabbed?: boolean;
   header?: ReactNode;
   top?: ReactNode;
   search?: string;
   onSearch?: (value: string) => void;
-  activeCount: number;
-  onClear: () => void;
-  filters: ReactNode;
+  activeCount?: number;
+  onClear?: () => void;
+  /** Left out when `top` already holds every choice. */
+  filters?: ReactNode;
   list: Paged<T>;
   renderItem: (item: T) => ReactElement;
 }) {
@@ -62,9 +63,11 @@ export function TeamPagedScreen<T extends { id: string }>({
   return (
     <Screen tabbed={tabbed} header={header} wide list>
       {top ? <View className="mb-4">{top}</View> : null}
-      <TeamListFilters search={search} onSearch={onSearch} activeCount={activeCount} onClear={onClear}>
-        {filters}
-      </TeamListFilters>
+      {filters && onClear ? (
+        <TeamListFilters search={search} onSearch={onSearch} activeCount={activeCount ?? 0} onClear={onClear}>
+          {filters}
+        </TeamListFilters>
+      ) : null}
       <ListState
         isLoading={list.isLoading && list.items.length === 0}
         error={list.error && list.items.length === 0 ? errorText(t, list.error) : null}

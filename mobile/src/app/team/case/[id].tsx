@@ -6,6 +6,7 @@ import { TeamAllotment } from "@/components/team/allotment";
 import { CaseClose } from "@/components/team/case-close";
 import { CaseDocuments, CaseUpdates } from "@/components/team/case-actions";
 import { CaseFacts } from "@/components/team/case-facts";
+import { CaseVisitLink } from "@/components/team/case-visit-link";
 import { CaseReview } from "@/components/team/case-review";
 import { CaseCourtSave, CaseNoteSave, CaseSummarySave } from "@/components/team/case-saves";
 import { CaseStatusSave } from "@/components/team/case-status";
@@ -77,6 +78,7 @@ export default function TeamCaseDetail() {
         {info && data ? (
           <>
             <CaseFacts info={info} />
+            <CaseVisitLink caseId={info.id} />
             <CaseCourtSave
               id={info.id}
               courtName={courtName}

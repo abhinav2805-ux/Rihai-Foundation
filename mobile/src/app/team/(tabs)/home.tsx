@@ -70,6 +70,7 @@ export default function TeamHome() {
 
   const totals = stats?.totals;
   const attention = [
+    { key: "visits", label: t.teamVisit.toConfirm, value: count(totals?.visitsToConfirm), href: "/team/visits?view=waiting" },
     { key: "approvals", label: t.team.approvalsWaiting, value: count(totals?.pendingApprovals), href: "/team/members?approval=pending" },
     { key: "new", label: t.team.newMatters, value: count(totals?.newCases), href: "/team/cases?status=New" },
     { key: "sathi", label: t.team.mattersWithoutSathi, value: count(totals?.casesWithoutSathi), href: "/team/cases?missing=volunteer" },

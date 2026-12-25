@@ -2,14 +2,15 @@ import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { confirmAction } from "@/components/team/confirm";
+import { MemberPicker } from "@/components/team/member-picker";
 import { AppText } from "@/components/ui/app-text";
-import { Button, TextButton } from "@/components/ui/button";
-import { ListRow, Notice, SectionLabel } from "@/components/ui/display";
+import { TextButton } from "@/components/ui/button";
+import { Notice, SectionLabel } from "@/components/ui/display";
 import { CheckboxRow } from "@/components/ui/selection";
 import { useSubmit } from "@/hooks/use-submit";
 import { errorText, useT } from "@/i18n";
-import { assignTeamCase, listTeamMembers } from "@/services/team";
-import type { TeamCaseDetail, TeamHolder, TeamMemberRow } from "@/types/team";
+import { assignTeamCase } from "@/services/team";
+import type { TeamCaseDetail, TeamHolder } from "@/types/team";
 
 type Role = "volunteer" | "trainee" | "advocate";
 
@@ -104,9 +105,6 @@ function RoleBlock({
   const t = useT();
   const { run, busy } = useSubmit();
   const [open, setOpen] = useState(false);
-  const [scope, setScope] = useState<"district" | "state" | "all">("district");
-  const [members, setMembers] = useState<TeamMemberRow[]>([]);
-  const [loading, setLoading] = useState(false);
   const [share, setShare] = useState(defaultShare(role, sensitive));
   const closed = data.caseInfo.status === "Closed" || data.caseInfo.status === "Declined";
   const needsSummary = role === "trainee" && !data.caseInfo.traineeSummary?.trim();
@@ -114,22 +112,6 @@ function RoleBlock({
   useEffect(() => {
     setShare(defaultShare(role, sensitive));
   }, [role, sensitive]);
-
-  useEffect(() => {
-    if (!open) return;
-    setLoading(true);
-    listTeamMembers({
-      role,
-      approval: "approved",
-      sort: "fewest_cases",
-      limit: 50,
-      state: scope === "all" ? undefined : data.caseInfo.state,
-      district: scope === "district" ? data.caseInfo.district : undefined,
-    })
-      .then(setMembers)
-      .catch(onError)
-      .finally(() => setLoading(false));
-  }, [data.caseInfo.district, data.caseInfo.state, onError, open, role, scope]);
 
   function send(body: Record<string, unknown>, title: string, message: string) {
     run(async () => {
@@ -171,10 +153,7 @@ function RoleBlock({
         <View className="mt-2 flex-row gap-3">
           <TextButton
             label={t.team.changeHolder}
-            onPress={() => {
-              setScope("district");
-              setOpen(!open);
-            }}
+            onPress={() => setOpen(!open)}
           />
           {holder ? (
             <TextButton
@@ -192,33 +171,19 @@ function RoleBlock({
               {sensitive ? <Notice icon="alert-circle" text={t.team.sensitiveShare} /> : null}
             </>
           ) : null}
-          {loading ? <AppText size="caption">{t.common.loading}</AppText> : null}
-          {!loading && !members.length ? (
-            <AppText size="small" tone="muted">
-              {t.team.noMembers}
-            </AppText>
-          ) : null}
-          {members.map((member) => (
-            <ListRow
-              key={member.id}
-              icon="user"
-              title={member.name}
-              subtitle={`${member.district ?? ""} · ${t.team.openCount(Number(member.activeCases))}`}
-              onPress={() =>
-                send(
-                  { [idKey]: member.id, ...(role === "trainee" ? {} : { shareContact: share }) },
-                  t.team.pickMember,
-                  t.team.confirmAllot
-                )
-              }
-            />
-          ))}
-          {scope === "district" ? (
-            <Button label={t.team.widenState} variant="inverse" onPress={() => setScope("state")} />
-          ) : null}
-          {scope === "state" ? (
-            <Button label={t.team.widenAll} variant="inverse" className="mt-2" onPress={() => setScope("all")} />
-          ) : null}
+          <MemberPicker
+            role={role}
+            state={data.caseInfo.state}
+            district={data.caseInfo.district}
+            onError={onError}
+            onPick={(member) =>
+              send(
+                { [idKey]: member.id, ...(role === "trainee" ? {} : { shareContact: share }) },
+                t.team.pickMember,
+                t.team.confirmAllot
+              )
+            }
+          />
           {busy ? <AppText size="caption">{t.common.loading}</AppText> : null}
         </View>
       ) : null}
