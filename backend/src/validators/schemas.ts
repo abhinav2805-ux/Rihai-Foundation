@@ -167,6 +167,7 @@ export const newUpdate = z.object({
   visibleToFamily: flag,
 });
 
+export const memberAgreement = z.object({ agree: z.literal(true, "Please accept the agreement") });
 export const idDocument = z.object({ agree: flag, enrollment: optionalText(40) });
 export const assignmentResponse = z.object({ status: z.enum(["accepted", "declined"]) });
 export const caseReview = z.object({ summary: text(5000) });

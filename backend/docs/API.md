@@ -926,6 +926,11 @@ Fields: `summary` (no names or phone numbers). A file needs private storage
 
 Returns: `{id, status}`
 
+### Accept the Seva Sathi agreement
+`POST /api/member/agreement` · login: Seva Sathi · success 200
+
+JSON: `{agree: true}`. Returns `{agreed: true}`. For a Seva Sathi who came from the old app without it: `user.agreed` in `/auth/me` is false until then, and the team cannot approve them.
+
 ### Upload or replace my ID
 `POST /api/member/id-document` · login: Seva Sathi · success 201
 

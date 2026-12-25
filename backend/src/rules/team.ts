@@ -17,6 +17,19 @@ export function needsAgreement(role: string) {
   return role === "volunteer";
 }
 
+/** The old Sheet keeps times as "25/12/2026 14:05:09", in India. Anything else is not a time we can trust. */
+export function sheetTime(text: string | undefined) {
+  const found = text?.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+  if (!found) return null;
+  const [, day, month, year, hour = "0", minute = "0", second = "0"] = found;
+  const two = (value: string) => value.padStart(2, "0");
+  const date = `${year}-${two(month!)}-${two(day!)}`;
+  const at = new Date(`${date}T${two(hour)}:${two(minute)}:${two(second)}+05:30`);
+  if (Number.isNaN(at.getTime())) return null;
+  // 31/02 must not quietly become 3 March.
+  return new Date(at.getTime() + 5.5 * 3_600_000).toISOString().startsWith(date) ? at : null;
+}
+
 /** An ID may be marked correct only after an image has loaded or a PDF has been opened. */
 export function idFileSeen(fileType: string | null | undefined, imageLoaded: boolean, pdfOpened: boolean) {
   if (!fileType) return false;

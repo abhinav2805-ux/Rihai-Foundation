@@ -4,6 +4,17 @@ import { removeFiles, saveFileRow, uploadFiles } from "./storage.service";
 import { getUser } from "./user.service";
 import type { Auth } from "./session.service";
 
+/** A Seva Sathi who came from the old app, or was added by the team, accepts the agreement themselves. */
+export async function acceptAgreement(auth: Auth) {
+  if (auth.role !== "volunteer") throw forbidden("Only a Seva Sathi accepts this agreement");
+  await transaction(auth.accountId, (db) =>
+    db.query("insert into consents (account_id, kind, version) values ($1, 'volunteer_agreement', '1.0') on conflict do nothing", [
+      auth.accountId,
+    ])
+  );
+  return { agreed: true };
+}
+
 /** Advocate or Seva Sathi adds or replaces the ID card photo from their home screen. */
 export async function uploadIdDocument(auth: Auth, file: Express.Multer.File | undefined, input: { agree?: boolean; enrollment?: string }) {
   if (auth.role !== "advocate" && auth.role !== "volunteer") throw forbidden("Only advocates and Seva Sathis upload an ID card");

@@ -10,6 +10,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { env } from "../config/env";
 import { one, transaction } from "../config/db";
+import { sheetTime } from "../rules/team";
 import { userToken } from "./drive.service";
 import { findAccounts, type Role } from "./user.service";
 
@@ -216,6 +217,14 @@ export async function importFromSheet(role: Role, phone: string): Promise<boolea
            on conflict do nothing`,
           [id, extra?.Occupation || null, extra?.Hours || null, (extra?.Skills ?? "").split(",").map((s) => s.trim()).filter(Boolean)]
         );
+        // Without a time in the Sheet, the Seva Sathi is asked to agree in the app.
+        const agreedAt = sheetTime(extra?.AgreedAt);
+        if (agreedAt) {
+          await db.query(
+            "insert into consents (account_id, kind, version, agreed_at) values ($1, 'volunteer_agreement', '1.0', $2) on conflict do nothing",
+            [id, agreedAt]
+          );
+        }
       } else if (role === "advocate") {
         await db.query("insert into advocate_profiles (account_id) values ($1) on conflict do nothing", [id]);
       } else if (role === "trainee") {

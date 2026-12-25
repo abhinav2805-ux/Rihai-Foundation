@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { documentKindsFor, familyStatusMessage, idFileSeen, needsAgreement, paymentStepAllowed, summaryHasPhone } from "./team";
+import { documentKindsFor, familyStatusMessage, idFileSeen, needsAgreement, paymentStepAllowed, sheetTime, summaryHasPhone } from "./team";
 
 describe("team rules", () => {
   it("asks each role for the right document", () => {
@@ -59,5 +59,14 @@ describe("team rules", () => {
     const message = familyStatusMessage("UP-MTH-26-0001", "Advocate assigned");
     assert.equal(message.includes("Advocate assigned"), false);
     assert.equal(message.includes("shared for discussion"), true);
+  });
+
+  it("reads a time from the old Sheet, and nothing else", () => {
+    assert.equal(sheetTime("25/12/2026 14:05:09")?.toISOString(), "2026-12-25T08:35:09.000Z");
+    assert.equal(sheetTime("5/1/2026")?.toISOString(), "2026-01-04T18:30:00.000Z");
+    assert.equal(sheetTime("31/02/2026"), null);
+    assert.equal(sheetTime("true"), null);
+    assert.equal(sheetTime(""), null);
+    assert.equal(sheetTime(undefined), null);
   });
 });

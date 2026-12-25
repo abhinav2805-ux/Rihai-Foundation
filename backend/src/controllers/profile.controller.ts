@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import * as schema from "../validators/schemas";
 import * as profile from "../services/profile.service";
-import { uploadIdDocument } from "../services/member.service";
+import { acceptAgreement, uploadIdDocument } from "../services/member.service";
 import { listMemberCases } from "../services/case.service";
 import { session } from "../middleware/auth";
 import { notFoundError } from "../utils/errors";
@@ -39,4 +39,9 @@ export async function idDocument(req: Request, res: Response) {
 
 export async function memberCases(req: Request, res: Response) {
   res.json(await listMemberCases(session(req)));
+}
+
+export async function agreement(req: Request, res: Response) {
+  schema.memberAgreement.parse(req.body);
+  res.json(await acceptAgreement(session(req)));
 }

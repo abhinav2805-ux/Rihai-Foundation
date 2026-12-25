@@ -3374,6 +3374,17 @@
      }
     },
     {
+     "name": "Accept the Seva Sathi agreement",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/member/agreement", "host": ["{{baseUrl}}"], "path": ["member", "agreement"] },
+      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "description": "`user.agreed` in /auth/me is false until then.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
+      "body": { "mode": "raw", "raw": "{\n  \"agree\": true\n}" }
+     }
+    },
+    {
      "name": "Upload or replace my ID",
      "request": {
       "method": "POST",

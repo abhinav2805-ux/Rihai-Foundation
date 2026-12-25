@@ -14,7 +14,8 @@ export async function getUser(accountId: string) {
             p.id as person_id, p.full_name, p.phone, coalesce(d.name, p.district_other) as district, s.name as state,
             exists (select 1 from accounts x where x.person_id = p.id and x.role = 'staff' and x.approval = 'approved' and x.deleted_at is null) as admin,
             exists (select 1 from id_documents i where i.account_id = a.id and i.status <> 'rejected'
-                    and i.kind in ('bar_council_id','aadhaar','driving_licence','photo_id','college_id')) as has_id
+                    and i.kind in ('bar_council_id','aadhaar','driving_licence','photo_id','college_id')) as has_id,
+            (a.role <> 'volunteer' or exists (select 1 from consents k where k.account_id = a.id and k.kind = 'volunteer_agreement')) as agreed
      from accounts a join people p on p.id = a.person_id
      left join districts d on d.id = p.district_id
      left join states s on s.code = coalesce(d.state_code, p.state_code)
@@ -49,6 +50,8 @@ export async function getUser(accountId: string) {
     verified: row.phone_verified_at !== null,
     admin: row.admin,
     hasId: row.has_id,
+    /** False when a Seva Sathi still has to accept the agreement. */
+    agreed: row.agreed,
     card,
   };
 }
