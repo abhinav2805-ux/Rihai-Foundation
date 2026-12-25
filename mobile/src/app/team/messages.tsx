@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, FlatList, Linking, Platform, RefreshControl, View } from "react-native";
 
@@ -17,7 +18,12 @@ const STATUSES = ["queued", "sent", "failed"] as const;
 
 export default function TeamMessages() {
   const t = useT();
-  const [status, setStatus] = useState<(typeof STATUSES)[number]>("queued");
+  const params = useLocalSearchParams<{ status?: string }>();
+  const start = STATUSES.includes(params.status as (typeof STATUSES)[number]) ? (params.status as (typeof STATUSES)[number]) : "queued";
+  const [status, setStatus] = useState<(typeof STATUSES)[number]>(start);
+  useEffect(() => {
+    if (STATUSES.includes(params.status as (typeof STATUSES)[number])) setStatus(params.status as (typeof STATUSES)[number]);
+  }, [params.status]);
   const load = useCallback((page: number, limit: number) => listTeamOutbox({ page, limit, status }), [status]);
   const list = usePagedList(load, status);
   const waiting = useRef<string | null>(null);

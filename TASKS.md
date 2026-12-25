@@ -42,11 +42,11 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 
 ## 4. Team panel and alerts
 
-- [ ] Alert the team for every new matter
-- [ ] Leads and matters by district, with allotment by case ID
-- [ ] ID checks and approvals
-- [ ] WhatsApp queue and donations
-- [ ] Counts of matters, advocates, volunteers and trainees
+- [~] Alert the team for every new matter
+- [~] Leads and matters by district, with allotment by case ID
+- [~] ID checks and approvals
+- [~] WhatsApp queue and donations
+- [~] Counts of matters, advocates, volunteers and trainees
 
 ## 5. Screens for each role
 

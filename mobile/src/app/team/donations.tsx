@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import { FlatList, RefreshControl, View } from "react-native";
 
 import { confirmAction } from "@/components/team/confirm";
@@ -18,7 +19,11 @@ const STATUSES = ["pending", "verified", "failed", "refunded"];
 
 export default function TeamDonations() {
   const t = useT();
-  const [status, setStatus] = useState("pending");
+  const params = useLocalSearchParams<{ status?: string }>();
+  const [status, setStatus] = useState(params.status ?? "pending");
+  useEffect(() => {
+    if (params.status) setStatus(params.status);
+  }, [params.status]);
   const load = useCallback((page: number, limit: number) => listTeamPayments({ page, limit, status: status || undefined }), [status]);
   const list = usePagedList(load, status);
 
