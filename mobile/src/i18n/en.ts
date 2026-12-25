@@ -38,6 +38,7 @@ export const en = {
     pinExists: "A PIN is already set for this account.",
     signInAgain: "Please sign in again.",
     alreadyRegistered: "This mobile number or enrolment number is already registered. Please log in.",
+    otherRole: "This mobile number is already registered in another role. One number can have only one role. Use another number.",
     checkDetails: "Please check your details and try again.",
     generic: "Something went wrong. Please try again.",
     database: "The server cannot reach the database. Please try again.",
