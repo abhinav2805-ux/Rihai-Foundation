@@ -29,6 +29,12 @@ describe("team rules", () => {
     assert.equal(summaryHasPhone("Hearing on 25-12-2026"), false);
     assert.equal(summaryHasPhone("25-12-2026"), false);
     assert.equal(summaryHasPhone("Hearing on 25.12.2026"), false);
+    assert.equal(summaryHasPhone("धारा 87 9876543210"), true);
+    assert.equal(summaryHasPhone("BNS 318 9876543210"), true);
+    assert.equal(summaryHasPhone("९८७६५४३२१०"), true);
+    assert.equal(summaryHasPhone("25-12-2026 9876543210"), true);
+    assert.equal(summaryHasPhone("7-12-2026 101"), false);
+    assert.equal(summaryHasPhone("धारा 85, 86, 115, 316, 318, 351 BNS"), false);
   });
 
   it("allows only the payment steps the team may take", () => {
