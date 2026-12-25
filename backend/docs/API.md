@@ -11,7 +11,7 @@
 | Value in `.env` | Where to get it | Without it |
 | --- | --- | --- |
 | `DATABASE_URL` | Neon console → project `rihai-app` → choose the branch (`test` first) → Connect → copy the connection string | The server does not start |
-| `SMS_PROVIDER` | `messagecentral` or `2factor` | `2factor` is used |
+| `SMS_PROVIDER` | `messagecentral` or `2factor` | `messagecentral` is used |
 | `MESSAGECENTRAL_CUSTOMER_ID` | Message Central console home page | No OTP with `messagecentral` |
 | `MESSAGECENTRAL_AUTH_TOKEN` | Message Central console. It can expire | Set the password instead |
 | `MESSAGECENTRAL_PASSWORD`, `MESSAGECENTRAL_EMAIL` | The Message Central account. The server then renews the token by itself | An expired token stops OTP until you paste a new one |

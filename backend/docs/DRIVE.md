@@ -41,4 +41,4 @@ A sign-up or new PIN in the new app is written to the Sheet, and a member who si
 is copied over at their first sign-in. PINs are stored only as hashes. A PIN changed in the old app
 after that copy is not picked up: use **Forgot PIN** in the new app. Cases are not shared yet.
 This writes to whichever Sheet `SHEET_ID` names, including the live one.
-Until the 2Factor key is set, a PIN already in the Sheet is never changed; new members are still added.
+Until OTP is set up, a PIN already in the Sheet is never changed; new members are still added.

@@ -19,7 +19,7 @@ const schema = z.object({
   SESSION_DAYS: number(90),
   RATE_LIMIT_FACTOR: number(1),
 
-  SMS_PROVIDER: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["2factor", "messagecentral"]).default("2factor")),
+  SMS_PROVIDER: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["messagecentral", "2factor"]).default("messagecentral")),
   MESSAGECENTRAL_CUSTOMER_ID: optional,
   MESSAGECENTRAL_AUTH_TOKEN: optional,
   MESSAGECENTRAL_PASSWORD: optional,

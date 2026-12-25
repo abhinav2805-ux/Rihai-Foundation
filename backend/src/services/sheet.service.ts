@@ -3,7 +3,7 @@
  * - A sign-up or new PIN here is also written to the Sheet, so the old app accepts it.
  * - A member who signed up in the old app is copied here the first time they sign in.
  * PINs are never stored as typed. The Sheet keeps the old app's format: base64(SHA-256("salt:pin")).
- * Without real SMS codes (no 2Factor key) a PIN already in the Sheet is never changed: otherwise anyone
+ * Without real SMS codes (no OTP provider set up) a PIN already in the Sheet is never changed: otherwise anyone
  * who can reach a development server could take over a live account.
  * Turned on by SHEET_ID; a failure is logged and never stops a sign-up or sign-in.
  */
