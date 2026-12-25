@@ -19,9 +19,15 @@ describe("team rules", () => {
     assert.equal(summaryHasPhone("Call 98765.43210 after 5"), true);
     assert.equal(summaryHasPhone("Call 91 9876543210 after 5"), true);
     assert.equal(summaryHasPhone("Call 09876543210 after 5"), true);
+    assert.equal(summaryHasPhone("+91 98765 43210"), true);
+    assert.equal(summaryHasPhone("98765-43210"), true);
+    assert.equal(summaryHasPhone("98765.43210"), true);
+    assert.equal(summaryHasPhone("09876543210"), true);
     assert.equal(summaryHasPhone("Case UP-MTH-26-0001 has no phone"), false);
     assert.equal(summaryHasPhone("FIR 123/2026 is listed"), false);
+    assert.equal(summaryHasPhone("FIR 123/2026"), false);
     assert.equal(summaryHasPhone("Hearing on 25-12-2026"), false);
+    assert.equal(summaryHasPhone("25-12-2026"), false);
     assert.equal(summaryHasPhone("Hearing on 25.12.2026"), false);
   });
 
