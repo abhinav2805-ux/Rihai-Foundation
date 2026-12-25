@@ -50,6 +50,31 @@ export type TeamMemberRow = {
   totalCount?: number;
 };
 
+export type TeamMemberDetail = {
+  user: {
+    id: string;
+    role: string;
+    name: string;
+    phone: string;
+    state: string | null;
+    district: string | null;
+    approval: string;
+    teamNote: string | null;
+    createdAt: string;
+  };
+  profile: Record<string, unknown> | null;
+  documents: {
+    id: string;
+    kind: string;
+    status: string;
+    fileId: string | null;
+    fileName: string | null;
+    fileType: string | null;
+  }[];
+  consents: { kind: string; version: string; agreedAt: string }[];
+  openCases: { id: string; caseId: string; district: string; state: string; status: string }[];
+};
+
 export type TeamLeadRow = {
   id: string;
   name: string | null;
