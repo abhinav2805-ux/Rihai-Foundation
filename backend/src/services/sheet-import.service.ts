@@ -219,6 +219,9 @@ async function copyUpdates(db: Db, caseId: string, updates: Row[]) {
   return added;
 }
 
+/** Rows written before the case numbers changed still carry the old number. */
+const belongsTo = (row: Row, old: Row) => !!row.CaseId && (row.CaseId === old.CaseId || row.CaseId === old.OldCaseId);
+
 type CaseTabs = { updates: Row[]; places: Row[] };
 
 async function copyCasesOf(
@@ -233,8 +236,8 @@ async function copyCasesOf(
   await db.query("select pg_advisory_xact_lock(hashtext($1))", [`sheet-cases:${phone}`]);
   for (const old of cases) {
     await each(old, async () => {
-      const { id, how } = await copyCase(db, phone, old, tabs.places.find((p) => p.CaseId === old.CaseId));
-      const added = await copyUpdates(db, id, tabs.updates.filter((u) => u.CaseId === old.CaseId));
+      const { id, how } = await copyCase(db, phone, old, tabs.places.find((p) => belongsTo(p, old)));
+      const added = await copyUpdates(db, id, tabs.updates.filter((u) => belongsTo(u, old)));
       if (report) {
         report.cases[how]++;
         report.updates += added;
