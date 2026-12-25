@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { View } from "react-native";
 import MapView, { type Region } from "react-native-maps";
 
+import { MapMarker } from "@/components/map-marker";
 import { AppText } from "@/components/ui/app-text";
 import { useT } from "@/i18n";
 
@@ -51,9 +52,7 @@ export function VisitMap({
           onMoved(next);
         }}
       />
-      <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
-        <View className="h-4 w-4 rounded-full bg-ink" />
-      </View>
+      <MapMarker />
       <AppText size="caption" tone="muted" className="absolute bottom-2 left-2 right-2 text-center">
         {t.family.visitPinHint}
       </AppText>

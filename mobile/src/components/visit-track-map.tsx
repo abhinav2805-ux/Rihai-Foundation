@@ -1,6 +1,8 @@
 import { View } from "react-native";
 import MapView, { Marker } from "react-native-maps";
 
+import { colors } from "@/theme/colors";
+
 export function VisitTrackMap({
   home,
   sathi,
@@ -19,8 +21,8 @@ export function VisitTrackMap({
           longitudeDelta: 0.05,
         }}
       >
-        <Marker coordinate={{ latitude: home.lat, longitude: home.lng }} />
-        {sathi ? <Marker coordinate={{ latitude: sathi.lat, longitude: sathi.lng }} pinColor="#1d4ed8" /> : null}
+        <Marker coordinate={{ latitude: home.lat, longitude: home.lng }} pinColor={colors.homePin} />
+        {sathi ? <Marker coordinate={{ latitude: sathi.lat, longitude: sathi.lng }} pinColor={colors.sathiPin} /> : null}
       </MapView>
     </View>
   );

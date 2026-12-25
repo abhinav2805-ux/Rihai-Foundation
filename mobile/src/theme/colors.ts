@@ -8,4 +8,7 @@ export const colors = {
   line: "#E5E5E5",
   disabled: "#D4D4D4",
   danger: "#BA1A1A",
+  /** On the map: the house, and the Seva Sathi coming to it. */
+  homePin: "#D93025",
+  sathiPin: "#1D4ED8",
 } as const;
