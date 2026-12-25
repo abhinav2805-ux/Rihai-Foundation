@@ -66,8 +66,13 @@ export function errorText(t: Messages, error: unknown): string {
       return t.errors.summaryRequired;
     case "summary_private":
       return t.errors.summaryPrivate;
+    case "closed":
     case "case_closed":
       return t.errors.caseClosed;
+    case "visit_open":
+      return t.errors.visitOpen;
+    case "visit_locked":
+      return t.errors.visitLocked;
     case "bad_state":
       return t.errors.badState;
     case "not_approved":

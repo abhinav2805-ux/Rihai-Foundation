@@ -50,6 +50,8 @@ export const en = {
     agreementRequired: "The Seva Sathi agreement is needed before approval.",
     summaryRequired: "Write the intern summary before allotting an intern.",
     summaryPrivate: "Remove phone numbers from the intern summary.",
+    visitOpen: "This matter already has a visit.",
+    visitLocked: "The visit has started, so it cannot be cancelled now.",
     caseClosed: "This case is closed.",
     badState: "That change is not allowed now.",
     notApproved: "That person is not an approved member of this role.",

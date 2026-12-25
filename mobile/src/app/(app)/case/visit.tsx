@@ -9,6 +9,8 @@ import { useRemoteList } from "@/hooks/use-remote-list";
 import { useT } from "@/i18n";
 import { getCaseVisit, listVisitSlots } from "@/services/visits";
 
+const CHECK_EVERY_MS = 30_000;
+
 export default function CaseVisitScreen() {
   const t = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -24,12 +26,12 @@ export default function CaseVisitScreen() {
   }, []);
 
   useEffect(() => {
-    if (visit?.status !== "On the way") return;
+    if (!visit || visit.askAgain || visit.status === "Done") return;
     const timer = setInterval(() => {
       if (AppState.currentState === "active") void reload();
-    }, everyMs);
+    }, visit.status === "On the way" ? everyMs : CHECK_EVERY_MS);
     return () => clearInterval(timer);
-  }, [visit?.status, everyMs, reload]);
+  }, [visit?.status, visit?.askAgain, everyMs, reload]);
 
   return (
     <Screen header={<BackHeader />}>

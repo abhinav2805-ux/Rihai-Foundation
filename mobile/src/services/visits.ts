@@ -10,6 +10,8 @@ export type VisitStep = { key: string; at: string | null; done: boolean };
 export type CaseVisit = {
   id: string;
   status: string;
+  /** The visit was cancelled, or its time passed with nobody chosen. */
+  askAgain: boolean;
   slotStart: string | null;
   slotEnd: string | null;
   house: string | null;
