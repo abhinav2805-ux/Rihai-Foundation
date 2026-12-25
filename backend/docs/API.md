@@ -30,7 +30,7 @@ Check the setup: `GET /api/health/ready` shows true/false for database, OTP, fil
 ## Testing in Postman
 
 1. Import `docs/rihai-backend.postman_collection.json`.
-2. Open the collection → Variables, and fill in real mobile numbers you control, names, a `pin` (4-6 digits, see PIN rules below), a `staffPin` (6 digits), a `utr` and a future `hearingDate` (YYYY-MM-DD). Each role needs its number only once; one number can hold several roles.
+2. Open the collection → Variables, and fill in real mobile numbers you control, names, a `pin` (4-6 digits, see PIN rules below), a `staffPin` (6 digits), a `utr` and a future `hearingDate` (YYYY-MM-DD). Each role needs its own number: one number holds one role.
 3. Run the requests top to bottom. **Real SMS messages are sent** and cost 2Factor credit. After each "Send OTP", type the code into the `otp` variable.
 4. Tokens, case numbers and ids are saved into the variables for you.
 5. Test against the Neon `test` branch, so test entries never reach real records or the website counters.

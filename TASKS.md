@@ -86,4 +86,4 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 - [ ] Retry and offline view for weak networks
 - [ ] Test server without real people's records
 - [ ] Server on HTTPS, Android package name, release build
-- [ ] Deployment day, only when the owner says: run migrations, import the Sheet again, switch
+- [ ] Deployment day, only when the owner says: run migrations, `npm run import:sheet` (see `backend/docs/DRIVE.md`), switch

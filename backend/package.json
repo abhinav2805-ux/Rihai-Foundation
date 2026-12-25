@@ -12,6 +12,7 @@
     "test": "tsx --test src/rules/team.test.ts src/rules/visit.test.ts",
     "migrate": "tsx src/scripts/migrate.ts",
     "make-admin": "tsx src/scripts/make-admin.ts",
+    "import:sheet": "tsx src/scripts/import-sheet.ts",
     "drive:setup": "tsx src/scripts/drive-setup.ts",
     "migrate:prod": "node dist/scripts/migrate.js"
   },

@@ -39,6 +39,26 @@ While both apps are in use, the backend can share members with the old Google Sh
 
 A sign-up or new PIN in the new app is written to the Sheet, and a member who signed up in the old app
 is copied over at their first sign-in. PINs are stored only as hashes. A PIN changed in the old app
-after that copy is not picked up: use **Forgot PIN** in the new app. Cases are not shared yet.
+after that copy is not picked up: use **Forgot PIN** in the new app.
+Their matters are copied each time a family signs in. This goes one way: a matter registered in the new app
+is not added to the Sheet.
 This writes to whichever Sheet `SHEET_ID` names, including the live one.
 Until OTP is set up, a PIN already in the Sheet is never changed; new members are still added.
+
+## Bringing everyone over from the old app
+
+```
+npm run import:sheet              shows what would be copied, saves nothing
+npm run import:sheet -- --save    copies it
+```
+
+- It uses the database in `DATABASE_URL` and prints its host first. Check it before saving.
+- It can run again and again. Only what is missing is added; nothing already in the new app is changed,
+  and the Sheet is only read.
+- Members keep their mobile number, PIN, approval, ID photo and sign-up date. Matters keep their number, date,
+  status, updates and the link to their papers.
+- If the new app has already given a matter's number to another matter, it gets a new number and the old one
+  is kept in `old_case_code`.
+- People who already had several roles keep them. A second role taken in the old app from 26 December 2026 is not copied.
+- The report has counts and row codes only. Rows left out are listed with the reason.
+- Papers of old matters open only when `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY` are set.
