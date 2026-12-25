@@ -8,6 +8,7 @@ const STATUS_CHANGES: Record<VisitActor, Partial<Record<VisitStatus, readonly Vi
   family: {
     Open: ["Cancelled"],
     Accepted: ["Cancelled"],
+    "On hold": ["Cancelled"],
   },
   volunteer: {
     Accepted: ["On the way", "Open"],
@@ -85,4 +86,26 @@ export function visitCodeState(expiresAt: Date | null, wrongTries: number, now: 
   if (wrongTries >= VISIT.maxWrongTries) return "locked";
   if (!expiresAt || expiresAt.getTime() <= now.getTime()) return "expired";
   return "valid";
+}
+
+/** Rough box around India, used only to refuse a pin that is clearly elsewhere. */
+export function inIndia(lat: number, lng: number) {
+  return lat >= 6 && lat <= 38 && lng >= 68 && lng <= 98;
+}
+
+export function pinCodeOk(pin: string) {
+  return /^[0-9]{6}$/.test(pin);
+}
+
+export function listOpenSlots(now: Date) {
+  const slots: string[] = [];
+  const start = indiaClock(now).ymd;
+  for (let day = 0; day < VISIT.daysShown; day++) {
+    const ymd = addIndiaDays(start, day);
+    for (let hour = VISIT.firstSlotHour; hour + VISIT.slotHours <= VISIT.lastSlotEndHour; hour++) {
+      const slot = new Date(`${ymd}T${String(hour).padStart(2, "0")}:00:00+05:30`);
+      if (slotAllowed(slot, now)) slots.push(slot.toISOString());
+    }
+  }
+  return slots;
 }

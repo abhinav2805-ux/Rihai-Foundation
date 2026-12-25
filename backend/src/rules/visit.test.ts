@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { distanceKm, roundHalfKm, slotAllowed, visitCodeState, visitStatusChangeAllowed } from "./visit";
+import {
+  distanceKm,
+  inIndia,
+  listOpenSlots,
+  pinCodeOk,
+  roundHalfKm,
+  slotAllowed,
+  visitCodeState,
+  visitStatusChangeAllowed,
+} from "./visit";
 
 /** India is UTC+5:30 all year, so 09:00 IST is 03:30 UTC. */
 function ist(isoLocal: string) {
@@ -28,6 +37,7 @@ describe("visit rules", () => {
     assert.equal(visitStatusChangeAllowed("Open", "Cancelled", "family"), true);
     assert.equal(visitStatusChangeAllowed("Accepted", "Cancelled", "family"), true);
     assert.equal(visitStatusChangeAllowed("On the way", "Cancelled", "family"), false);
+    assert.equal(visitStatusChangeAllowed("On hold", "Cancelled", "family"), true);
     assert.equal(visitStatusChangeAllowed("Accepted", "On the way", "volunteer"), true);
     assert.equal(visitStatusChangeAllowed("On the way", "Arrived", "volunteer"), true);
     assert.equal(visitStatusChangeAllowed("Arrived", "Done", "volunteer"), true);
@@ -54,5 +64,17 @@ describe("visit rules", () => {
     assert.equal(visitCodeState(null, 0, now), "expired");
     assert.equal(visitCodeState(ist("2026-12-25T10:10:00"), 5, now), "locked");
     assert.equal(visitCodeState(ist("2026-12-25T09:00:00"), 5, now), "locked");
+  });
+
+  it("accepts a pin in India and a 6-digit PIN code, and lists only open slots", () => {
+    assert.equal(inIndia(27.5, 77.6), true);
+    assert.equal(inIndia(51.5, -0.1), false);
+    assert.equal(pinCodeOk("281001"), true);
+    assert.equal(pinCodeOk("28100"), false);
+    const now = ist("2026-12-25T10:00:00");
+    const slots = listOpenSlots(now);
+    assert.equal(slots.includes(ist("2026-12-25T13:00:00").toISOString()), true);
+    assert.equal(slots.includes(ist("2026-12-25T12:00:00").toISOString()), false);
+    assert.equal(slots.every((slot) => slotAllowed(new Date(slot), now)), true);
   });
 });

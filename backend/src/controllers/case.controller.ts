@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import * as schema from "../validators/schemas";
 import * as cases from "../services/case.service";
 import * as notifications from "../services/notification.service";
+import { parseVisitField } from "./visit.controller";
 import { session } from "../middleware/auth";
 import { notFoundError } from "../utils/errors";
 
@@ -15,7 +16,8 @@ export async function list(req: Request, res: Response) {
 export async function create(req: Request, res: Response) {
   const body = schema.newCase.parse(req.body);
   const accountId = session(req).accountId!;
-  res.status(201).json(await cases.createCase(accountId, body, filesOf(req), accountId));
+  const visit = parseVisitField(req.body.visit);
+  res.status(201).json(await cases.createCase(accountId, body, filesOf(req), accountId, undefined, visit));
 }
 
 export async function detail(req: Request, res: Response) {

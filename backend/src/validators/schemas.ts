@@ -108,6 +108,17 @@ const caseFields = {
   alternatePhone: z.preprocess(blank, phone.optional()),
   source: z.preprocess(blank, z.string().toLowerCase().regex(/^[a-z0-9_]{1,30}$/).optional()),
 };
+export const visitBody = z.object({
+  lat: z.coerce.number().gte(-90).lte(90),
+  lng: z.coerce.number().gte(-180).lte(180),
+  accuracy: z.preprocess(blank, z.coerce.number().nonnegative().optional()),
+  house: text(120),
+  area: text(120),
+  landmark: optionalText(120),
+  pinCode: z.coerce.string().regex(/^[0-9]{6}$/, "Enter a 6-digit PIN code"),
+  slotStart: z.string().trim().min(1, "Choose a visit time from the list"),
+});
+export const visitCancel = z.object({ reason: text(500) });
 export const newCase = z.object(caseFields);
 export const adminNewCase = z.object({ ...caseFields, name, phone, leadId: z.preprocess(blank, uuid.optional()) });
 export const memberDocument = z.object({ kind: z.enum(["bar_council_id", "aadhaar", "driving_licence", "photo_id", "college_id"]) });

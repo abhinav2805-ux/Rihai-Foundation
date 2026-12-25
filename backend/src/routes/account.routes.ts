@@ -1,6 +1,7 @@
 import { Router } from "express";
 import * as cases from "../controllers/case.controller";
 import * as profile from "../controllers/profile.controller";
+import * as visits from "../controllers/visit.controller";
 import { requireRole, requireSession } from "../middleware/auth";
 import { manyFiles, oneFile } from "../middleware/upload";
 
@@ -16,8 +17,12 @@ router.put("/profile", requireSession, profile.update);
 router.get("/profile/whatsapp", client, profile.getWhatsapp);
 router.put("/profile/whatsapp", client, profile.setWhatsapp);
 
+router.get("/visit-slots", client, visits.slots);
 router.get("/cases", client, cases.list);
 router.post("/cases", client, manyFiles("documents"), cases.create);
+router.post("/cases/:ref/visit", client, visits.create);
+router.get("/cases/:ref/visit", signedIn, visits.detail);
+router.post("/cases/:ref/visit/cancel", client, visits.cancel);
 router.get("/cases/:ref", signedIn, cases.detail);
 router.post("/cases/:ref/documents", signedIn, manyFiles("files"), cases.addDocuments);
 router.post("/cases/:ref/updates", signedIn, manyFiles("files"), cases.addUpdate);
