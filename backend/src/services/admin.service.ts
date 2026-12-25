@@ -220,9 +220,12 @@ export async function staffCaseDetail(auth: Auth, ref: string) {
     court_level: string | null;
     close_reason: string | null;
     is_test: boolean;
+    is_sensitive: boolean;
   }>(
-    `select relation, in_custody, jail_name, guardian_name, alt_phone, court_level, close_reason, is_test
-     from cases where id = $1`,
+    `select c.relation, c.in_custody, c.jail_name, c.guardian_name, c.alt_phone, c.court_level, c.close_reason, c.is_test,
+            t.is_sensitive
+     from cases c join case_types t on t.code = c.case_type
+     where c.id = $1`,
     [detail.caseInfo.id]
   );
   const holders = await query(
@@ -258,6 +261,7 @@ export async function staffCaseDetail(auth: Auth, ref: string) {
       courtLevel: extra?.court_level ?? null,
       closeReason: extra?.close_reason ?? null,
       isTest: extra?.is_test ?? false,
+      sensitive: extra?.is_sensitive ?? true,
     },
     holders: current,
     pastHolders: past,

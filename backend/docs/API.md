@@ -529,7 +529,7 @@ Returns: Cases with `assigned` and `totalCount`
 ### One case
 `GET /api/admin/cases/{{caseId}}` · login: Staff · success 200
 
-Returns: The staff case detail, plus relation, custody, jail, guardian, alternate phone, court level, close reason, test flag, current holder per role, past holders, and the latest intern review with its file
+Returns: The staff case detail, plus relation, custody, jail, guardian, alternate phone, court level, close reason, test flag, `caseInfo.sensitive` from the matter type, current holder per role, past holders, and the latest intern review with its file
 
 ### Register a case for a family
 `POST /api/admin/cases` · login: Staff · success 201

@@ -78,6 +78,7 @@ export type TeamCaseDetail = {
     courtLevel: string | null;
     closeReason: string | null;
     isTest: boolean;
+    sensitive: boolean;
   };
   updates: { id: string; type: string; note: string | null; time: string; visibleToFamily: boolean }[];
   documents: { id: string; name: string; type: string }[];

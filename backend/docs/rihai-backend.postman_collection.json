@@ -1949,7 +1949,7 @@
        ]
       },
       "header": [],
-      "description": "Returns: staff case detail, holders, past holders, and the latest intern review",
+      "description": "Returns: staff case detail, including caseInfo.sensitive, holders, past holders, and the latest intern review",
       "auth": {
        "type": "bearer",
        "bearer": [

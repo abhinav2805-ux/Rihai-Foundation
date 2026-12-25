@@ -8,14 +8,13 @@ import { ListRow, Notice, SectionLabel } from "@/components/ui/display";
 import { CheckboxRow } from "@/components/ui/selection";
 import { useSubmit } from "@/hooks/use-submit";
 import { errorText, useT } from "@/i18n";
-import { listCaseTypes } from "@/services/cases";
 import { assignTeamCase, listTeamMembers } from "@/services/team";
 import type { TeamCaseDetail, TeamHolder, TeamMemberRow } from "@/types/team";
 
 type Role = "volunteer" | "trainee" | "advocate";
 
 function defaultShare(role: Role, sensitive: boolean) {
-  return role === "volunteer" && !sensitive;
+  return role === "volunteer" && sensitive === false;
 }
 
 export function TeamAllotment({
@@ -28,15 +27,9 @@ export function TeamAllotment({
   onNeedSummary: () => void;
 }) {
   const t = useT();
-  const [sensitive, setSensitive] = useState(false);
+  const sensitive = data.caseInfo.sensitive !== false;
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    listCaseTypes()
-      .then((types) => setSensitive(!!types.find((item) => item.code === data.caseInfo.caseType)?.isSensitive))
-      .catch(() => {});
-  }, [data.caseInfo.caseType]);
 
   const fail = useCallback((cause: unknown) => setError(errorText(t, cause)), [t]);
 
