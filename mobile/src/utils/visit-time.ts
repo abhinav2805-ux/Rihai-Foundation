@@ -26,6 +26,12 @@ export function visitDayLabel(iso: string, language: Language) {
   return `${DAYS[language][at.getUTCDay()]}, ${at.getUTCDate()} ${MONTHS[language][at.getUTCMonth()]}`;
 }
 
+/** How long a visit lasts, from the times the server saved. */
+export function visitHours(visit: { slotStart: string | null; slotEnd: string | null }) {
+  if (!visit.slotStart || !visit.slotEnd) return SLOT_HOURS;
+  return Math.round((new Date(visit.slotEnd).getTime() - new Date(visit.slotStart).getTime()) / 3_600_000);
+}
+
 /** "9 AM to 10 AM" or "सुबह 9 से 10 बजे". Slots start on the hour. */
 export function visitSlotLabel(iso: string, slotHours: number, language: Language) {
   const from = india(iso).getUTCHours();

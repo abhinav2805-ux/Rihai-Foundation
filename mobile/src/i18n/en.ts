@@ -50,6 +50,8 @@ export const en = {
     agreementRequired: "The Seva Sathi agreement is needed before approval.",
     summaryRequired: "Write the intern summary before allotting an intern.",
     summaryPrivate: "Remove phone numbers from the intern summary.",
+    visitTaken: "This visit is no longer waiting for a Seva Sathi.",
+    visitFar: "This visit is too far from you.",
     visitOpen: "This matter already has a visit.",
     visitLocked: "The visit has started, so it cannot be cancelled now.",
     caseClosed: "This case is closed.",
@@ -526,6 +528,24 @@ export const en = {
     reviewSave: "Submit review",
     reviewSaved: "The review was submitted.",
     reviewNeedsStorage: "A review file cannot be uploaded until private file storage is set up.",
+  },
+
+  sathiVisit: {
+    nearbyTitle: "Visits near you",
+    nearbyRow: "Families near you waiting for a visit",
+    within: (km: number) => `Within ${km} km`,
+    km: (km: number) => `About ${km} km away`,
+    noMatterYet: "New matter, not registered yet",
+    canGo: "I can go",
+    waitingTeam: "Waiting for the team to confirm",
+    takeBack: "I cannot go now",
+    emptyTitle: "No visit nearby",
+    empty: "No family is waiting within this distance. Increase the distance or look again later.",
+    whyLocation: "Your location is needed to find visits near you. It is used only while the app is open and is not saved.",
+    denied: "Location permission was refused. Allow it in the settings.",
+    gpsOff: "Location is turned off on the phone. Turn it on and try again.",
+    noSignal: "Your location was not found. Go to an open place and try again.",
+    openSettings: "Open settings",
   },
 
   location: {

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 
 import { HelpContacts } from "@/components/help-contacts";
+import { SathiVisits } from "@/components/sathi/sathi-visits";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorText, ListState, PageIntro } from "@/components/ui/display";
@@ -96,6 +97,7 @@ function SathiHome() {
       <ListState isLoading={loading} error={error} onRetry={load}>
         {account ? (
           <View className="gap-4">
+            {approved ? <SathiVisits /> : null}
             <View>
               <AppText size="caption" tone="muted">
                 {t.details.fullName}

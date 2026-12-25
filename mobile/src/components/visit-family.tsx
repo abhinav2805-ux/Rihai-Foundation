@@ -15,7 +15,7 @@ import { getCase } from "@/services/cases";
 import { cancelVisit, type HomeVisit } from "@/services/visits";
 import { colors } from "@/theme/colors";
 import { visitNow, visitStepLabel } from "@/utils/visit-steps";
-import { SLOT_HOURS, visitDayLabel, visitSlotLabel } from "@/utils/visit-time";
+import { visitDayLabel, visitHours, visitSlotLabel } from "@/utils/visit-time";
 
 function kmBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const toRad = (deg: number) => (deg * Math.PI) / 180;
@@ -35,10 +35,6 @@ export function VisitFamily({ visit, onChanged }: { visit: HomeVisit; onChanged:
   const current = visit.steps.findIndex((step) => !step.done);
   const canCancel = (visit.status === "Open" && !visit.askAgain) || visit.status === "Accepted" || visit.status === "On hold";
   const showCode = visit.status !== "On hold" && !visit.steps.some((step) => step.key === "code" && step.done);
-  const slotHours =
-    visit.slotStart && visit.slotEnd
-      ? Math.round((new Date(visit.slotEnd).getTime() - new Date(visit.slotStart).getTime()) / 3_600_000)
-      : SLOT_HOURS;
   const home = visit.familyLat != null && visit.familyLng != null ? { lat: visit.familyLat, lng: visit.familyLng } : null;
   const ageMin = visit.position ? Math.max(0, Math.round((Date.now() - new Date(visit.position.at).getTime()) / 60000)) : 0;
 
@@ -94,7 +90,7 @@ export function VisitFamily({ visit, onChanged }: { visit: HomeVisit; onChanged:
             icon="clock"
             caption={t.family.visitTime}
             title={visitDayLabel(visit.slotStart, language)}
-            subtitle={visitSlotLabel(visit.slotStart, slotHours, language)}
+            subtitle={visitSlotLabel(visit.slotStart, visitHours(visit), language)}
           />
         ) : null}
         {visit.address ? (
