@@ -6,7 +6,6 @@ import { resolvePlace } from "./location.service";
 import { notify, type NotificationType } from "./notification.service";
 import { MAX_FILES, readFile, removeFiles, saveFileRow, uploadFiles } from "./storage.service";
 import type { Auth } from "./session.service";
-import { insertVisit, OPEN_VISIT, type VisitInput } from "./visit-write.service";
 
 const MAX_DOCUMENTS_PER_CASE = 20;
 
@@ -74,8 +73,7 @@ export async function createCase(
   input: NewCase,
   files: Express.Multer.File[],
   actor: string,
-  leadId?: string,
-  visit?: VisitInput
+  leadId?: string
 ) {
   const type = await one<{ code: string; grp: string }>(
     "select code, grp from case_types where lower(code) = lower($1)",
@@ -100,18 +98,7 @@ export async function createCase(
     );
   const earlier = await duplicate();
   if (earlier) {
-    if (leadId || visit) {
-      await transaction(actor, async (db) => {
-        if (leadId) await linkLead(db, earlier.id, leadId, actor);
-        if (visit) {
-          const open = await db.query("select id from visits where case_id = $1 and status = any($2::text[])", [
-            earlier.id,
-            OPEN_VISIT,
-          ]);
-          if (!open.rowCount) await insertVisit(db, earlier.id, clientAccountId, visit);
-        }
-      });
-    }
+    if (leadId) await transaction(actor, (db) => linkLead(db, earlier.id, leadId, actor));
     return { id: earlier.id, caseId: earlier.case_code };
   }
 
@@ -127,13 +114,6 @@ export async function createCase(
       if (again.rows[0]) {
         await removeFiles(stored);
         if (leadId) await linkLead(db, again.rows[0].id, leadId, actor);
-        if (visit) {
-          const open = await db.query("select id from visits where case_id = $1 and status = any($2::text[])", [
-            again.rows[0].id,
-            OPEN_VISIT,
-          ]);
-          if (!open.rowCount) await insertVisit(db, again.rows[0].id, clientAccountId, visit);
-        }
         return { id: again.rows[0].id, caseId: again.rows[0].case_code };
       }
       const fir = input.firNumber?.trim() || null;
@@ -172,7 +152,6 @@ export async function createCase(
         message: `Your matter is registered. Case number: ${created.case_code}. आपका मामला दर्ज हो गया है।`,
       });
       if (leadId) await linkLead(db, created.id, leadId, actor);
-      if (visit) await insertVisit(db, created.id, clientAccountId, visit);
       return { id: created.id, caseId: created.case_code };
     });
   } catch (error) {

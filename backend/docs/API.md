@@ -227,9 +227,9 @@ Uses `familyToken`. In **Register a matter**, choose your own files in the `docu
 
 Form-data: `caseType`, `personInCustody`, `relation`, `state`, `district`, `policeStation`, `firNumber`, `sections`, `description`, `inCustody`, `documents` (file)
 
-Fields: Required: `caseType`, `personInCustody`, `state`, `district` (from the list), `description`. `policeStation` is required only when the case type group is `criminal`. Optional: `relation`, `firNumber`, `sections`, `courtName`, `courtCaseNo`, `cnrNumber`, `nextDate` (YYYY-MM-DD, today or later), `inCustody` (yes/no/not_sure), `jailName`, `guardianName`, `alternatePhone`, `source`, `documents` (up to 5 JPG/PNG/WEBP/HEIC/PDF, 5 MB each), `visit` (JSON text: `lat`, `lng`, `accuracy`, `house`, `area`, `landmark`, `pinCode`, `slotStart`). Form-data, or JSON when there are no files
+Fields: Required: `caseType`, `personInCustody`, `state`, `district` (from the list), `description`. `policeStation` is required only when the case type group is `criminal`. Optional: `relation`, `firNumber`, `sections`, `courtName`, `courtCaseNo`, `cnrNumber`, `nextDate` (YYYY-MM-DD, today or later), `inCustody` (yes/no/not_sure), `jailName`, `guardianName`, `alternatePhone`, `source`, `documents` (up to 5 JPG/PNG/WEBP/HEIC/PDF, 5 MB each). Form-data, or JSON when there are no files
 
-Returns: `{id, caseId}`. Pressing Submit twice within 2 minutes returns the same case. Matter and visit are saved together.
+Returns: `{id, caseId}`. Pressing Submit twice within 2 minutes returns the same case.
 
 ### My matters
 `GET /api/cases` · login: Family · success 200
@@ -279,6 +279,28 @@ Uses `familyToken`. The team may also call `GET /api/cases/:ref/visit` with `sta
 
 Returns: `{slots, rules}`. `slots` are ISO times that can still be chosen. `rules` are the visit constants.
 
+### Ask for a visit before registering a matter
+`POST /api/visits` · login: Family · success 201
+
+JSON: `lat`, `lng`, `accuracy`, `house`, `area`, `landmark`, `pinCode`, `slotStart`
+
+Returns: `{id}`. 409 `visit_open` if such a visit is already open, `slot_gone` if the time can no longer be chosen. The Seva Sathi helps to register the matter during the visit.
+
+### The open visit with no matter yet
+`GET /api/visits/current` · login: Family · success 200
+
+Returns: `{visit}`, the same fields as "One visit", or `{visit: null}`.
+
+### One visit
+`GET /api/visits/{{visitId}}` · login: Family · success 200
+
+Returns: `{id, caseId, status, askAgain, slotStart, slotEnd, house, area, landmark, pinCode, address, sathiName, holdReason, familyLat, familyLng, steps, position, code}`. `caseId` is null until the matter is registered. `askAgain` is true when the visit was cancelled, or its time passed with nobody chosen. `position` and `code` are null for now. Nobody receives a phone number.
+
+### Cancel a visit
+`POST /api/visits/{{visitId}}/cancel` · login: Family · success 200
+
+JSON: `{reason}`. Allowed until the Seva Sathi is on the way. A registered matter stays registered.
+
 ### Ask for a visit on a matter that already exists
 `POST /api/cases/{{caseId}}/visit` · login: Family · success 201
 
@@ -286,15 +308,10 @@ JSON: `lat`, `lng`, `accuracy`, `house`, `area`, `landmark`, `pinCode`, `slotSta
 
 Returns: `{id}`. 409 `closed` if the matter is closed, `visit_open` if it already has a visit, `slot_gone` if the time can no longer be chosen. A visit whose time passed with nobody chosen is cancelled and replaced.
 
-### One visit
+### The latest visit of a matter
 `GET /api/cases/{{caseId}}/visit` · login: Family or team · success 200
 
-Returns: `{id, status, askAgain, slotStart, slotEnd, house, area, landmark, pinCode, address, sathiName, holdReason, familyLat, familyLng, steps, position, code}`. `askAgain` is true when the visit was cancelled, or its time passed with nobody chosen. `position` and `code` are null for now. Nobody receives a phone number.
-
-### Cancel a visit
-`POST /api/cases/{{caseId}}/visit/cancel` · login: Family · success 200
-
-JSON: `{reason}`. Allowed until the Seva Sathi is on the way. The matter stays registered.
+Returns: the same fields as "One visit". 404 if the matter has no visit.
 
 ## 4. Website: register, log in, forgot PIN
 

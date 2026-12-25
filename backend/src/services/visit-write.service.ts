@@ -34,27 +34,32 @@ export function checkVisitInput(input: VisitInput, now = new Date()) {
   };
 }
 
-export async function insertVisit(db: Db, caseId: string, accountId: string, input: VisitInput) {
+/** `caseId` is null when the family asks for a visit before registering a matter. */
+export async function insertVisit(db: Db, caseId: string | null, accountId: string, input: VisitInput) {
   const visit = checkVisitInput(input);
   const slotEnd = new Date(visit.slotStart.getTime() + VISIT.slotHours * 60 * 60 * 1000);
   const open = (
     await db.query<{ id: string; status: VisitStatus; slot_start: Date | null }>(
-      "select id, status, slot_start from visits where case_id = $1 and status = any($2::text[]) for update",
-      [caseId, OPEN_VISIT]
+      `select id, status, slot_start from visits
+       where status = any($1::text[])
+         and (case_id = $2 or ($2::uuid is null and case_id is null and family_account_id = $3))
+       for update`,
+      [OPEN_VISIT, caseId, accountId]
     )
   ).rows[0];
   if (open) {
     if (!visitExpired(open.status, open.slot_start, new Date()))
-      throw conflict("visit_open", "This matter already has a visit");
-    // Only one open visit is allowed per matter, so the one nobody took is closed first.
+      throw conflict("visit_open", "A visit is already open");
+    // Only one open visit is allowed at a time, so the one nobody took is closed first.
     await db.query("update visits set status = 'Cancelled', note = 'No Seva Sathi in time' where id = $1", [open.id]);
   }
   const { rows } = await db.query<{ id: string }>(
-    `insert into visits (case_id, status, slot_start, slot_end, house, area, landmark, pin_code, address,
+    `insert into visits (case_id, family_account_id, status, slot_start, slot_end, house, area, landmark, pin_code, address,
        family_lat, family_lng, location_accuracy)
-     values ($1,'Open',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning id`,
+     values ($1,$2,'Open',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) returning id`,
     [
       caseId,
+      caseId ? null : accountId,
       visit.slotStart,
       slotEnd,
       visit.house,

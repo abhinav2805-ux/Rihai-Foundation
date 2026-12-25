@@ -134,6 +134,10 @@
    "value": ""
   },
   {
+   "key": "visitId",
+   "value": ""
+  },
+  {
    "key": "advocateId",
    "value": ""
   },
@@ -692,7 +696,7 @@
        ]
       },
       "header": [],
-      "description": "Required: `caseType`, `personInCustody`, `state`, `district` (from the list), `description`. `policeStation` is required only for a criminal case type. Optional: `relation`, `firNumber`, `sections`, `courtName`, `courtCaseNo`, `cnrNumber`, `nextDate` (YYYY-MM-DD, today or later), `inCustody` (yes/no/not_sure), `jailName`, `guardianName`, `alternatePhone`, `source`, `documents` (up to 5 JPG/PNG/WEBP/HEIC/PDF, 5 MB each), `visit` (JSON text). Form-data, or JSON when there are no files\n\nReturns: `{id, caseId}`. Pressing Submit twice within 2 minutes returns the same case",
+      "description": "Required: `caseType`, `personInCustody`, `state`, `district` (from the list), `description`. `policeStation` is required only for a criminal case type. Optional: `relation`, `firNumber`, `sections`, `courtName`, `courtCaseNo`, `cnrNumber`, `nextDate` (YYYY-MM-DD, today or later), `inCustody` (yes/no/not_sure), `jailName`, `guardianName`, `alternatePhone`, `source`, `documents` (up to 5 JPG/PNG/WEBP/HEIC/PDF, 5 MB each). Form-data, or JSON when there are no files\n\nReturns: `{id, caseId}`. Pressing Submit twice within 2 minutes returns the same case",
       "auth": {
        "type": "bearer",
        "bearer": [
@@ -760,12 +764,6 @@
          "key": "documents",
          "type": "file",
          "src": []
-        },
-        {
-         "key": "visit",
-         "type": "text",
-         "value": "",
-         "disabled": true
         }
        ]
       }
@@ -964,7 +962,38 @@
      }
     },
     {
-     "name": "Ask for a visit",
+     "name": "Ask for a visit before a matter",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/visits", "host": ["{{baseUrl}}"], "path": ["visits"] },
+      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "description": "JSON: lat, lng, accuracy, house, area, landmark, pinCode, slotStart. Returns `{id}`; put it in `visitId`.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{familyToken}}", "type": "string" }] },
+      "body": { "mode": "raw", "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67,\n  \"house\": \"12\",\n  \"area\": \"Civil Lines\",\n  \"pinCode\": \"281001\",\n  \"slotStart\": \"\"\n}" }
+     }
+    },
+    {
+     "name": "Open visit with no matter yet",
+     "request": {
+      "method": "GET",
+      "url": { "raw": "{{baseUrl}}/visits/current", "host": ["{{baseUrl}}"], "path": ["visits", "current"] },
+      "header": [],
+      "description": "Returns: `{visit}` or `{visit: null}`.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{familyToken}}", "type": "string" }] }
+     }
+    },
+    {
+     "name": "One visit",
+     "request": {
+      "method": "GET",
+      "url": { "raw": "{{baseUrl}}/visits/{{visitId}}", "host": ["{{baseUrl}}"], "path": ["visits", "{{visitId}}"] },
+      "header": [],
+      "description": "Includes steps, familyLat and familyLng. `caseId` is null until the matter is registered.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{familyToken}}", "type": "string" }] }
+     }
+    },
+    {
+     "name": "Ask for a visit on a matter",
      "request": {
       "method": "POST",
       "url": { "raw": "{{baseUrl}}/cases/{{caseId}}/visit", "host": ["{{baseUrl}}"], "path": ["cases", "{{caseId}}", "visit"] },
@@ -975,7 +1004,7 @@
      }
     },
     {
-     "name": "One visit",
+     "name": "Latest visit of a matter",
      "request": {
       "method": "GET",
       "url": { "raw": "{{baseUrl}}/cases/{{caseId}}/visit", "host": ["{{baseUrl}}"], "path": ["cases", "{{caseId}}", "visit"] },
@@ -988,9 +1017,9 @@
      "name": "Cancel a visit",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/cases/{{caseId}}/visit/cancel", "host": ["{{baseUrl}}"], "path": ["cases", "{{caseId}}", "visit", "cancel"] },
+      "url": { "raw": "{{baseUrl}}/visits/{{visitId}}/cancel", "host": ["{{baseUrl}}"], "path": ["visits", "{{visitId}}", "cancel"] },
       "header": [{ "key": "Content-Type", "value": "application/json" }],
-      "description": "JSON: `{reason}`. The matter stays registered.",
+      "description": "JSON: `{reason}`. A registered matter stays registered.",
       "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{familyToken}}", "type": "string" }] },
       "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Need a different day\"\n}" }
      }
