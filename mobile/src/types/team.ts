@@ -149,6 +149,29 @@ export type TeamLeadRow = {
   totalCount?: number;
 };
 
+export type TeamPaymentRow = {
+  id: string;
+  receiptNo: string;
+  name: string;
+  amount: number | string;
+  utr: string | null;
+  status: string;
+  created: string;
+  teamNote: string | null;
+  totalCount?: number;
+};
+
+export type TeamOutboxRow = {
+  id: string;
+  name: string | null;
+  phone: string | null;
+  message: string;
+  whatsappLink: string | null;
+  status: string;
+  created: string;
+  totalCount?: number;
+};
+
 export type TeamLeadDetail = TeamLeadRow & {
   channel: string;
   message: string | null;

@@ -50,7 +50,7 @@ export const listPayments = (status: string | undefined, page: number, limit: nu
     `select p.id, p.receipt_no as "receiptNo", p.purpose, p.payer_name as name, p.payer_phone as phone, p.amount, p.utr,
             p.method, p.status, p.created_at as created, p.verified_at as "verifiedAt", p.team_note as "teamNote",
             count(*) over () as "totalCount"
-     from payments p where ($1::text is null or p.status = $1) order by p.created_at desc limit $2 offset $3`,
+     from payments p where ($1::text is null or p.status = $1) order by p.created_at desc, p.id limit $2 offset $3`,
     [status ?? null, limit, (page - 1) * limit]
   );
 

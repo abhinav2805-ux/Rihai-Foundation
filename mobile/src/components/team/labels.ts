@@ -47,6 +47,11 @@ export function leadWantsLabel(t: Messages, wants: string) {
   return labels[wants] ?? wants;
 }
 
+export function paymentStatusLabel(t: Messages, status: string) {
+  const labels = t.team.paymentStatus as Record<string, string>;
+  return labels[status] ?? status;
+}
+
 export function leadChannelLabel(t: Messages, channel: string) {
   const labels = t.team.leadChannel as Record<string, string>;
   return labels[channel] ?? channel;

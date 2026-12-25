@@ -1,7 +1,17 @@
 import { apiRequest } from "@/services/api";
 import { appendFiles } from "@/services/files";
 import type { Attachment } from "@/types";
-import type { TeamCaseDetail, TeamCaseRow, TeamLeadDetail, TeamLeadRow, TeamMemberDetail, TeamMemberRow, TeamStats } from "@/types/team";
+import type {
+  TeamCaseDetail,
+  TeamCaseRow,
+  TeamLeadDetail,
+  TeamLeadRow,
+  TeamMemberDetail,
+  TeamMemberRow,
+  TeamOutboxRow,
+  TeamPaymentRow,
+  TeamStats,
+} from "@/types/team";
 
 function query(params: Record<string, string | number | boolean | undefined>) {
   const search = new URLSearchParams();
@@ -90,6 +100,26 @@ export async function sendTeamUpdate(
   if (input.note?.trim()) form.append("note", input.note.trim());
   await appendFiles(form, "files", files);
   return apiRequest(`/cases/${encodeURIComponent(ref)}/updates`, { method: "POST", body: form });
+}
+
+export function listTeamPayments(params: Record<string, string | number | boolean | undefined>) {
+  return apiRequest<TeamPaymentRow[]>(`/admin/payments${query(params)}`);
+}
+
+export function verifyTeamPayment(id: string, status: "verified" | "failed" | "refunded", note?: string) {
+  return apiRequest(`/admin/payments/${id}/verify`, { method: "POST", body: { status, note } });
+}
+
+export function listTeamOutbox(params: Record<string, string | number | boolean | undefined>) {
+  return apiRequest<TeamOutboxRow[]>(`/admin/outbox${query(params)}`);
+}
+
+export function markTeamMessageSent(id: string) {
+  return apiRequest(`/admin/outbox/${id}/sent`, { method: "POST" });
+}
+
+export function markTeamMessageFailed(id: string) {
+  return apiRequest(`/admin/outbox/${id}/failed`, { method: "POST" });
 }
 
 export async function addTeamMemberDocument(id: string, kind: string, file: Attachment) {
