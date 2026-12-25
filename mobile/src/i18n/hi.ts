@@ -579,6 +579,12 @@ export const hi: Messages = {
     statusWay: "आप रास्ते में हैं",
     statusArrived: "आप पहुँच गए हैं",
     statusHold: "रोकी गई",
+    codeLabel: "परिवार का 6 अंकों का कोड",
+    codeCheck: "कोड जाँचें",
+    codeWrong: (left: number) => `कोड सही नहीं है। ${left} बार और कोशिश कर सकते हैं।`,
+    codeLocked: "कई बार गलत कोड डाला गया। परिवार से उनकी ऐप में \"नया कोड लें\" दबाने को कहें।",
+    codeExpired: "यह कोड पुराना हो गया है। परिवार से उनकी ऐप में \"नया कोड लें\" दबाने को कहें।",
+    codeRight: "कोड सही है।",
   },
 
   teamVisit: {
@@ -849,6 +855,9 @@ export const hi: Messages = {
     visitStepNext: "आगे",
     visitCodeWait: "सेवा साथी के पहुँचने पर कोड यहाँ दिखेगा।",
     visitCodeGive: "यह कोड सिर्फ़ घर आए सेवा साथी को बताएँ, फ़ोन पर किसी को नहीं।",
+    visitCodeNew: "नया कोड लें",
+    visitCodeOld: "यह कोड अब नहीं चलेगा। नया कोड लें।",
+    visitCodeRight: "कोड सही है। आपके घर आए सेवा साथी सही व्यक्ति हैं।",
     visitLastSeen: (count: number) => `आखिरी बार ${count} मिनट पहले दिखे`,
     visitAboutKm: (km: string) => `लगभग ${km} किमी`,
     visitCancel: "मुलाकात रद्द करें",

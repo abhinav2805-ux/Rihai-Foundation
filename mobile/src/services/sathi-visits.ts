@@ -79,3 +79,9 @@ export function cannotGoToVisit(id: string, reason: string) {
 export function askForVisitHelp(id: string, at: Partial<Point>) {
   return apiRequest<{ sent: boolean }>(`${path(id)}/help`, { method: "POST", body: at });
 }
+
+export type CodeCheck = { verified: boolean; state?: "valid" | "expired" | "locked"; triesLeft?: number };
+
+export function checkVisitCode(id: string, code: string) {
+  return apiRequest<CodeCheck>(`${path(id)}/code`, { method: "POST", body: { code } });
+}

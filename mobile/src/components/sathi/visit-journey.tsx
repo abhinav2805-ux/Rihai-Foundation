@@ -3,6 +3,7 @@ import { View } from "react-native";
 
 import { Arrive } from "@/components/sathi/arrive";
 import { CannotGo } from "@/components/sathi/cannot-go";
+import { CodeEntry } from "@/components/sathi/code-entry";
 import { OnTheWay } from "@/components/sathi/on-the-way";
 import { Button } from "@/components/ui/button";
 import { ErrorText, Notice } from "@/components/ui/display";
@@ -32,7 +33,10 @@ export function VisitJourney({ visit, onChanged, onReleased }: { visit: MyVisit;
   }
 
   if (visit.status === "On hold") return <Notice icon="pause" text={t.sathiVisit.onHold} boxed />;
-  if (visit.status === "Arrived") return <Notice icon="key" text={t.sathiVisit.atDoor} boxed />;
+  if (visit.status === "Arrived") {
+    if (visit.codeVerified) return <Notice icon="check-circle" text={t.sathiVisit.codeRight} boxed />;
+    return <CodeEntry visitId={visit.id} onVerified={onChanged} />;
+  }
   if (visit.status === "On the way") {
     return (
       <View>

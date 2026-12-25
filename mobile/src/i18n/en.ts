@@ -577,6 +577,12 @@ export const en = {
     statusWay: "You are on the way",
     statusArrived: "You have arrived",
     statusHold: "On hold",
+    codeLabel: "6-digit code from the family",
+    codeCheck: "Check the code",
+    codeWrong: (left: number) => `The code is not right. ${left} tries left.`,
+    codeLocked: "Too many wrong tries. Ask the family to press \"New code\" in their app.",
+    codeExpired: "This code is too old. Ask the family to press \"New code\" in their app.",
+    codeRight: "The code is right.",
   },
 
   teamVisit: {
@@ -847,6 +853,9 @@ export const en = {
     visitStepNext: "Next",
     visitCodeWait: "The code appears here when the Seva Sathi arrives.",
     visitCodeGive: "Give this code only to the Seva Sathi at your door, never on the phone.",
+    visitCodeNew: "Get a new code",
+    visitCodeOld: "This code no longer works. Get a new code.",
+    visitCodeRight: "The code is right. The Seva Sathi at your home is the right person.",
     visitLastSeen: (count: number) => `Last seen ${count} minute${count === 1 ? "" : "s"} ago`,
     visitAboutKm: (km: string) => `About ${km} km`,
     visitCancel: "Cancel the visit",

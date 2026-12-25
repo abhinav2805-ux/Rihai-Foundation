@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
+import { VisitCodeBox } from "@/components/visit-code-box";
 import { VisitTrackMap } from "@/components/visit-track-map";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
@@ -34,7 +35,8 @@ export function VisitFamily({ visit, onChanged }: { visit: HomeVisit; onChanged:
   const [error, setError] = useState<string | null>(null);
   const current = visit.steps.findIndex((step) => !step.done);
   const canCancel = (visit.status === "Open" && !visit.askAgain) || visit.status === "Accepted" || visit.status === "On hold";
-  const showCode = visit.status !== "On hold" && !visit.steps.some((step) => step.key === "code" && step.done);
+  const verified = visit.steps.some((step) => step.key === "code" && step.done);
+  const showCode = visit.status !== "On hold" && !verified;
   const home = visit.familyLat != null && visit.familyLng != null ? { lat: visit.familyLat, lng: visit.familyLng } : null;
   const ageMin = visit.position ? Math.max(0, Math.round((Date.now() - new Date(visit.position.at).getTime()) / 60000)) : 0;
 
@@ -123,16 +125,10 @@ export function VisitFamily({ visit, onChanged }: { visit: HomeVisit; onChanged:
           {visit.position && ageMin >= 1 ? <AppText size="caption">{t.family.visitLastSeen(ageMin)}</AppText> : null}
         </View>
       ) : null}
-      {showCode ? (
-        <View className="mt-4 rounded-lg bg-subtle p-4">
-          {visit.code ? (
-            <AppText size="title">{visit.code}</AppText>
-          ) : (
-            <Feather name="lock" size={18} color={colors.ink} />
-          )}
-          <AppText size="small" className="mt-2">
-            {visit.code ? t.family.visitCodeGive : t.family.visitCodeWait}
-          </AppText>
+      {showCode ? <VisitCodeBox visit={visit} onChanged={onChanged} /> : null}
+      {verified && visit.status === "Arrived" ? (
+        <View className="mt-4">
+          <Notice icon="check-circle" text={t.family.visitCodeRight} boxed />
         </View>
       ) : null}
       {canCancel ? (

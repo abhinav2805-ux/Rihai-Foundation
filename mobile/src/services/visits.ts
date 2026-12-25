@@ -28,6 +28,8 @@ export type HomeVisit = {
   steps: VisitStep[];
   position: { lat: number; lng: number; at: string } | null;
   code: string | null;
+  /** Set only while the Seva Sathi is at the door and the code is not verified. */
+  codeState: "valid" | "expired" | "locked" | null;
 };
 
 export function listVisitSlots() {
@@ -66,4 +68,8 @@ export async function getEarlyVisit() {
 
 export function cancelVisit(id: string, reason: string) {
   return apiRequest<{ status: string }>(`/visits/${encodeURIComponent(id)}/cancel`, { method: "POST", body: { reason } });
+}
+
+export function newVisitCode(id: string) {
+  return apiRequest<{ made: boolean }>(`/visits/${encodeURIComponent(id)}/new-code`, { method: "POST" });
 }
