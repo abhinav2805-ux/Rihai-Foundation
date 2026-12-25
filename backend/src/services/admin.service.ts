@@ -9,6 +9,7 @@ import { notify } from "./notification.service";
 import type { Auth } from "./session.service";
 import { readFile, removeFiles, saveFileRow, uploadFiles } from "./storage.service";
 import { findAccounts, getUser, upsertPerson } from "./user.service";
+import { cancelCaseVisit, releaseVisitsOf } from "./visit-state.service";
 
 const REAL = "not c.is_test and c.deleted_at is null";
 
@@ -25,6 +26,8 @@ export async function stats() {
        (select count(*) from cases c where ${REAL} and c.status = 'New') as "newCases",
        (select count(*) from cases c where ${REAL} and c.status not in ('Closed','Declined')
           and not exists (select 1 from case_assignments a where a.case_id = c.id and a.role = 'volunteer' and a.status in ('offered','accepted'))) as "casesWithoutSathi",
+       (select count(*) from visits v left join cases c on c.id = v.case_id
+          where v.status = 'Open' and v.slot_start > now() and c.deleted_at is null) as "visitsToConfirm",
        (select count(*) from leads l where l.deleted_at is null and l.status = 'new') as "newLeads",
        (select count(*) from leads l where l.deleted_at is null and l.next_follow_up <= (now() at time zone 'Asia/Kolkata')::date
           and l.status not in ('closed','declined','registered')) as "followUpsDue",
@@ -375,6 +378,7 @@ export async function setApproval(staffId: string, id: string, approval: "approv
             [open.rows.map((row) => row.case_id)]
           );
         }
+        if (current.role === "volunteer") await releaseVisitsOf(db, id);
         await db.query("update id_cards set revoked_at = now() where account_id = $1 and revoked_at is null", [id]);
       }
       if (approval === "suspended") await db.query("delete from sessions where account_id = $1", [id]);
@@ -451,83 +455,6 @@ export async function issueIdCard(staffId: string, accountId: string) {
   return (await getUser(accountId))!.card;
 }
 
-export type Assignment = { advocateId?: string | null; volunteerId?: string | null; traineeId?: string | null; shareContact?: boolean };
-
-export async function assign(staffId: string, ref: string, input: Assignment) {
-  const found = await one<{ id: string }>(
-    "select id from cases where (id::text = $1 or upper(case_code) = upper($1)) and deleted_at is null",
-    [ref]
-  );
-  if (!found) throw notFoundError("Case not found");
-
-  await transaction(staffId, async (db) => {
-    const { rows } = await db.query(
-      `select c.*, d.name as district, t.is_sensitive from cases c join districts d on d.id = c.district_id
-       join case_types t on t.code = c.case_type where c.id = $1 for update of c`,
-      [found.id]
-    );
-    const c = rows[0]!;
-    if (c.status === "Closed" || c.status === "Declined") throw conflict("case_closed", "This case is closed");
-    const wanted = { advocate: input.advocateId, volunteer: input.volunteerId, trainee: input.traineeId };
-    let status: string = c.status;
-
-    for (const role of ["advocate", "volunteer", "trainee"] as const) {
-      const id = wanted[role];
-      if (id === undefined) continue;
-      const current = (
-        await db.query<{ id: string; account_id: string }>(
-          "select id, account_id from case_assignments where case_id = $1 and role = $2 and status in ('offered','accepted')",
-          [c.id, role]
-        )
-      ).rows[0];
-      // Volunteers need the number to visit; on sensitive matters only when the team ticks it. Trainees never get it.
-      const share = role === "advocate" ? !!input.shareContact : role === "volunteer" ? !c.is_sensitive || !!input.shareContact : false;
-
-      if (current && current.account_id === id) {
-        if (input.shareContact !== undefined && role !== "trainee")
-          await db.query("update case_assignments set share_contact = $2 where id = $1", [current.id, share]);
-        continue;
-      }
-      if (current) await db.query("update case_assignments set status = 'removed', ended_at = now() where id = $1", [current.id]);
-      if (!id) {
-        if (role === "advocate" && status === "Advocate assigned") status = "Under review";
-        continue;
-      }
-      const member = await db.query(
-        "select 1 from accounts where id = $1 and role = $2 and approval = 'approved' and deleted_at is null",
-        [id, role]
-      );
-      if (!member.rowCount) throw conflict("not_approved", `That member is not an approved ${role}`);
-      if (role === "trainee" && !String(c.trainee_summary ?? "").trim()) throw conflict("summary_required", "Write the intern summary first");
-      await db.query(
-        "insert into case_assignments (case_id, account_id, role, status, share_contact, assigned_by) values ($1,$2,$3,$4,$5,$6)",
-        [c.id, id, role, role === "advocate" ? "offered" : "accepted", share, staffId]
-      );
-      await notify(db, {
-        accountId: id,
-        caseId: c.id,
-        type: "general",
-        title: "New matter for you",
-        message: `${c.case_code} (${c.case_type}, ${c.district}) has been shared with you. Please open the app.`,
-        whatsapp: true,
-      });
-      if (role === "advocate") {
-        if (status === "New" || status === "Under review") status = "Advocate assigned";
-        await notify(db, {
-          accountId: c.client_account_id,
-          caseId: c.id,
-          type: "advocate_appointed",
-          title: "Shared with a panel advocate",
-          message: `${c.case_code}: your matter has been shared with a panel advocate for discussion. आपका मामला चर्चा के लिए पैनल अधिवक्ता को भेजा गया है।`,
-          whatsapp: true,
-        });
-      }
-    }
-    if (status !== c.status) await db.query("update cases set status = $2 where id = $1", [c.id, status]);
-  });
-  return (await listCases({ page: 1, limit: 1, id: found.id }))[0];
-}
-
 export type CasePatch = {
   status?: string;
   teamNote?: string;
@@ -580,6 +507,7 @@ export async function updateCase(staffId: string, ref: string, patch: CasePatch)
          close_reason as "closeReason", is_test as "isTest"`,
       [before.id, ...keys.map((k) => patch[k])]
     );
+    if (patch.status === "Closed" || patch.status === "Declined") await cancelCaseVisit(db, before.id);
     if (patch.status && patch.status !== before.status) {
       await notify(db, {
         accountId: before.client_account_id,

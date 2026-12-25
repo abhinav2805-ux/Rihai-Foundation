@@ -1,5 +1,6 @@
 import { Router } from "express";
 import * as c from "../controllers/admin.controller";
+import * as visits from "../controllers/admin-visit.controller";
 import { requireRole, requireSession } from "../middleware/auth";
 import { manyFiles, oneFile } from "../middleware/upload";
 
@@ -13,6 +14,12 @@ router.post("/cases", manyFiles("documents"), c.createCase);
 router.get("/cases/:ref", c.oneCase);
 router.patch("/cases/:ref", c.patchCase);
 router.put("/cases/:ref/assignment", c.assign);
+router.get("/visits", visits.list);
+router.get("/visits/:id", visits.detail);
+router.post("/visits/:id/confirm", visits.confirm);
+router.post("/visits/:id/hold", visits.hold);
+router.post("/visits/:id/resume", visits.resume);
+router.post("/visits/:id/cancel", visits.cancel);
 router.post("/case-reviews/:id", c.checkReview);
 router.get("/members", c.members);
 router.get("/members/:id", c.member);

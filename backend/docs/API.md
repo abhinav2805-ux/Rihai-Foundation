@@ -715,6 +715,28 @@ Fields: `status` = `checked` or `returned`. `note` is required when returning. A
 
 Returns: `{id, status, note}`
 
+### Home visits
+`GET /api/admin/visits?view=waiting` · login: Team · success 200
+
+`view`: `waiting` (nobody chosen yet), `confirmed`, `missed` (the time passed with nobody chosen), `hold`. Also `page`, `limit`.
+
+Returns: a list of `{id, caseId, status, slotStart, slotEnd, area, district, state, sensitive, sathiName, offers, totalCount}`.
+
+### One home visit
+`GET /api/admin/visits/{{visitId}}` · login: Team · success 200
+
+Returns: the same with `caseRef, address, landmark, familyName, familyPhone, sathiId, sathiPhone, distanceKm, acceptedAt, startedAt, arrivedDistanceM, codeVerifiedAt, doneAt, holdReason, note, missed, created` and `offers`: `[{id, name, phone, district, km, offeredAt, openCases}]`. Never the code.
+
+### Confirm a Seva Sathi for a visit
+`POST /api/admin/visits/{{visitId}}/confirm` · login: Team · success 200
+
+JSON: `{accountId}`. Any approved Seva Sathi, whether they offered or not. A registered matter is allotted to the same person, with the family's number hidden. 409 `visit_expired`, `visit_locked`, `not_approved`, `case_closed`.
+
+### Hold, resume or cancel a visit
+`POST /api/admin/visits/{{visitId}}/hold` and `/cancel` with `{reason}`, `/resume` without a body · login: Team · success 200
+
+Returns: the visit. The family and the Seva Sathi are told. Closing a matter cancels its visit. Rejecting or suspending a Seva Sathi frees their visits.
+
 ### Website enquiries
 `GET /api/admin/leads?status=new` · login: Staff · success 200
 

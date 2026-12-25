@@ -1,9 +1,10 @@
 import { one, transaction } from "../config/db";
 import { VISIT } from "../config/visit";
-import { listOpenSlots, visitExpired, visitStatusChangeAllowed, type VisitStatus } from "../rules/visit";
+import { listOpenSlots, visitExpired, type VisitStatus } from "../rules/visit";
 import { conflict, forbidden, notFoundError } from "../utils/errors";
 import { openCase } from "./case.service";
 import type { Auth } from "./session.service";
+import { assertChange, cancelVisitIn, lockVisit } from "./visit-state.service";
 import { checkVisitInput, insertVisit, OPEN_VISIT, type VisitInput } from "./visit-write.service";
 
 export type { VisitInput };
@@ -135,17 +136,14 @@ export async function requestEarlyVisit(accountId: string, input: VisitInput) {
 
 export async function cancelVisit(accountId: string, visitId: string, reason: string) {
   return transaction(accountId, async (db) => {
-    const visit = (
-      await db.query<{ id: string; status: VisitStatus }>(
-        `select v.id, v.status from visits v left join cases c on c.id = v.case_id
-         where v.id = $2 and ${OWN_VISIT} for update of v`,
-        [accountId, visitId]
-      )
-    ).rows[0];
-    if (!visit) throw notFoundError("Visit not found");
-    if (!visitStatusChangeAllowed(visit.status, "Cancelled", "family"))
-      throw conflict("visit_locked", "This visit can no longer be cancelled");
-    await db.query("update visits set status = 'Cancelled', note = $2 where id = $1", [visit.id, reason]);
+    const own = await db.query(`select 1 from visits v left join cases c on c.id = v.case_id where v.id = $2 and ${OWN_VISIT}`, [
+      accountId,
+      visitId,
+    ]);
+    if (!own.rowCount) throw notFoundError("Visit not found");
+    const visit = await lockVisit(db, visitId);
+    assertChange(visit, "Cancelled", "family");
+    await cancelVisitIn(db, visit, reason, "family");
     return { status: "Cancelled" as const };
   });
 }

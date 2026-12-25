@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import {
   boxAround,
+  canChooseSathi,
   distanceKm,
   inIndia,
   listOpenSlots,
@@ -58,6 +59,14 @@ describe("visit rules", () => {
     assert.equal(visitExpired("Open", null, now), false);
     assert.equal(visitExpired("Accepted", ist("2026-12-25T12:00:00"), now), false);
     assert.equal(visitExpired("On hold", ist("2026-12-25T12:00:00"), now), false);
+  });
+
+  it("lets the team choose a Seva Sathi only before they arrive", () => {
+    assert.equal(canChooseSathi("Open"), true);
+    assert.equal(canChooseSathi("On the way"), true);
+    assert.equal(canChooseSathi("Arrived"), false);
+    assert.equal(canChooseSathi("On hold"), false);
+    assert.equal(canChooseSathi("Cancelled"), false);
   });
 
   it("measures a straight-line distance and rounds it to half a kilometre", () => {

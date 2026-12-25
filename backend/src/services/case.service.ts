@@ -6,6 +6,7 @@ import { resolvePlace } from "./location.service";
 import { notify, type NotificationType } from "./notification.service";
 import { MAX_FILES, readFile, removeFiles, saveFileRow, uploadFiles } from "./storage.service";
 import type { Auth } from "./session.service";
+import { cancelCaseVisit } from "./visit-state.service";
 
 const MAX_DOCUMENTS_PER_CASE = 20;
 
@@ -438,6 +439,7 @@ export async function addUpdate(auth: Auth, ref: string, input: NewUpdate, files
         await db.query("insert into case_update_files (update_id, file_id) values ($1, $2)", [rows[0]!.id, fileId]);
       }
       if (text.status) await db.query("update cases set status = $2 where id = $1", [row.id, text.status]);
+      if (input.type === "closed") await cancelCaseVisit(db, row.id);
       if (visible) {
         const date = input.type === "hearing" ? ` Hearing date: ${input.hearingDate!.split("-").reverse().join("-")}.` : "";
         await notify(db, {

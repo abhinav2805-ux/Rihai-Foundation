@@ -124,7 +124,7 @@ export const visitNearby = z.object({
   ...position,
   km: z.coerce.number().int().min(VISIT.minKm).max(VISIT.maxKm).default(VISIT.defaultKm),
 });
-export const visitCancel = z.object({ reason: text(500) });
+export const visitReason = z.object({ reason: text(500) });
 export const newCase = z.object(caseFields);
 export const adminNewCase = z.object({ ...caseFields, name, phone, leadId: z.preprocess(blank, uuid.optional()) });
 export const memberDocument = z.object({ kind: z.enum(["bar_council_id", "aadhaar", "driving_licence", "photo_id", "college_id"]) });
@@ -211,6 +211,8 @@ export const leadList = z.object({
   wants: z.preprocess(blank, z.enum(["legal_help", "advocate", "volunteer", "trainee", "contact", "other"]).optional()),
 });
 export const paymentList = z.object({ ...paging, status: z.preprocess(blank, z.enum(["pending", "verified", "failed", "refunded"]).optional()) });
+export const visitList = z.object({ ...paging, view: z.enum(["waiting", "confirmed", "missed", "hold"]).default("waiting") });
+export const visitConfirm = z.object({ accountId: uuid });
 export const outboxList = z.object({ ...paging, status: z.enum(["queued", "sent", "failed"]).default("queued") });
 
 export const approval = z.object({ approval: z.enum(["approved", "pending", "rejected", "suspended"]), note: optionalText(500) });

@@ -32,6 +32,6 @@ export async function detail(req: Request, res: Response) {
 }
 
 export async function cancel(req: Request, res: Response) {
-  const { reason } = schema.visitCancel.parse(req.body);
+  const { reason } = schema.visitReason.parse(req.body);
   res.json(await visits.cancelVisit(accountId(req), visitId(req), reason));
 }

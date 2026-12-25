@@ -73,6 +73,11 @@ export function visitExpired(status: VisitStatus, slotStart: Date | null, now: D
   return status === "Open" && !!slotStart && slotStart.getTime() <= now.getTime();
 }
 
+/** The team may choose, or change, the Seva Sathi until they are at the door. A visit on hold is resumed first. */
+export function canChooseSathi(status: VisitStatus) {
+  return status === "Open" || status === "Accepted" || status === "On the way";
+}
+
 /** Straight-line distance in kilometres. */
 export function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number) {
   const toRad = (deg: number) => (deg * Math.PI) / 180;

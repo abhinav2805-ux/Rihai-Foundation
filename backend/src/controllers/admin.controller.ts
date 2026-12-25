@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import * as schema from "../validators/schemas";
 import * as admin from "../services/admin.service";
+import { assign as assignMembers } from "../services/assignment.service";
 import * as payments from "../services/payment.service";
 import { session } from "../middleware/auth";
 import { invalid } from "../utils/errors";
@@ -25,7 +26,7 @@ export async function patchCase(req: Request, res: Response) {
   res.json(await admin.updateCase(staff(req), ref(req), schema.casePatch.parse(req.body)));
 }
 export async function assign(req: Request, res: Response) {
-  res.json(await admin.assign(staff(req), ref(req), schema.assignment.parse(req.body)));
+  res.json(await assignMembers(staff(req), ref(req), schema.assignment.parse(req.body)));
 }
 
 export async function members(req: Request, res: Response) {

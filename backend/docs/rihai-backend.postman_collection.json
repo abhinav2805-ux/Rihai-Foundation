@@ -2559,6 +2559,69 @@
      }
     },
     {
+     "name": "Home visits",
+     "request": {
+      "method": "GET",
+      "url": { "raw": "{{baseUrl}}/admin/visits?view=waiting", "host": ["{{baseUrl}}"], "path": ["admin", "visits"] },
+      "header": [],
+      "description": "`view`: waiting, confirmed, missed or hold.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }] }
+     }
+    },
+    {
+     "name": "One home visit",
+     "request": {
+      "method": "GET",
+      "url": { "raw": "{{baseUrl}}/admin/visits/{{visitId}}", "host": ["{{baseUrl}}"], "path": ["admin", "visits", "{{visitId}}"] },
+      "header": [],
+      "description": "Address, family, offers and times. Never the code.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }] }
+     }
+    },
+    {
+     "name": "Confirm a Seva Sathi",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/admin/visits/{{visitId}}/confirm", "host": ["{{baseUrl}}"], "path": ["admin", "visits", "{{visitId}}", "confirm"] },
+      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "description": "Any approved Seva Sathi.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }] },
+      "body": { "mode": "raw", "raw": "{\n  \"accountId\": \"{{volunteerId}}\"\n}" }
+     }
+    },
+    {
+     "name": "Put a visit on hold",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/admin/visits/{{visitId}}/hold", "host": ["{{baseUrl}}"], "path": ["admin", "visits", "{{visitId}}", "hold"] },
+      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "description": "JSON: `{reason}`",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }] },
+      "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Family asked to wait\"\n}" }
+     }
+    },
+    {
+     "name": "Resume a visit",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/admin/visits/{{visitId}}/resume", "host": ["{{baseUrl}}"], "path": ["admin", "visits", "{{visitId}}", "resume"] },
+      "header": [],
+      "description": "No body.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }] }
+     }
+    },
+    {
+     "name": "Cancel a visit (team)",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/admin/visits/{{visitId}}/cancel", "host": ["{{baseUrl}}"], "path": ["admin", "visits", "{{visitId}}", "cancel"] },
+      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "description": "JSON: `{reason}`",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }] },
+      "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Test\"\n}" }
+     }
+    },
+    {
      "name": "Website enquiries",
      "request": {
       "method": "GET",
