@@ -12,7 +12,7 @@ import { useNewPin } from "@/hooks/use-new-pin";
 import { useSubmit } from "@/hooks/use-submit";
 import { errorText, useT } from "@/i18n";
 import { registerAdvocate } from "@/services/auth";
-import { clearRegisterCode, peekRegisterCode } from "@/services/register-code";
+import { clearRegisterProof, peekRegisterProof } from "@/services/register-proof";
 
 export default function AdvocatePin() {
   const t = useT();
@@ -23,16 +23,16 @@ export default function AdvocatePin() {
   const { run, busy } = useSubmit();
   useClearOnBlur(pins.clear);
 
-  if (!phone || !advocate?.idCard || !advocate.agree || !peekRegisterCode()) return <Redirect href="/phone" />;
+  if (!phone || !advocate?.idCard || !advocate.agree || !peekRegisterProof()) return <Redirect href="/phone" />;
   const details = advocate;
 
   function submit() {
     run(async () => {
       setError(null);
       try {
-        const session = await registerAdvocate(phone, peekRegisterCode(), pins.pin, details);
+        const session = await registerAdvocate(phone, peekRegisterProof(), pins.pin, details);
         pins.clear();
-        clearRegisterCode();
+        clearRegisterProof();
         await signIn(session);
       } catch (cause) {
         setError(errorText(t, cause));

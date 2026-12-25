@@ -1,14 +1,20 @@
 import { one, query, transaction } from "../config/db";
+import { env } from "../config/env";
+import { newToken, sha256Hex } from "../utils/crypto";
 import { AppError, badRequest } from "../utils/errors";
 import { checkOtpCode, sendOtpSms } from "./sms.service";
 
 export type OtpPurpose = "login" | "register" | "reset_pin";
+type ProofPurpose = Exclude<OtpPurpose, "login">;
 
-export const RESEND_SECONDS = 30;
+// Message Central refuses a second code for the same number within 60 seconds.
+export const RESEND_SECONDS = env.sms.provider === "messagecentral" ? 60 : 30;
 const PER_15_MINUTES = 3;
 const PER_DAY = 10;
 const MAX_ATTEMPTS = 5;
 const VALID_MINUTES = 10;
+/** How long a verified number may take to finish registration or choose a new PIN. */
+const PROOF_MINUTES = 60;
 // Stands in for the provider session when no SMS is sent; no code ever matches it.
 const NOT_SENT = "not_sent";
 
@@ -71,6 +77,29 @@ export async function verifyOtp(phone: string, purpose: OtpPurpose, code: string
   const matched = latest.provider_session !== NOT_SENT && (await checkOtpCode(latest.provider_session, code));
   if (!matched) await rejectWrongOtp(latest.id);
   return latest.id;
+}
+
+/**
+ * Registration and Forgot PIN, step 1: checks the code on the code screen and returns a random proof to send with
+ * the form, so a long form cannot outlive the SMS code. Only the hash of the proof is stored.
+ */
+export async function verifyForProof(phone: string, purpose: ProofPurpose, code: string) {
+  const id = await verifyOtp(phone, purpose, code);
+  const proof = newToken();
+  await query("update otp_requests set proof_hash = $2, verified_at = now() where id = $1", [id, sha256Hex(proof)]);
+  return { proof, validMinutes: PROOF_MINUTES };
+}
+
+/** Step 2: accepts the proof for the same number and purpose. Call markOtpUsed after the work succeeds. */
+export async function checkProof(phone: string, purpose: ProofPurpose, proof: string) {
+  const row = await one<{ id: string }>(
+    `select id from otp_requests
+     where phone = $1 and purpose = $4 and proof_hash = $2 and used_at is null
+       and verified_at > now() - make_interval(mins => $3)`,
+    [phone, sha256Hex(proof), PROOF_MINUTES, purpose]
+  );
+  if (!row) throw badRequest("otp_wrong", "Verify your mobile number again");
+  return row.id;
 }
 
 /** Marks a verified code as used. Call this only after the work that needed the code has succeeded. */

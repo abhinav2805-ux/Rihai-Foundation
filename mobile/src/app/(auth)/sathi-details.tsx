@@ -10,7 +10,7 @@ import { BackHeader, Screen } from "@/components/ui/screen";
 import { CheckboxRow } from "@/components/ui/selection";
 import { useOnboarding } from "@/context/onboarding";
 import { useT } from "@/i18n";
-import { peekRegisterCode } from "@/services/register-code";
+import { peekRegisterProof } from "@/services/register-proof";
 import type { Attachment, Language, SathiDetails } from "@/types";
 
 export default function SathiDetails() {
@@ -23,7 +23,7 @@ export default function SathiDetails() {
   const [idCard, setIdCard] = useState<Attachment | null>(sathi?.idCard ?? null);
   const [agree, setAgree] = useState(!!sathi?.agree);
 
-  if (!phone || !peekRegisterCode()) return <Redirect href="/phone" />;
+  if (!phone || !peekRegisterProof()) return <Redirect href="/phone" />;
 
   const valid =
     fullName.trim().length > 1 && !!location.state && !!location.district && !!idCard && agree;

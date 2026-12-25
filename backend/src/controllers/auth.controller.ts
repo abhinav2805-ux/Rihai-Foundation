@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import * as schema from "../validators/schemas";
 import * as auth from "../services/auth.service";
+import { verifyForProof } from "../services/otp.service";
 import { endSession } from "../services/session.service";
 import { session } from "../middleware/auth";
 
@@ -12,7 +13,11 @@ export async function sendOtp(req: Request, res: Response) {
 
 export async function verifyOtp(req: Request, res: Response) {
   const body = schema.otpVerify.parse(req.body);
-  res.json(await auth.verifyAppLogin(body.phone, body.code));
+  res.json(
+    body.purpose === "login"
+      ? await auth.verifyAppLogin(body.phone, body.code)
+      : await verifyForProof(body.phone, body.purpose, body.code)
+  );
 }
 
 export async function register(req: Request, res: Response) {
@@ -27,7 +32,7 @@ export async function login(req: Request, res: Response) {
 
 export async function resetPin(req: Request, res: Response) {
   const body = schema.pinReset.parse(req.body);
-  res.json({ message: "New PIN is set", ...(await auth.resetPin(body.role, body.phone, body.pin, body.otp)) });
+  res.json({ message: "New PIN is set", ...(await auth.resetPin(body.role, body.phone, body.pin, body)) });
 }
 
 export async function setPin(req: Request, res: Response) {

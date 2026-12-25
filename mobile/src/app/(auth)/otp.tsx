@@ -15,8 +15,8 @@ import { useClearOnBlur } from "@/hooks/use-clear-on-blur";
 import { useSubmit } from "@/hooks/use-submit";
 import { errorText, useT } from "@/i18n";
 import { ApiError } from "@/services/api";
-import { sendOtp, verifyOtp } from "@/services/auth";
-import { holdRegisterCode } from "@/services/register-code";
+import { sendOtp, verifyOtp, verifyForProof } from "@/services/auth";
+import { holdRegisterProof } from "@/services/register-proof";
 import { colors } from "@/theme/colors";
 import { maskPhone } from "@/utils/format";
 
@@ -37,8 +37,8 @@ export default function OtpVerification() {
       setError(null);
       try {
         if (holdsRegisterCode(role)) {
-          // The code is checked when registration is submitted, so a mistake does not use it up.
-          holdRegisterCode(code);
+          // Checked now, so a long form cannot outlive the SMS code.
+          holdRegisterProof(await verifyForProof(phone, code, "register"));
           setCode("");
           router.push(role === "advocate" ? "/advocate-details" : role === "volunteer" ? "/sathi-details" : "/intern-details");
           return;

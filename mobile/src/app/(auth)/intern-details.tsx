@@ -9,7 +9,7 @@ import { BackHeader, Screen } from "@/components/ui/screen";
 import { CheckboxRow } from "@/components/ui/selection";
 import { useOnboarding } from "@/context/onboarding";
 import { useT } from "@/i18n";
-import { peekRegisterCode } from "@/services/register-code";
+import { peekRegisterProof } from "@/services/register-proof";
 import type { Language } from "@/types";
 
 export default function InternDetails() {
@@ -37,7 +37,7 @@ export default function InternDetails() {
     });
   }, [fullName, location.state, location.district, college, course, trainingLanguage, agree]);
 
-  if (!phone || !peekRegisterCode()) return <Redirect href="/phone" />;
+  if (!phone || !peekRegisterProof()) return <Redirect href="/phone" />;
 
   const valid =
     fullName.trim().length > 1 &&

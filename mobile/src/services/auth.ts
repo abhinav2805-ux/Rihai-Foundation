@@ -46,6 +46,15 @@ export async function verifyOtp(phone: string, code: string): Promise<Session> {
   return toSession(await apiRequest<SignedIn>("/auth/otp/verify", { method: "POST", body: { phone, code } }));
 }
 
+/** Checks a code straight away. Returns the proof to send with the registration form or the new PIN. */
+export async function verifyForProof(phone: string, code: string, purpose: "register" | "reset_pin"): Promise<string> {
+  const { proof } = await apiRequest<{ proof: string }>("/auth/otp/verify", {
+    method: "POST",
+    body: { phone, code, purpose },
+  });
+  return proof;
+}
+
 export async function signInWithPin(phone: string, pin: string, role: Session["role"] = APP_ROLE): Promise<Session> {
   return toSession(
     await apiRequest<SignedIn>("/auth/login", { method: "POST", body: { role: role ?? APP_ROLE, phone, pin } })
@@ -55,14 +64,14 @@ export async function signInWithPin(phone: string, pin: string, role: Session["r
 /** Forgot PIN. Signs out other devices and returns a new session. */
 export async function resetPin(
   phone: string,
-  code: string,
+  proof: string,
   pin: string,
   role: Session["role"] = APP_ROLE
 ): Promise<Session> {
   return toSession(
     await apiRequest<SignedIn>("/auth/pin/reset", {
       method: "POST",
-      body: { role: role ?? APP_ROLE, phone, otp: code, pin },
+      body: { role: role ?? APP_ROLE, phone, otpProof: proof, pin },
     })
   );
 }
@@ -93,10 +102,10 @@ export async function getAccountState(): Promise<AccountState> {
   };
 }
 
-/** Intern registration. The SMS code is sent only in this request and is not kept afterwards. */
+/** Intern registration. The proof of the verified number is sent only in this request. */
 export async function registerIntern(
   phone: string,
-  code: string,
+  proof: string,
   pin: string,
   details: InternDetails
 ): Promise<Session> {
@@ -114,7 +123,7 @@ export async function registerIntern(
         trainingLanguage: details.trainingLanguage,
         agree: details.agree,
         pin,
-        otp: code,
+        otpProof: proof,
         source: "mobile_app",
       },
     })
@@ -124,7 +133,7 @@ export async function registerIntern(
 /** Advocate registration. The Bar Council ID is sent as a real file; the server stores it. */
 export async function registerAdvocate(
   phone: string,
-  code: string,
+  proof: string,
   pin: string,
   details: AdvocateDetails
 ): Promise<Session> {
@@ -138,7 +147,7 @@ export async function registerAdvocate(
   form.append("enrollment", details.enrollment);
   form.append("agree", "true");
   form.append("pin", pin);
-  form.append("otp", code);
+  form.append("otpProof", proof);
   form.append("source", "mobile_app");
   if (details.idCard) await appendFiles(form, "idCard", [details.idCard]);
   return toSession(await apiRequest<SignedIn>("/auth/register", { method: "POST", body: form }));
@@ -147,7 +156,7 @@ export async function registerAdvocate(
 /** Seva Sathi registration. The Aadhaar or licence file is sent as a real upload. */
 export async function registerSathi(
   phone: string,
-  code: string,
+  proof: string,
   pin: string,
   details: SathiDetails
 ): Promise<Session> {
@@ -161,7 +170,7 @@ export async function registerSathi(
   form.append("idKind", details.idKind);
   form.append("agree", "true");
   form.append("pin", pin);
-  form.append("otp", code);
+  form.append("otpProof", proof);
   form.append("source", "mobile_app");
   await appendFiles(form, "idCard", [details.idCard]);
   return toSession(await apiRequest<SignedIn>("/auth/register", { method: "POST", body: form }));

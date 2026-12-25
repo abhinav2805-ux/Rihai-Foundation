@@ -12,7 +12,7 @@ import { useNewPin } from "@/hooks/use-new-pin";
 import { useSubmit } from "@/hooks/use-submit";
 import { errorText, useT } from "@/i18n";
 import { registerSathi } from "@/services/auth";
-import { clearRegisterCode, peekRegisterCode } from "@/services/register-code";
+import { clearRegisterProof, peekRegisterProof } from "@/services/register-proof";
 
 export default function SathiPin() {
   const t = useT();
@@ -23,16 +23,16 @@ export default function SathiPin() {
   const { run, busy } = useSubmit();
   useClearOnBlur(pins.clear);
 
-  if (!phone || !sathi || !peekRegisterCode()) return <Redirect href="/phone" />;
+  if (!phone || !sathi || !peekRegisterProof()) return <Redirect href="/phone" />;
   const details = sathi;
 
   function submit() {
     run(async () => {
       setError(null);
       try {
-        const session = await registerSathi(phone, peekRegisterCode(), pins.pin, details);
+        const session = await registerSathi(phone, peekRegisterProof(), pins.pin, details);
         pins.clear();
-        clearRegisterCode();
+        clearRegisterProof();
         await signIn(session);
       } catch (cause) {
         setError(errorText(t, cause));

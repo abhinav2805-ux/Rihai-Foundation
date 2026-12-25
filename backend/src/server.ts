@@ -6,7 +6,7 @@ async function start() {
   await connectDatabase();
   const server = app.listen(env.port, () => {
     console.log(`API running on http://localhost:${env.port}/api`);
-    if (!env.sms.apiKey) console.warn("OTP is OFF: add TWOFACTOR_API_KEY to .env (needed for sign-in and registration).");
+    if (!env.sms.ready) console.warn(`OTP is OFF: ${env.sms.setupHint} (needed for sign-in and registration).`);
     if (env.fileStorage === "drive") {
       if (!env.driveUpload) console.warn("File uploads are OFF: run npm run drive:setup to connect Google Drive.");
     } else if (!env.s3) console.warn("File uploads are OFF: add the S3_* values to .env.");

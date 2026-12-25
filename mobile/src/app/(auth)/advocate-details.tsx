@@ -12,7 +12,7 @@ import { useOnboarding } from "@/context/onboarding";
 import { useRemoteList } from "@/hooks/use-remote-list";
 import { useT } from "@/i18n";
 import { listStates } from "@/services/locations";
-import { peekRegisterCode } from "@/services/register-code";
+import { peekRegisterProof } from "@/services/register-proof";
 import type { Attachment } from "@/types";
 
 export default function AdvocateDetails() {
@@ -45,7 +45,7 @@ export default function AdvocateDetails() {
     });
   }, [fullName, location.state, location.district, barState, enrollment, idCard, agree]);
 
-  if (!phone || !peekRegisterCode()) return <Redirect href="/phone" />;
+  if (!phone || !peekRegisterProof()) return <Redirect href="/phone" />;
 
   const valid =
     fullName.trim().length > 1 &&

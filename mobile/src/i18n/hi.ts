@@ -128,7 +128,8 @@ export const hi: Messages = {
   forgotPin: {
     title: "अपना PIN दोबारा बनाएँ",
     subtitle: "अपना पंजीकृत मोबाइल नंबर दर्ज करें। हम आपको एक सत्यापन कोड भेजेंगे।",
-    codeSubtitle: (length: number) => `हमारा भेजा ${length} अंकों का कोड दर्ज करें, फिर नया PIN चुनें।`,
+    codeSubtitle: (length: number) => `हमने जो ${length} अंकों का कोड भेजा है, उसे डालें।`,
+    pinSubtitle: "आपका नंबर सत्यापित हो गया है। नया PIN चुनें।",
     sentNotice: "अगर यह नंबर पंजीकृत है, तो आपको जल्द ही एक कोड मिलेगा।",
     newPin: "नया PIN",
     confirmPin: "नया PIN दोबारा दर्ज करें",

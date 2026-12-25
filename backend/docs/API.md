@@ -11,6 +11,10 @@
 | Value in `.env` | Where to get it | Without it |
 | --- | --- | --- |
 | `DATABASE_URL` | Neon console → project `rihai-app` → choose the branch (`test` first) → Connect → copy the connection string | The server does not start |
+| `SMS_PROVIDER` | `messagecentral` or `2factor` | `2factor` is used |
+| `MESSAGECENTRAL_CUSTOMER_ID` | Message Central console home page | No OTP with `messagecentral` |
+| `MESSAGECENTRAL_AUTH_TOKEN` | Message Central console. It can expire | Set the password instead |
+| `MESSAGECENTRAL_PASSWORD`, `MESSAGECENTRAL_EMAIL` | The Message Central account. The server then renews the token by itself | An expired token stops OTP until you paste a new one |
 | `TWOFACTOR_API_KEY` | Your 2Factor account (same key the live website uses) | No OTP, so no sign-in or registration |
 | `TWOFACTOR_TEMPLATE` | Your approved OTP template name in 2Factor | 2Factor may deliver the code as a voice call instead of SMS |
 | `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET`, `S3_REGION` | Neon console → same branch → Object Storage: create a bucket and an access credential | File uploads and downloads answer 503 |
@@ -30,7 +34,7 @@ Check the setup: `GET /api/health/ready` shows true/false for database, OTP, fil
 4. Tokens, case numbers and ids are saved into the variables for you.
 5. Test against the Neon `test` branch, so test entries never reach real records or the website counters.
 
-To test voice OTP, send `"voice": true` to `/auth/otp/send` and check that the spoken code verifies.
+Voice OTP works only with 2Factor. To test it, send `"voice": true` to `/auth/otp/send` and check that the spoken code verifies.
 
 ## Rules for every endpoint
 
@@ -46,7 +50,7 @@ To test voice OTP, send `"voice": true` to `/auth/otp/send` and check that the s
 | `locked` (429), `suspended` (403) | 5 wrong PINs lock the account for 15 minutes. Suspended is only told to someone who knows the PIN (or the SMS code) |
 | `pin_format`, `pin_weak` (422), `pin_exists` (409) | PIN rules (below) not met / a PIN is already set |
 | `not_registered` (403) | A signed-in number that has not registered tried a member-only route |
-| `otp_wrong`, `otp_limit` (429), `otp_fail` | OTP problems. 30 s between codes, 3 per 15 minutes, 10 per day, 5 tries per code |
+| `otp_wrong`, `otp_limit` (429), `otp_fail` | OTP problems. 60 s between codes with Message Central, whose codes expire after 60 s by default (30 s with 2Factor), 3 per 15 minutes, 10 per day, 5 tries per code |
 | `exists`, `dup_utr`, `vol_id`, `closed`, `not_approved`, `too_many` | Rule conflicts |
 | `big`, `bad_file` | File over 5 MB, or not a photo/PDF |
 | `storage_off`, `otp_off`, `drive_off` (503) | That service is not set in `.env` |
@@ -268,6 +272,15 @@ Returns: `{message}`
 ## 4. Website: register, log in, forgot PIN
 
 Website flow: OTP (`purpose: register`) then register with a PIN; later log in with PIN. Each request saves the matching token.
+
+### Verify OTP (registration and Forgot PIN)
+`POST /api/auth/otp/verify` · login: - · success 200
+
+```json
+{ "phone": "{{advocatePhone}}", "code": "{{otp}}", "purpose": "register" }
+```
+
+Returns: `{proof, validMinutes}`. Send `proof` as `otpProof` in `/auth/register` within 60 minutes, for the same number. For Forgot PIN use `purpose` `reset_pin` and send it to `/auth/pin/reset`. A proof works once; a failed registration does not use it up. The apps use this, so a long form cannot outlive the SMS code. Sending the code itself as `otp` still works.
 
 ### Send OTP (register advocate)
 `POST /api/auth/otp/send` · login: - · success 200

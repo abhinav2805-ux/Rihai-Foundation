@@ -12,7 +12,7 @@ import { useNewPin } from "@/hooks/use-new-pin";
 import { useSubmit } from "@/hooks/use-submit";
 import { errorText, useT } from "@/i18n";
 import { registerIntern } from "@/services/auth";
-import { clearRegisterCode, peekRegisterCode } from "@/services/register-code";
+import { clearRegisterProof, peekRegisterProof } from "@/services/register-proof";
 
 export default function InternPin() {
   const t = useT();
@@ -23,16 +23,16 @@ export default function InternPin() {
   const { run, busy } = useSubmit();
   useClearOnBlur(pins.clear);
 
-  if (!phone || !intern?.agree || !peekRegisterCode()) return <Redirect href="/phone" />;
+  if (!phone || !intern?.agree || !peekRegisterProof()) return <Redirect href="/phone" />;
   const details = intern;
 
   function submit() {
     run(async () => {
       setError(null);
       try {
-        const session = await registerIntern(phone, peekRegisterCode(), pins.pin, details);
+        const session = await registerIntern(phone, peekRegisterProof(), pins.pin, details);
         pins.clear();
-        clearRegisterCode();
+        clearRegisterProof();
         await signIn(session);
       } catch (cause) {
         setError(errorText(t, cause));

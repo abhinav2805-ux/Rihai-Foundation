@@ -19,7 +19,7 @@ router.get("/ready", async (_req, res) => {
   }
   res.status(database ? 200 : 503).json({
     database,
-    otp: !!env.sms.apiKey,
+    otp: env.sms.ready,
     fileStorage: env.fileStorage === "drive" ? !!env.driveUpload : !!env.s3,
     storageProvider: env.fileStorage,
     oldDriveFiles: !!env.drive,

@@ -1043,6 +1043,42 @@
      }
     },
     {
+     "name": "Verify OTP (registration, returns proof)",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/auth/otp/verify",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "auth",
+        "otp",
+        "verify"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "Optional. Returns `{proof, validMinutes}`. Send it as `otpProof` instead of `otp` when registering.",
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"phone\": \"{{advocatePhone}}\",\n  \"code\": \"{{otp}}\",\n  \"purpose\": \"register\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
      "name": "Register advocate",
      "request": {
       "method": "POST",

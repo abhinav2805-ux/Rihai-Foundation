@@ -2,7 +2,7 @@ import { one, query, transaction } from "../config/db";
 import { AppError, badRequest, conflict, invalid } from "../utils/errors";
 import { hashPin, newCode, newToken, verifyPin } from "../utils/crypto";
 import { assertPinAllowed } from "../utils/pin";
-import { consumeOtp, markOtpUsed, requestOtp, RESEND_SECONDS, verifyOtp, type OtpPurpose } from "./otp.service";
+import { checkProof, consumeOtp, markOtpUsed, requestOtp, RESEND_SECONDS, verifyOtp, type OtpPurpose } from "./otp.service";
 import { createSession } from "./session.service";
 import { removeFiles, saveFileRow, uploadFiles, type Stored } from "./storage.service";
 import { findAccounts, getUser, upsertPerson, type Role } from "./user.service";
@@ -116,11 +116,12 @@ export async function loginWithPin(role: Role, phone: string, pin: string) {
 }
 
 /** Forgot PIN. Signs out every other device and returns a new session. */
-export async function resetPin(role: Role, phone: string, pin: string, code: string) {
+export async function resetPin(role: Role, phone: string, pin: string, given: { otp?: string; otpProof?: string }) {
   assertPinAllowed(pin, role);
   const account = (await findAccounts(phone)).find((a) => a.role === role);
   // The code is checked even without an account, so an unknown number fails exactly like a wrong code.
-  await consumeOtp(phone, "reset_pin", code);
+  if (given.otpProof) await markOtpUsed(await checkProof(phone, "reset_pin", given.otpProof));
+  else await consumeOtp(phone, "reset_pin", given.otp ?? "");
   if (!account) throw wrongCode();
   if (account.approval === "suspended") throw suspended();
   const hash = await hashPin(pin);
@@ -159,7 +160,8 @@ export type RegisterInput = {
   state: string;
   district: string;
   pin: string;
-  otp: string;
+  otp?: string;
+  otpProof?: string;
   source?: string;
   barState?: string;
   enrollment?: string;
@@ -208,7 +210,9 @@ export async function register(input: RegisterInput, idCard?: Express.Multer.Fil
 
   // Check the code before any file is stored. Keep it unused until registration succeeds,
   // so a failed upload or save can be retried with the same code from the same phone.
-  const otpId = await verifyOtp(phone, "register", input.otp);
+  const otpId = input.otpProof
+    ? await checkProof(phone, "register", input.otpProof)
+    : await verifyOtp(phone, "register", input.otp ?? "");
   const pinHash = await hashPin(input.pin);
   const takesId = role === "advocate" || role === "volunteer";
   const stored: Stored[] = takesId && idCard ? await uploadFiles([idCard], "id-documents", `${input.name} - ${role} - ${phone.slice(-4)}`) : [];

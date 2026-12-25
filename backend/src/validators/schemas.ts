@@ -30,9 +30,16 @@ export const otpSend = z.object({
   purpose: z.enum(["login", "register", "reset_pin"]).default("login"),
   voice: flag,
 });
-export const otpVerify = z.object({ phone, code });
+export const otpVerify = z.object({ phone, code, purpose: z.enum(["login", "register", "reset_pin"]).default("login") });
 export const login = z.object({ role: loginRole, phone, pin: z.coerce.string().max(6) });
-export const pinReset = z.object({ role: loginRole, phone, pin, otp: code });
+// The proof from /auth/otp/verify (purpose register or reset_pin). A plain code is still accepted.
+const otpOrProof = {
+  otpProof: z.preprocess(blank, z.string().max(100).optional()),
+  otp: z.preprocess(blank, code.optional()),
+};
+const hasOtp = (v: { otp?: string; otpProof?: string }) => !!(v.otp || v.otpProof);
+const needOtp = { path: ["otp"], message: "Enter the code you received" };
+export const pinReset = z.object({ role: loginRole, phone, pin, ...otpOrProof }).refine(hasOtp, needOtp);
 export const pinSet = z.object({ pin });
 
 export const register = z.object({
@@ -42,7 +49,7 @@ export const register = z.object({
   state: text(60),
   district: text(60),
   pin,
-  otp: code,
+  ...otpOrProof,
   source: z.preprocess(blank, z.string().toLowerCase().regex(/^[a-z0-9_]{1,30}$/).optional()),
   barState: optionalText(60),
   enrollment: optionalText(40),
@@ -58,7 +65,7 @@ export const register = z.object({
   hours: optionalText(30),
   agree: flag,
   idKind: z.preprocess(blank, z.enum(["aadhaar", "driving_licence"]).optional()),
-});
+}).refine(hasOtp, needOtp);
 
 const profileFields = { fullName: name, state: text(60), district: text(60) };
 export const profileUpdate = z.object(profileFields);

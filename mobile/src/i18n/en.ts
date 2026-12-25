@@ -126,7 +126,8 @@ export const en = {
   forgotPin: {
     title: "Reset your PIN",
     subtitle: "Enter your registered mobile number. We'll send you a verification code.",
-    codeSubtitle: (length: number) => `Enter the ${length}-digit code we sent, then choose a new PIN.`,
+    codeSubtitle: (length: number) => `Enter the ${length}-digit code we sent.`,
+    pinSubtitle: "Your number is verified. Choose a new PIN.",
     sentNotice: "If this number is registered, you will receive a code shortly.",
     newPin: "New PIN",
     confirmPin: "Confirm new PIN",

@@ -116,7 +116,7 @@ export async function mirrorMember(accountId: string, pin: string): Promise<void
     const users = await readTab("Users");
     const found = users.rows.find((r) => r.Phone === m.phone && r.Role === m.role);
     if (found) {
-      if (!env.sms.apiKey) {
+      if (!env.sms.ready) {
         console.warn("Sheet PIN left unchanged: SMS codes are not set up on this server.");
         return;
       }

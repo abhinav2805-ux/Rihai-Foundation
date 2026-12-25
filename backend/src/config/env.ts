@@ -19,6 +19,12 @@ const schema = z.object({
   SESSION_DAYS: number(90),
   RATE_LIMIT_FACTOR: number(1),
 
+  SMS_PROVIDER: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["2factor", "messagecentral"]).default("2factor")),
+  MESSAGECENTRAL_CUSTOMER_ID: optional,
+  MESSAGECENTRAL_AUTH_TOKEN: optional,
+  MESSAGECENTRAL_PASSWORD: optional,
+  MESSAGECENTRAL_EMAIL: optional,
+  MESSAGECENTRAL_BASE_URL: z.preprocess((v) => (v === "" ? undefined : v), z.string().default("https://cpaas.messagecentral.com")),
   TWOFACTOR_API_KEY: optional,
   TWOFACTOR_TEMPLATE: optional,
   TWOFACTOR_BASE_URL: z.preprocess((v) => (v === "" ? undefined : v), z.string().default("https://2factor.in")),
@@ -61,9 +67,28 @@ export const env = {
   sessionDays: e.SESSION_DAYS,
   rateLimitFactor: e.RATE_LIMIT_FACTOR,
   sms: {
-    apiKey: e.TWOFACTOR_API_KEY,
-    template: e.TWOFACTOR_TEMPLATE,
-    baseUrl: e.TWOFACTOR_BASE_URL.replace(/\/$/, ""),
+    provider: e.SMS_PROVIDER,
+    /** True when the chosen provider has everything it needs. */
+    ready:
+      e.SMS_PROVIDER === "messagecentral"
+        ? !!(e.MESSAGECENTRAL_CUSTOMER_ID && (e.MESSAGECENTRAL_AUTH_TOKEN || e.MESSAGECENTRAL_PASSWORD))
+        : !!e.TWOFACTOR_API_KEY,
+    setupHint:
+      e.SMS_PROVIDER === "messagecentral"
+        ? "add MESSAGECENTRAL_CUSTOMER_ID and MESSAGECENTRAL_AUTH_TOKEN (or MESSAGECENTRAL_PASSWORD) to backend/.env"
+        : "add TWOFACTOR_API_KEY to backend/.env",
+    messageCentral: {
+      customerId: e.MESSAGECENTRAL_CUSTOMER_ID,
+      authToken: e.MESSAGECENTRAL_AUTH_TOKEN,
+      password: e.MESSAGECENTRAL_PASSWORD,
+      email: e.MESSAGECENTRAL_EMAIL,
+      baseUrl: e.MESSAGECENTRAL_BASE_URL.replace(/\/$/, ""),
+    },
+    twoFactor: {
+      apiKey: e.TWOFACTOR_API_KEY,
+      template: e.TWOFACTOR_TEMPLATE,
+      baseUrl: e.TWOFACTOR_BASE_URL.replace(/\/$/, ""),
+    },
   },
   s3:
     e.S3_ENDPOINT && e.S3_ACCESS_KEY_ID && e.S3_SECRET_ACCESS_KEY && e.S3_BUCKET
