@@ -70,6 +70,8 @@ export function errorText(t: Messages, error: unknown): string {
       return t.errors.caseClosed;
     case "bad_state":
       return t.errors.badState;
+    case "not_approved":
+      return t.errors.notApproved;
     default:
       return t.errors.generic;
   }

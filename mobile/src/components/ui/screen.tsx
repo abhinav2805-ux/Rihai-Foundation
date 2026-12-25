@@ -1,7 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
+import { ReactNode, RefObject } from "react";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, type ScrollViewInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LanguageSwitch } from "@/components/language-switch";
@@ -49,9 +49,11 @@ type ScreenProps = {
   wide?: boolean;
   /** The child is a list, so Screen does not wrap it in a ScrollView. */
   list?: boolean;
+  /** Lets a screen scroll to a field, such as the intern summary. */
+  scrollRef?: RefObject<ScrollViewInstance | null>;
 };
 
-export function Screen({ children, header, footer, tabbed, languageSwitch = true, wide, list }: ScreenProps) {
+export function Screen({ children, header, footer, tabbed, languageSwitch = true, wide, list, scrollRef }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const bottom = tabbed ? 0 : insets.bottom;
   const width = wide ? "max-w-5xl" : "max-w-xl";
@@ -76,6 +78,7 @@ export function Screen({ children, header, footer, tabbed, languageSwitch = true
           <View className={`w-full ${width} flex-1 self-center px-5 pb-6`}>{children}</View>
         ) : (
           <ScrollView
+            ref={scrollRef}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
             automaticallyAdjustKeyboardInsets

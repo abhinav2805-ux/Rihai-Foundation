@@ -54,6 +54,7 @@ export const hi: Messages = {
     summaryPrivate: "इंटर्न वाले सार से फ़ोन नंबर हटाएँ।",
     caseClosed: "यह मामला बंद है।",
     badState: "यह बदलाव अभी नहीं हो सकता।",
+    notApproved: "यह व्यक्ति इस भूमिका का मंज़ूर सदस्य नहीं है।",
   },
 
   welcome: {
@@ -253,6 +254,23 @@ export const hi: Messages = {
     courtName: "अदालत का नाम",
     courtCaseNo: "अदालत का केस नंबर",
     cnrNumber: "CNR नंबर",
+    allotSathi: "सेवा साथी",
+    allotIntern: "इंटर्न",
+    allotAdvocate: "अधिवक्ता",
+    changeHolder: "बदलें",
+    removeHolder: "हटाएँ",
+    shareNumber: "परिवार का नंबर साझा करें",
+    sensitiveShare: "यह संवेदनशील मामला है। नंबर तभी साझा करें जब ज़रूरी हो।",
+    needSummary: "इंटर्न देने से पहले इंटर्न का सार लिखें।",
+    goToSummary: "सार पर जाएँ",
+    widenState: "यह राज्य दिखाएँ",
+    widenAll: "सभी दिखाएँ",
+    openCount: (count: number) => `${count} खुले मामले`,
+    whatsappWaiting: "WhatsApp संदेश, संदेश सूची में भेजने का इंतज़ार कर रहा है।",
+    confirmRemove: "इस व्यक्ति को मामले से हटाएँ?",
+    confirmAllot: "इस व्यक्ति को यह मामला दें?",
+    pickMember: "सदस्य चुनें",
+    noMembers: "इस सूची में कोई मंज़ूर सदस्य नहीं है।",
   },
 
   forgotPin: {

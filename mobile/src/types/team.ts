@@ -97,6 +97,7 @@ export type TeamCaseDetail = {
 export type TeamMemberRow = {
   id: string;
   name: string;
+  phone: string;
   role: string;
   approval: string;
   district: string | null;

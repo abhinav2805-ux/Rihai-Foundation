@@ -52,6 +52,7 @@ export const en = {
     summaryPrivate: "Remove phone numbers from the intern summary.",
     caseClosed: "This case is closed.",
     badState: "That change is not allowed now.",
+    notApproved: "That person is not an approved member of this role.",
   },
 
   welcome: {
@@ -251,6 +252,23 @@ export const en = {
     courtName: "Court name",
     courtCaseNo: "Court case number",
     cnrNumber: "CNR number",
+    allotSathi: "Seva Sathi",
+    allotIntern: "Intern",
+    allotAdvocate: "Advocate",
+    changeHolder: "Change",
+    removeHolder: "Remove",
+    shareNumber: "Share the family's number",
+    sensitiveShare: "This is a sensitive matter. Share the number only if needed.",
+    needSummary: "Write the intern summary before allotting an intern.",
+    goToSummary: "Go to the summary",
+    widenState: "Show this state",
+    widenAll: "Show all",
+    openCount: (count: number) => `${count} open matters`,
+    whatsappWaiting: "A WhatsApp message is waiting in Messages.",
+    confirmRemove: "Remove this person from the matter?",
+    confirmAllot: "Allot this person to the matter?",
+    pickMember: "Choose a member",
+    noMembers: "No approved member in this list.",
   },
 
   forgotPin: {

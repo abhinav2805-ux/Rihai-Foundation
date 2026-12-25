@@ -146,7 +146,7 @@ export type CaseDraft = {
   documents?: Attachment[];
 };
 
-export type CaseType = { code: string; nameEn: string; nameHi: string; group: "criminal" | "civil_family" };
+export type CaseType = { code: string; nameEn: string; nameHi: string; group: "criminal" | "civil_family"; isSensitive: boolean };
 
 /** A file chosen on the phone and not yet uploaded. */
 export type Attachment = {

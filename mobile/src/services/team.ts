@@ -49,6 +49,10 @@ export function patchTeamCase(ref: string, body: Record<string, unknown>) {
   return apiRequest(`/admin/cases/${encodeURIComponent(ref)}`, { method: "PATCH", body });
 }
 
+export function assignTeamCase(ref: string, body: Record<string, unknown>) {
+  return apiRequest(`/admin/cases/${encodeURIComponent(ref)}/assignment`, { method: "PUT", body });
+}
+
 export function checkTeamReview(id: string, status: "checked" | "returned", note?: string) {
   return apiRequest(`/admin/case-reviews/${id}`, { method: "POST", body: { status, note } });
 }

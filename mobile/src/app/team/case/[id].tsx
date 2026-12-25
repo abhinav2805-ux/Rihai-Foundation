@@ -1,8 +1,9 @@
 import { useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
-import { View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { type ScrollViewInstance, View } from "react-native";
 
 import { AttachmentPicker } from "@/components/attachment-picker";
+import { TeamAllotment } from "@/components/team/allotment";
 import { confirmAction } from "@/components/team/confirm";
 import { statusLabel } from "@/components/team/labels";
 import { AppText } from "@/components/ui/app-text";
@@ -41,6 +42,14 @@ export default function TeamCaseDetail() {
   const [hearing, setHearing] = useState("");
   const [showFamily, setShowFamily] = useState(true);
   const { run, busy } = useSubmit();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const summaryY = useRef(0);
+  const [focusSummary, setFocusSummary] = useState(false);
+
+  function goToSummary() {
+    scrollRef.current?.scrollTo({ y: Math.max(0, summaryY.current - 12), animated: true });
+    setFocusSummary(true);
+  }
 
   const reload = useCallback(() => {
     if (!id) return;
@@ -78,7 +87,7 @@ export default function TeamCaseDetail() {
   }
 
   return (
-    <Screen header={<BackHeader />} wide>
+    <Screen header={<BackHeader />} wide scrollRef={scrollRef}>
       <ListState isLoading={loading} error={error && !data ? errorText(t, error) : null} onRetry={reload}>
         {info ? (
           <>
@@ -168,11 +177,24 @@ export default function TeamCaseDetail() {
             />
             <SectionLabel>{t.team.teamNote}</SectionLabel>
             <TextField label={t.team.teamNote} value={note} onChangeText={setNote} />
-            <SectionLabel>{t.team.internSummary}</SectionLabel>
-            <AppText size="caption" tone="muted" className="mb-2">
-              {t.team.summaryHint}
-            </AppText>
-            <TextField label={t.team.internSummary} value={summary} onChangeText={setSummary} multiline />
+            <TeamAllotment data={data} onSaved={reload} onNeedSummary={goToSummary} />
+            <View
+              onLayout={(event) => {
+                summaryY.current = event.nativeEvent.layout.y;
+              }}
+            >
+              <SectionLabel>{t.team.internSummary}</SectionLabel>
+              <AppText size="caption" tone="muted" className="mb-2">
+                {t.team.summaryHint}
+              </AppText>
+              <TextField
+                label={t.team.internSummary}
+                value={summary}
+                onChangeText={setSummary}
+                multiline
+                autoFocus={focusSummary}
+              />
+            </View>
             <SelectField
               label={t.team.changeStatus}
               value={STATUSES.includes(status) ? status : "Under review"}
