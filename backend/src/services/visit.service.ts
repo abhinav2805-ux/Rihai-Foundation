@@ -24,6 +24,8 @@ async function loadVisit(caseId: string) {
     pin_code: string | null;
     address: string | null;
     volunteer_account_id: string | null;
+    family_lat: number | null;
+    family_lng: number | null;
     created_at: Date;
     accepted_at: Date | null;
     started_at: Date | null;
@@ -32,7 +34,7 @@ async function loadVisit(caseId: string) {
     hold_reason: string | null;
   }>(
     `select id, status, slot_start, slot_end, house, area, landmark, pin_code, address, volunteer_account_id,
-            created_at, accepted_at, started_at, code_verified_at, done_at, hold_reason
+            family_lat, family_lng, created_at, accepted_at, started_at, code_verified_at, done_at, hold_reason
      from visits where case_id = $1 order by created_at desc limit 1`,
     [caseId]
   );
@@ -73,6 +75,8 @@ export async function getVisit(auth: Auth, ref: string) {
     address: visit.address,
     sathiName: sathi?.name ?? null,
     holdReason: visit.hold_reason,
+    familyLat: visit.family_lat,
+    familyLng: visit.family_lng,
     steps: stepsOf(visit, row.created_at),
     position: null,
     code: null,

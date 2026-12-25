@@ -289,7 +289,7 @@ Returns: `{id}`. 409 if the matter is closed or already has an open visit.
 ### One visit
 `GET /api/cases/{{caseId}}/visit` · login: Family or team · success 200
 
-Returns: `{id, status, slotStart, slotEnd, house, area, landmark, pinCode, address, sathiName, holdReason, steps, position, code}`. `position` and `code` are null for now. Nobody receives a phone number.
+Returns: `{id, status, slotStart, slotEnd, house, area, landmark, pinCode, address, sathiName, holdReason, familyLat, familyLng, steps, position, code}`. `position` and `code` are null for now. Nobody receives a phone number.
 
 ### Cancel a visit
 `POST /api/cases/{{caseId}}/visit/cancel` · login: Family · success 200

@@ -122,6 +122,13 @@ function Details({ data, onChanged }: { data: CaseDetail; onChanged: () => void 
       <AppText size="title" className="mb-5 mt-2" accessibilityRole="header">
         {language === "hi" ? caseInfo.caseTypeNameHi : caseInfo.caseTypeName}
       </AppText>
+      {hasVisit ? (
+        <Button
+          label={t.family.visitCard}
+          onPress={() => router.push({ pathname: "/case/visit", params: { id: caseInfo.id } })}
+          className="mb-4"
+        />
+      ) : null}
       {hasVisit === false && caseInfo.appStatus !== "closed" ? (
         <Button
           label={t.family.visitAskAgain}

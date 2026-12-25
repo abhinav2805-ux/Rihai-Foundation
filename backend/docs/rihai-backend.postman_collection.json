@@ -980,7 +980,7 @@
       "method": "GET",
       "url": { "raw": "{{baseUrl}}/cases/{{caseId}}/visit", "host": ["{{baseUrl}}"], "path": ["cases", "{{caseId}}", "visit"] },
       "header": [],
-      "description": "Family or team. `position` and `code` are null for now.",
+      "description": "Family or team. Includes steps, familyLat and familyLng. `position` and `code` are null for now.",
       "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{familyToken}}", "type": "string" }] }
      }
     },
