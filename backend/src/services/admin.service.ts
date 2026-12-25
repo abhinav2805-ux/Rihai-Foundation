@@ -371,6 +371,12 @@ async function assertCanApprove(db: Db, id: string, role: string) {
 
 export async function reviewDocument(staffId: string, documentId: string, status: "accepted" | "rejected", last4?: string) {
   const row = await transaction(staffId, async (db) => {
+    const locked = await db.query<{ id: string; file_id: string | null }>(
+      "select id, file_id from id_documents where id = $1 for update",
+      [documentId]
+    );
+    if (!locked.rowCount) return null;
+    if (status === "accepted" && !locked.rows[0]!.file_id) throw conflict("id_required", "A file is needed before this ID can be accepted");
     const result = await db.query(
       `update id_documents set status = $2, reviewed_by = $3, reviewed_at = now(), number_last4 = coalesce($4, number_last4)
        where id = $1 returning id, status`,
@@ -513,6 +519,13 @@ export async function updateCase(staffId: string, ref: string, patch: CasePatch)
       await db.query("select * from cases where (id::text = $1 or upper(case_code) = upper($1)) and deleted_at is null for update", [ref])
     ).rows[0];
     if (!before) throw notFoundError("Case not found");
+    if (patch.traineeSummary !== undefined && !patch.traineeSummary.trim()) {
+      const held = await db.query(
+        "select 1 from case_assignments where case_id = $1 and role = 'trainee' and status in ('offered','accepted')",
+        [before.id]
+      );
+      if (held.rowCount) throw conflict("summary_required", "Write the intern summary first");
+    }
     const sets = keys.map((k, i) => `${PATCHABLE[k]} = $${i + 2}`);
     const { rows } = await db.query(
       `update cases set ${sets.join(", ")} where id = $1
@@ -551,13 +564,17 @@ export async function registerForFamily(
   const accountId =
     existing?.id ??
     (await transaction(staffId, async (db) => {
-      const personId = await upsertPerson(db, {
-        phone: input.phone,
-        name: input.name,
-        districtId: place.districtId,
-        districtOther: null,
-        stateCode: place.stateCode,
-      });
+      const known = await db.query<{ id: string }>("select id from people where phone = $1", [input.phone]);
+      const personId = known.rows[0]
+        ? known.rows[0].id
+        : await upsertPerson(db, {
+            phone: input.phone,
+            name: input.name,
+            districtId: place.districtId,
+            districtOther: null,
+            stateCode: place.stateCode,
+          });
+      if (known.rows[0]) await db.query("update people set deleted_at = null where id = $1 and deleted_at is not null", [personId]);
       const { rows } = await db.query<{ id: string }>(
         `insert into accounts (person_id, role, user_code, approval, source) values ($1, 'client', $2, 'not_needed', $3)
          on conflict (person_id, role) do update set deleted_at = null returning id`,

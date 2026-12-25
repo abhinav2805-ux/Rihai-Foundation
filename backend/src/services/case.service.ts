@@ -355,7 +355,10 @@ export async function caseDetail(auth: Auth, ref: string) {
       created: row.created_at,
       ...(viewer === "staff" ? { teamNote: row.team_note, traineeSummary: row.trainee_summary, source: row.source } : {}),
     },
-    advocate: !trainee && advocate ? { name: advocate.name, phone: viewer === "staff" || advocate.share_contact ? advocate.phone : null } : null,
+    advocate:
+      (viewer === "staff" || viewer === "family" || viewer === "advocate") && advocate
+        ? { name: advocate.name, phone: viewer === "staff" || advocate.share_contact ? advocate.phone : null }
+        : null,
     allotment: allotment ?? null,
     nextHearing: next?.d ?? null,
     updates: await caseUpdates(row.id, viewer),
@@ -408,6 +411,7 @@ export async function addUpdate(auth: Auth, ref: string, input: NewUpdate, files
   const { row, viewer, allotment } = await openCase(auth, ref);
   if (viewer !== "advocate" && viewer !== "staff") throw forbidden("Only the advocate or the team can send updates");
   if (viewer === "advocate" && allotment !== "accepted") throw forbidden("Accept the matter before sending an update");
+  if (viewer === "staff" && input.type === "closed") throw invalid("Close the matter with a reason from the team case screen");
   if (viewer !== "staff" && (row.status === "Closed" || row.status === "Declined")) throw conflict("closed", "This case is closed");
   if (input.type === "hearing" && !input.hearingDate) throw invalid("Choose the hearing date");
   if (input.type !== "hearing" && !input.note && !files.length) throw invalid("Write a short note or attach a document");

@@ -1993,7 +1993,7 @@
         "value": "application/json"
        }
       ],
-      "description": "Same fields as Register a matter, plus `name`, `phone`, optional `leadId`. Accepts `documents` as form-data\n\nReturns: `{id, caseId}`. The family can later register on the same number and see it",
+      "description": "Same fields as Register a matter, plus `name`, `phone`, optional `leadId`. Accepts `documents` as form-data\n\nReturns: `{id, caseId}`. The family can later register on the same number and see it. If that mobile number already belongs to a person, their name and district stay as they are",
       "auth": {
        "type": "bearer",
        "bearer": [
@@ -2156,7 +2156,7 @@
         "value": "application/json"
        }
       ],
-      "description": "`status` accepted/rejected, optional `last4`\n\nReturns: `{id, status}`",
+      "description": "`status` accepted/rejected, optional `last4`. `accepted` is refused when the document has no file (`id_required`)\n\nReturns: `{id, status}`",
       "auth": {
        "type": "bearer",
        "bearer": [
@@ -2372,7 +2372,7 @@
         "value": "application/json"
        }
       ],
-      "description": "`status` (New, Under review, Advocate assigned, In progress, Hearing scheduled, Bail granted, Closed, Declined), `teamNote`, `traineeSummary`, `courtLevel`, `courtName`, `courtCaseNo`, `cnrNumber`, `closeReason`, `isTest`\n\nReturns: The changed case",
+      "description": "`status` (New, Under review, In progress, Hearing scheduled, Bail granted, Closed, Declined), `teamNote`, `traineeSummary`, `courtLevel`, `courtName`, `courtCaseNo`, `cnrNumber`, `closeReason`, `isTest`. An empty summary is refused while an intern holds the matter\n\nReturns: The changed case",
       "auth": {
        "type": "bearer",
        "bearer": [
@@ -2927,7 +2927,7 @@
        ]
       },
       "header": [],
-      "description": "Returns: Same shape as the family view, limited by role. Includes `allotment`",
+      "description": "Returns: Same shape as the family view, limited by role. Includes `allotment`. A Seva Sathi and an intern get `advocate: null`",
       "auth": {
        "type": "bearer",
        "bearer": [
@@ -2956,7 +2956,7 @@
        ]
       },
       "header": [],
-      "description": "`type` = hearing/order/bail/docs/general/closed; `hearingDate` (YYYY-MM-DD, required for hearing); otherwise a `note` or `files`. Staff may send `visibleToFamily=false`\n\nReturns: `{id, status}`. The family is notified and a WhatsApp message waits in the outbox",
+      "description": "`type` = hearing/order/bail/docs/general/closed; `hearingDate` (YYYY-MM-DD, required for hearing); otherwise a `note` or `files`. Staff may send `visibleToFamily=false`. Staff cannot send `closed` here\n\nReturns: `{id, status}`. The family is notified and a WhatsApp message waits in the outbox",
       "auth": {
        "type": "bearer",
        "bearer": [

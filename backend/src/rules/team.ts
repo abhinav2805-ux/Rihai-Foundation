@@ -17,9 +17,16 @@ export function needsAgreement(role: string) {
   return role === "volunteer";
 }
 
-/** True when the summary still contains a 10-digit mobile number. */
+/** True when the summary still contains an Indian mobile number, with or without spaces or a country code. */
 export function summaryHasPhone(text: string) {
-  return /(?<!\d)\d{10}(?!\d)/.test(text);
+  const pattern = /(?:\+|00)?(?:91[\s.\-]*)?0?[6-9](?:[\s.\-]*\d){9}/g;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(text))) {
+    const before = match.index > 0 ? text[match.index - 1] : "";
+    const after = text[match.index + match[0].length] ?? "";
+    if (!/\d/.test(before) && !/\d/.test(after)) return true;
+  }
+  return false;
 }
 
 const PAYMENT_STEPS: Record<PaymentStatus, readonly PaymentStatus[]> = {

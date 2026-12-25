@@ -550,7 +550,7 @@ Returns: The staff case detail, plus relation, custody, jail, guardian, alternat
 
 Fields: Same fields as Register a matter, plus `name`, `phone`, optional `leadId`. Accepts `documents` as form-data
 
-Returns: `{id, caseId}`. The family can later register on the same number and see it. With `leadId`, the case is linked to that enquiry and the enquiry is marked registered, in the same save
+Returns: `{id, caseId}`. The family can later register on the same number and see it. With `leadId`, the case is linked to that enquiry and the enquiry is marked registered, in the same save. If that mobile number already belongs to a person, their name and district stay as they are; only a family account is added
 
 ### Members
 `GET /api/admin/members?approval=pending` · login: Staff · success 200
@@ -580,7 +580,7 @@ Returns: The member, same as One member
 }
 ```
 
-Fields: `status` accepted/rejected, optional `last4`
+Fields: `status` accepted/rejected, optional `last4`. `accepted` is refused when the document has no file (`id_required`)
 
 Returns: `{id, status}`
 
@@ -639,7 +639,7 @@ Returns: `{card: {idNo, issued, validTill}}`
 }
 ```
 
-Fields: `status` (New, Under review, In progress, Hearing scheduled, Bail granted, Closed, Declined), `teamNote`, `traineeSummary`, `courtLevel`, `courtName`, `courtCaseNo`, `cnrNumber`, `closeReason`, `isTest`. `Advocate assigned` cannot be set by hand. Closed and Declined need `closeReason`. A summary with a 10-digit mobile is refused (`summary_private`)
+Fields: `status` (New, Under review, In progress, Hearing scheduled, Bail granted, Closed, Declined), `teamNote`, `traineeSummary`, `courtLevel`, `courtName`, `courtCaseNo`, `cnrNumber`, `closeReason`, `isTest`. `Advocate assigned` cannot be set by hand. Closed and Declined need `closeReason`. A summary with an Indian mobile number is refused (`summary_private`). An empty summary is refused while an intern holds the matter (`summary_required`)
 
 Returns: The changed case
 
@@ -760,7 +760,7 @@ Run after the team has approved and assigned them.
 ### My assigned cases
 `GET /api/member/cases` · login: Advocate · success 200
 
-Returns: `{pending, cases[]}`. Each case includes `allotment` (`offered` or `accepted`). A trainee gets only the cleaned summary; a Seva Sathi gets no name on sensitive matters
+Returns: `{pending, cases[]}`. Each case includes `allotment` (`offered` or `accepted`). A trainee gets only the cleaned summary; a Seva Sathi gets no name on sensitive matters. The list does not include another member's name
 
 ### Accept or decline a matter
 `POST /api/member/cases/{{caseId}}/response` · login: Advocate · success 200
@@ -778,14 +778,14 @@ Returns: `{status}`
 ### Open an assigned case
 `GET /api/cases/{{caseId}}` · login: Advocate · success 200
 
-Returns: Same shape as the family view, limited by role. Includes `allotment`
+Returns: Same shape as the family view, limited by role. Includes `allotment`. A Seva Sathi and an intern get `advocate: null`
 
 ### Send a case update
 `POST /api/cases/{{caseId}}/updates` · login: Advocate · success 201
 
 Form-data: `type`, `hearingDate`, `note`, `files` (file)
 
-Fields: `type` = hearing/order/bail/docs/general/closed; `hearingDate` (YYYY-MM-DD, required for hearing); otherwise a `note` or `files`. Staff may send `visibleToFamily=false`. An advocate must have accepted the matter first
+Fields: `type` = hearing/order/bail/docs/general/closed; `hearingDate` (YYYY-MM-DD, required for hearing); otherwise a `note` or `files`. Staff may send `visibleToFamily=false`. An advocate must have accepted the matter first. Staff cannot send `closed` here; close the matter with `PATCH /admin/cases/:ref` and a `closeReason`
 
 Returns: `{id, status}`. The family is notified and a WhatsApp message waits in the outbox
 
