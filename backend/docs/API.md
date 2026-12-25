@@ -723,14 +723,14 @@ Returns: `{id, status, note}`
 ### Home visits
 `GET /api/admin/visits?view=waiting` · login: Team · success 200
 
-`view`: `waiting` (nobody chosen yet), `confirmed`, `missed` (the time passed with nobody chosen), `hold`, `help` (a Seva Sathi asked for help). Also `page`, `limit`.
+`view`: `waiting` (nobody chosen yet), `confirmed`, `missed` (the time passed with nobody chosen), `hold`, `help` (a Seva Sathi asked for help), `done`. Also `page`, `limit`.
 
 Returns: a list of `{id, caseId, status, slotStart, slotEnd, area, district, state, sensitive, sathiName, offers, totalCount}`.
 
 ### One home visit
 `GET /api/admin/visits/{{visitId}}` · login: Team · success 200
 
-Returns: the same with `caseRef, address, landmark, familyName, familyPhone, sathiId, sathiPhone, distanceKm, acceptedAt, startedAt, arrivedDistanceM, codeVerifiedAt, doneAt, holdReason, note, missed, created, arrivalNote, alert, refusals` and `offers`: `[{id, name, phone, district, km, offeredAt, openCases}]`. Never the code.
+Returns: the same with `caseRef, address, landmark, familyName, familyPhone, sathiId, sathiPhone, distanceKm, acceptedAt, startedAt, arrivedDistanceM, codeVerifiedAt, doneAt, papers, holdReason, note, missed, created, arrivalNote, alert, refusals` and `offers`: `[{id, name, phone, district, km, offeredAt, openCases}]`. Never the code.
 
 ### Confirm a Seva Sathi for a visit
 `POST /api/admin/visits/{{visitId}}/confirm` · login: Team · success 200
@@ -865,6 +865,20 @@ Returns: `{id, caseId, status, slotStart, slotEnd, address, landmark, lat, lng, 
 `POST /api/member/visits/{{visitId}}/code` · login: Seva Sathi · success 200
 
 JSON: `{code}` (6 digits). Returns `{verified: true}`, or `{verified: false, state, triesLeft}` with `state` `valid`, `locked` (5 wrong tries) or `expired` (15 minutes). No reply ever holds the code.
+
+### Papers and details during a visit
+Only after the family's code is right, and until the visit is finished. The matter must be registered (409 `matter_needed`): when the family registers one during the visit, it is linked by itself.
+
+`GET /api/member/visits/{{visitId}}/papers` · Returns `{documents, details}`. `documents` are only those this Seva Sathi added.
+
+`POST /api/member/visits/{{visitId}}/papers` · form-data `files` (up to 5 JPG/PNG/WEBP/HEIC/PDF, 5 MB each) · success 201
+
+`PATCH /api/member/visits/{{visitId}}/details` · JSON, any of `policeStation`, `firNumber`, `sections`, `courtName`, `courtCaseNo`, `cnrNumber`, `nextDate`, `description`. An empty value is ignored, so nothing saved can be emptied.
+
+### Finish a visit
+`POST /api/member/visits/{{visitId}}/finish` · login: Seva Sathi · success 200
+
+JSON: `{reason}`, needed only when no paper was added (422 `papers_reason`). After this the Seva Sathi can add or change nothing, and no longer gets the address.
 
 ### Cannot go, or need help
 `POST /api/member/visits/{{visitId}}/cannot-go` with `{reason}` · until arrival. The visit goes back to the list.

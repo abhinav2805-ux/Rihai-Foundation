@@ -5,13 +5,14 @@ import type { Page } from "./admin.service";
 import { assignIn } from "./assignment.service";
 import { acceptVisit, assertChange, cancelVisitIn, holdVisit, lockVisit, resumeVisit, type LockedVisit } from "./visit-state.service";
 
-export type VisitListView = "waiting" | "confirmed" | "missed" | "hold" | "help";
+export type VisitListView = "waiting" | "confirmed" | "missed" | "hold" | "help" | "done";
 
 const VIEWS: Record<VisitListView, { where: string; order: string }> = {
   waiting: { where: "v.status = 'Open' and v.slot_start > now()", order: "v.slot_start" },
   confirmed: { where: "v.status in ('Accepted','On the way','Arrived')", order: "v.slot_start" },
   missed: { where: "v.status = 'Open' and v.slot_start <= now()", order: "v.slot_start desc" },
   hold: { where: "v.status = 'On hold'", order: "v.slot_start" },
+  done: { where: "v.status = 'Done'", order: "v.done_at desc" },
   help: { where: "exists (select 1 from visit_alerts h where h.visit_id = v.id and h.handled_at is null)", order: "v.slot_start" },
 };
 
@@ -44,7 +45,7 @@ export async function visitDetail(id: string) {
     `select ${ROW}, c.id as "caseRef", v.address, v.landmark, coalesce(c.contact_name, fp.full_name) as "familyName",
             coalesce(c.contact_phone, fp.phone) as "familyPhone", v.volunteer_account_id as "sathiId", vp.phone as "sathiPhone",
             v.distance_km as "distanceKm", v.accepted_at as "acceptedAt", v.started_at as "startedAt",
-            v.arrived_distance_m as "arrivedDistanceM", v.code_verified_at as "codeVerifiedAt", v.done_at as "doneAt",
+            v.arrived_distance_m as "arrivedDistanceM", v.code_verified_at as "codeVerifiedAt", v.done_at as "doneAt", v.docs_count as "papers",
             v.arrival_note as "arrivalNote", v.hold_reason as "holdReason", v.note, v.created_at as created
      ${FROM} where v.id = $1 and c.deleted_at is null`,
     [id]

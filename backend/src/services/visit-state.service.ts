@@ -150,3 +150,24 @@ export async function releaseVisitsOf(db: Db, accountId: string) {
     await db.query("update visits set volunteer_account_id = null where id = $1", [visit.id]);
   }
 }
+
+/**
+ * The family registered the matter during a visit they had asked for first. The visit now belongs to that matter,
+ * and so does the Seva Sathi at the door.
+ */
+export async function linkEarlyVisit(db: Db, familyId: string, caseId: string) {
+  const { rows } = await db.query<LockedVisit>(
+    `${LOCKED} where v.family_account_id = $1 and v.case_id is null and v.status = 'Arrived' and v.code_verified_at is not null
+     for update of v`,
+    [familyId]
+  );
+  const visit = rows[0];
+  if (!visit) return;
+  await db.query("update visits set case_id = $2 where id = $1", [visit.id, caseId]);
+  if (visit.volunteer_account_id) {
+    await db.query(
+      `insert into case_assignments (case_id, account_id, role, status, share_contact) values ($1, $2, 'volunteer', 'accepted', false)`,
+      [caseId, visit.volunteer_account_id]
+    );
+  }
+}

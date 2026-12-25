@@ -3124,6 +3124,38 @@
      }
     },
     {
+     "name": "Papers and details of a visit",
+     "request": {
+      "method": "GET",
+      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/papers", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "papers"] },
+      "header": [],
+      "description": "After the code is right. Only the files this Seva Sathi added.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] }
+     }
+    },
+    {
+     "name": "Fill in missing details",
+     "request": {
+      "method": "PATCH",
+      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/details", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "details"] },
+      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "description": "Empty values are ignored.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
+      "body": { "mode": "raw", "raw": "{\n  \"courtName\": \"District Court\"\n}" }
+     }
+    },
+    {
+     "name": "Finish a visit",
+     "request": {
+      "method": "POST",
+      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/finish", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "finish"] },
+      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "description": "`reason` is needed when no paper was added.",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
+      "body": { "mode": "raw", "raw": "{\n  \"reason\": \"The family has no papers\"\n}" }
+     }
+    },
+    {
      "name": "Cannot go",
      "request": {
       "method": "POST",

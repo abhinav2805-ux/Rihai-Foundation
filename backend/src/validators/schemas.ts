@@ -133,6 +133,17 @@ export const visitAlert = z.object({ lat: z.preprocess(blank, position.lat.optio
 export const visitCode = z.object({ code: z.coerce.string().trim().regex(/^[0-9]{6}$/, "Enter the 6-digit code") });
 export const visitReason = z.object({ reason: text(500) });
 export const newCase = z.object(caseFields);
+export const visitDetails = z.object({
+  policeStation: caseFields.policeStation,
+  firNumber: caseFields.firNumber,
+  sections: caseFields.sections,
+  courtName: caseFields.courtName,
+  courtCaseNo: caseFields.courtCaseNo,
+  cnrNumber: caseFields.cnrNumber,
+  nextDate: caseFields.nextDate,
+  description: optionalText(5000),
+});
+export const visitFinish = z.object({ reason: optionalText(300) });
 export const adminNewCase = z.object({ ...caseFields, name, phone, leadId: z.preprocess(blank, uuid.optional()) });
 export const memberDocument = z.object({ kind: z.enum(["bar_council_id", "aadhaar", "driving_licence", "photo_id", "college_id"]) });
 export const reviewCheck = z.object({
@@ -218,7 +229,7 @@ export const leadList = z.object({
   wants: z.preprocess(blank, z.enum(["legal_help", "advocate", "volunteer", "trainee", "contact", "other"]).optional()),
 });
 export const paymentList = z.object({ ...paging, status: z.preprocess(blank, z.enum(["pending", "verified", "failed", "refunded"]).optional()) });
-export const visitList = z.object({ ...paging, view: z.enum(["waiting", "confirmed", "missed", "hold", "help"]).default("waiting") });
+export const visitList = z.object({ ...paging, view: z.enum(["waiting", "confirmed", "missed", "hold", "help", "done"]).default("waiting") });
 export const visitConfirm = z.object({ accountId: uuid });
 export const outboxList = z.object({ ...paging, status: z.enum(["queued", "sent", "failed"]).default("queued") });
 

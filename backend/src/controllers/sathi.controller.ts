@@ -3,6 +3,7 @@ import * as schema from "../validators/schemas";
 import * as nearbyVisits from "../services/visit-nearby.service";
 import { checkCode } from "../services/visit-code.service";
 import * as journey from "../services/visit-journey.service";
+import * as papers from "../services/visit-papers.service";
 import { session } from "../middleware/auth";
 
 const visitId = (req: Request) => schema.idParam.parse(req.params).id;
@@ -50,4 +51,21 @@ export async function help(req: Request, res: Response) {
 
 export async function code(req: Request, res: Response) {
   res.json(await checkCode(session(req), visitId(req), schema.visitCode.parse(req.body).code));
+}
+
+export async function getPapers(req: Request, res: Response) {
+  res.json(await papers.getPapers(session(req), visitId(req)));
+}
+
+export async function addPapers(req: Request, res: Response) {
+  const files = (req.files as Express.Multer.File[] | undefined) ?? [];
+  res.status(201).json(await papers.addPapers(session(req), visitId(req), files));
+}
+
+export async function saveDetails(req: Request, res: Response) {
+  res.json(await papers.saveDetails(session(req), visitId(req), schema.visitDetails.parse(req.body)));
+}
+
+export async function finish(req: Request, res: Response) {
+  res.json(await papers.finish(session(req), visitId(req), schema.visitFinish.parse(req.body ?? {}).reason));
 }

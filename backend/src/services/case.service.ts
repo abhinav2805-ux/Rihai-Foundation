@@ -6,7 +6,7 @@ import { resolvePlace } from "./location.service";
 import { notify, type NotificationType } from "./notification.service";
 import { MAX_FILES, readFile, removeFiles, saveFileRow, uploadFiles } from "./storage.service";
 import type { Auth } from "./session.service";
-import { cancelCaseVisit } from "./visit-state.service";
+import { cancelCaseVisit, linkEarlyVisit } from "./visit-state.service";
 
 const MAX_DOCUMENTS_PER_CASE = 20;
 
@@ -43,10 +43,18 @@ export function parseSections(text: string) {
   return [...result.values()];
 }
 
-const firYear = (fir: string) => {
+export const firYear = (fir: string) => {
   const year = Number(fir.match(/^\s*\d+\s*\/\s*((?:19|20)\d\d)\s*$/)?.[1]);
   return Number.isInteger(year) && year >= 1950 ? year : null;
 };
+
+/** Replaces the searchable sections with those in the text. */
+export async function saveSections(db: Db, caseId: string, text: string) {
+  await db.query("delete from case_sections where case_id = $1", [caseId]);
+  for (const s of parseSections(text)) {
+    await db.query("insert into case_sections (case_id, act, section) values ($1,$2,$3) on conflict do nothing", [caseId, s.act, s.section]);
+  }
+}
 
 export type NewCase = {
   caseType: string;
@@ -136,11 +144,7 @@ export async function createCase(
         ]
       );
       const created = rows[0]!;
-      for (const s of parseSections(input.sections ?? "")) {
-        await db.query("insert into case_sections (case_id, act, section) values ($1,$2,$3) on conflict do nothing", [
-          created.id, s.act, s.section,
-        ]);
-      }
+      await saveSections(db, created.id, input.sections ?? "");
       for (const item of stored) {
         const fileId = await saveFileRow(db, item, clientAccountId);
         await db.query("insert into case_documents (case_id, file_id) values ($1, $2)", [created.id, fileId]);
@@ -153,6 +157,7 @@ export async function createCase(
         message: `Your matter is registered. Case number: ${created.case_code}. आपका मामला दर्ज हो गया है।`,
       });
       if (leadId) await linkLead(db, created.id, leadId, actor);
+      await linkEarlyVisit(db, clientAccountId, created.id);
       return { id: created.id, caseId: created.case_code };
     });
   } catch (error) {
@@ -377,25 +382,36 @@ export async function caseDetail(auth: Auth, ref: string) {
 export async function addDocuments(auth: Auth, ref: string, files: Express.Multer.File[]) {
   const { row, viewer } = await openCase(auth, ref);
   if (!seesDocuments(viewer)) throw forbidden("You cannot add documents to this case");
+  await saveCaseFiles(row, auth.accountId, files);
+  return caseDocuments(row, viewer);
+}
+
+/** Uploads and saves files on a matter. `check` runs on the locked matter, before anything is saved. */
+export async function saveCaseFiles(
+  matter: { id: string; case_code: string },
+  accountId: string | null,
+  files: Express.Multer.File[],
+  check?: (db: Db) => Promise<void>
+) {
   if (!files.length) throw invalid("Choose at least one file");
   const count = async (db: Db) =>
-    (await db.query<{ n: number }>("select count(*) as n from case_documents where case_id = $1", [row.id])).rows[0]!.n;
-  const stored = await uploadFiles(files, "case-documents", row.case_code);
+    (await db.query<{ n: number }>("select count(*) as n from case_documents where case_id = $1", [matter.id])).rows[0]!.n;
+  const stored = await uploadFiles(files, "case-documents", matter.case_code);
   try {
-    await transaction(auth.accountId, async (db) => {
-      await db.query("select 1 from cases where id = $1 for update", [row.id]);
+    await transaction(accountId, async (db) => {
+      await db.query("select 1 from cases where id = $1 for update", [matter.id]);
+      await check?.(db);
       if ((await count(db)) + stored.length > MAX_DOCUMENTS_PER_CASE)
         throw conflict("too_many", `A case can hold ${MAX_DOCUMENTS_PER_CASE} documents`);
       for (const item of stored) {
-        const fileId = await saveFileRow(db, item, auth.accountId);
-        await db.query("insert into case_documents (case_id, file_id) values ($1, $2)", [row.id, fileId]);
+        const fileId = await saveFileRow(db, item, accountId);
+        await db.query("insert into case_documents (case_id, file_id) values ($1, $2)", [matter.id, fileId]);
       }
     });
   } catch (error) {
     await removeFiles(stored);
     throw error;
   }
-  return caseDocuments(row, viewer);
 }
 
 export type NewUpdate = {
@@ -474,7 +490,11 @@ export async function openFile(auth: Auth, fileId: string) {
   const own =
     auth.accountId &&
     (await one(
-      `select 1 from id_documents where file_id = $1 and account_id = $2`,
+      `select 1 from id_documents where file_id = $1 and account_id = $2
+       union all
+       -- A Seva Sathi may look at a paper they added, until they finish that visit.
+       select 1 from case_documents cd join files f on f.id = cd.file_id join visits v on v.case_id = cd.case_id
+       where f.id = $1 and f.uploaded_by = $2 and v.volunteer_account_id = $2 and v.status = 'Arrived' and v.code_verified_at is not null`,
       [fileId, auth.accountId]
     ));
   if (auth.role !== "staff" && !own) {

@@ -35,22 +35,25 @@ const MINE = `select v.id, v.case_id, c.case_code, v.status, v.slot_start, v.slo
   left join people fp on fp.id = fa.person_id
   where v.volunteer_account_id = $1`;
 
-const mineView = (row: MineRow) => ({
-  id: row.id,
-  caseId: row.case_code,
-  status: row.status,
-  slotStart: row.slot_start,
-  slotEnd: row.slot_end,
-  address: row.address,
-  landmark: row.landmark,
-  lat: row.family_lat,
-  lng: row.family_lng,
-  familyName: row.family_name,
-  leaveFrom: leaveFrom(row.slot_start),
-  codeVerified: !!row.code_verified_at,
-  matterRegistered: !!row.case_id,
-  positionEveryMs: VISIT.positionEveryMs,
-});
+const NO_PLACE = { address: null, landmark: null, lat: null, lng: null, familyName: null };
+
+/** Once a visit is over, the family's name and address are gone from the Seva Sathi's phone. */
+function mineView(row: MineRow) {
+  const over = row.status === "Done" || row.status === "Cancelled";
+  const place = { address: row.address, landmark: row.landmark, lat: row.family_lat, lng: row.family_lng, familyName: row.family_name };
+  return {
+    id: row.id,
+    caseId: row.case_code,
+    status: row.status,
+    slotStart: row.slot_start,
+    slotEnd: row.slot_end,
+    ...(over ? NO_PLACE : place),
+    leaveFrom: leaveFrom(row.slot_start),
+    codeVerified: !!row.code_verified_at,
+    matterRegistered: !!row.case_id,
+    positionEveryMs: VISIT.positionEveryMs,
+  };
+}
 
 export async function listMine(auth: Auth) {
   const rows = await query<MineRow>(
