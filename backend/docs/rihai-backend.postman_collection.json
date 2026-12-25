@@ -2,7 +2,7 @@
  "info": {
   "name": "Rihai Foundation API",
   "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-  "description": "Fill the variables (phones, names, PINs), then run the folders in order. Put each SMS code in the `otp` variable."
+  "description": "Fill the variables (phones, names, PINs), then run the folders in order. Put each SMS code in the `otp` variable. Home visit tables and rules are in place; visit requests come in the next branches."
  },
  "variable": [
   {

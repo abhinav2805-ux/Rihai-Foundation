@@ -270,6 +270,10 @@ Returns: `{message}`
 
 Returns: `{message}`
 
+## 3a. Home visits
+
+Migration `011_visits.sql` adds visit address fields, `visit_live` (position and door code, not audited) and `visit_requests`. Slot, status, distance and code rules live in `src/rules/visit.ts`. Visit endpoints come in the next branches.
+
 ## 4. Website: register, log in, forgot PIN
 
 Website flow: OTP (`purpose: register`) then register with a PIN; later log in with PIN. Each request saves the matching token.
