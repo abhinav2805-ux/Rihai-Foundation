@@ -56,7 +56,7 @@ export default function OtpVerification() {
     setError(null);
     setCode("");
     try {
-      return await sendOtp(phone, holdsRegisterCode(role) ? "register" : "login");
+      return await sendOtp(phone, holdsRegisterCode(role) ? "register" : "login", role);
     } catch (cause) {
       setError(errorText(t, cause));
       return null;

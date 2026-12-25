@@ -100,6 +100,7 @@ export const en = {
   },
 
   phone: {
+    hasAccount: "This number already has an account in this role. Please sign in.",
     title: "Enter your mobile number",
     subtitle: "We'll send you a verification code to securely access your account.",
     sendCode: "Send code",

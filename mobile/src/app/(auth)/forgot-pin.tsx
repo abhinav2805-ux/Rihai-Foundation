@@ -30,7 +30,7 @@ export default function ForgotPin() {
   const staff = useLocalSearchParams<{ staff?: string }>().staff === "1";
   const [stage, setStage] = useState<"phone" | "code" | "pin">("phone");
   const [phone, setPhone] = useState(onboarding.phone);
-  const [role, setRole] = useState<Role>(staff ? "staff" : "client");
+  const [role, setRole] = useState<Role>(staff ? "staff" : onboarding.role);
   const [code, setCode] = useState("");
   // Memory only, never saved or logged.
   const [proof, setProof] = useState("");
@@ -47,7 +47,7 @@ export default function ForgotPin() {
     run(async () => {
       setError(null);
       try {
-        setResendAfter(await sendOtp(phone, "reset_pin"));
+        setResendAfter(await sendOtp(phone, "reset_pin", role));
         setStage("code");
       } catch (cause) {
         setError(errorText(t, cause));
@@ -59,7 +59,7 @@ export default function ForgotPin() {
     setError(null);
     setCode("");
     try {
-      return await sendOtp(phone, "reset_pin");
+      return await sendOtp(phone, "reset_pin", role);
     } catch (cause) {
       setError(errorText(t, cause));
       return null;

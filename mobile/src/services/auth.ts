@@ -1,7 +1,7 @@
 import { APP_ROLE, DEFAULT_RESEND_SECONDS } from "@/constants/auth";
 import { apiRequest } from "@/services/api";
 import { appendFiles } from "@/services/files";
-import type { AccountState, AdvocateDetails, InternDetails, SathiDetails, Session } from "@/types";
+import type { AccountState, AdvocateDetails, InternDetails, Role, SathiDetails, Session } from "@/types";
 
 type OtpPurpose = "login" | "register" | "reset_pin";
 type ServerAccount = Omit<AccountState, "agreed">;
@@ -33,11 +33,14 @@ function toSession({ token, phone, profile, hasPin, role, approval, user }: Sign
   };
 }
 
-/** Returns how many seconds to wait before another code may be asked for. */
-export async function sendOtp(phone: string, purpose: OtpPurpose): Promise<number> {
+/**
+ * Returns how many seconds to wait before another code may be asked for. For a sign-up the server looks for an account
+ * first and answers `exists` or `other_role` without sending an SMS.
+ */
+export async function sendOtp(phone: string, purpose: OtpPurpose, role: Role): Promise<number> {
   const result = await apiRequest<{ resendAfterSeconds?: number }>("/auth/otp/send", {
     method: "POST",
-    body: { phone, purpose },
+    body: { phone, purpose, role },
   });
   return result.resendAfterSeconds ?? DEFAULT_RESEND_SECONDS;
 }

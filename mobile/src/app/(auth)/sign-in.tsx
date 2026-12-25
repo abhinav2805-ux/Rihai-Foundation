@@ -25,7 +25,7 @@ export default function SignIn() {
   const { signIn } = useSession();
   const onboarding = useOnboarding();
   const [phone, setPhone] = useState(onboarding.phone);
-  const [role, setRole] = useState<Role>("client");
+  const [role, setRole] = useState<Role>(onboarding.role);
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { run, busy } = useSubmit();
@@ -47,7 +47,8 @@ export default function SignIn() {
   }
 
   function forgotPin() {
-    onboarding.update({ phone });
+    // No code is sent for a role this number does not have, so the choice goes along.
+    onboarding.update({ phone, role });
     router.push("/forgot-pin");
   }
 
