@@ -1,7 +1,8 @@
 {
   "expo": {
     "name": "Rihai Foundation",
-    "slug": "mobile",
+    "slug": "rihai-foundation",
+    "owner": "rihai-foundation",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -48,6 +49,11 @@
       ],
       "react-native-maps"
     ],
+    "extra": {
+      "eas": {
+        "projectId": "156a07a2-35f6-4311-9654-790ec6038a36"
+      }
+    },
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
