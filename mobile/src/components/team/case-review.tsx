@@ -29,18 +29,21 @@ export function CaseReview({ data, onSaved }: { data: TeamCaseDetail; onSaved: (
             <ListRow
               icon="file"
               title={review.fileName || t.team.internReview}
-              onPress={() =>
-                openDocument(caseFilePath(review.fileId!, data.caseInfo.id), review.fileName || "review", review.fileType || "application/pdf")
-              }
+              onPress={() => {
+                setError(null);
+                openDocument(caseFilePath(review.fileId!, data.caseInfo.id), review.fileName || "review", review.fileType || "application/pdf").catch(
+                  () => setError(t.family.couldNotOpen)
+                );
+              }}
             />
+          ) : null}
+          {error ? (
+            <AppText size="small" tone="danger" className="mb-2">
+              {error}
+            </AppText>
           ) : null}
           {review.status === "submitted" ? (
             <>
-              {error ? (
-                <AppText size="small" tone="danger" className="mb-2">
-                  {error}
-                </AppText>
-              ) : null}
               <Button
                 label={t.team.reviewChecked}
                 loading={busy}

@@ -50,7 +50,10 @@ export function CaseDocuments({
           key={file.id}
           icon="file"
           title={file.name}
-          onPress={() => openDocument(caseFilePath(file.id, caseRef), file.name, file.type)}
+          onPress={() => {
+            setError(null);
+            openDocument(caseFilePath(file.id, caseRef), file.name, file.type).catch(() => setError(t.family.couldNotOpen));
+          }}
         />
       ))}
       <AttachmentPicker files={files} onChange={onFiles} />

@@ -1,5 +1,6 @@
 import * as DocumentPicker from "expo-document-picker";
 import { Directory, File, Paths } from "expo-file-system";
+import * as IntentLauncher from "expo-intent-launcher";
 import * as Sharing from "expo-sharing";
 import { Platform } from "react-native";
 
@@ -123,8 +124,22 @@ export function caseFilePath(fileId: string, caseRef: string) {
     : `/files/${fileId}`;
 }
 
+let opening: { path: string; done: Promise<void> } | null = null;
+
 /** Documents are private, so they are downloaded with the session token and then opened. */
-export async function openDocument(path: string, name: string, mimeType: string) {
+export function openDocument(path: string, name: string, mimeType: string): Promise<void> {
+  // A second tap waits for the first one instead of starting another download and viewer.
+  if (opening) {
+    return opening.path === path ? opening.done : Promise.reject(new Error("Another file is still opening."));
+  }
+  const done = fetchAndShow(path, name, mimeType).finally(() => {
+    opening = null;
+  });
+  opening = { path, done };
+  return done;
+}
+
+async function fetchAndShow(path: string, name: string, mimeType: string) {
   const url = `${API_URL}${path}`;
   const failed = new Error("Could not open the file. Please try again.");
 
@@ -147,6 +162,24 @@ export async function openDocument(path: string, name: string, mimeType: string)
       .uri;
   } catch {
     throw failed;
+  }
+  await showFile(uri, name, mimeType);
+}
+
+/** Opens the file in the phone's viewer. Sharing is only the fallback, and the way on iOS. */
+async function showFile(uri: string, name: string, mimeType: string) {
+  if (Platform.OS === "android") {
+    try {
+      await IntentLauncher.startActivityAsync("android.intent.action.VIEW", {
+        data: new File(uri).contentUri,
+        type: mimeType,
+        flags: 1, // FLAG_GRANT_READ_URI_PERMISSION: the viewer may read this one file.
+      });
+      return;
+    } catch (cause) {
+      // Usually no app on the phone opens this kind of file.
+      if (__DEV__) console.warn("Could not open a viewer", cause);
+    }
   }
   await Sharing.shareAsync(uri, { mimeType, dialogTitle: name });
 }
