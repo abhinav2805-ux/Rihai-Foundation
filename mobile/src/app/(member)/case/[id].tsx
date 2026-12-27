@@ -151,7 +151,7 @@ function MemberCaseBody({
           <AppText size="small" tone="muted" className="mb-3">
             {t.member.reviewHint}
           </AppText>
-          <TextField label={t.member.reviewTitle} multiline value={review} onChangeText={setReview} />
+          <TextField voice label={t.member.reviewTitle} multiline value={review} onChangeText={setReview} />
           <AttachmentPicker files={reviewFiles} onChange={setReviewFiles} />
           <Notice icon="info" text={t.member.reviewNeedsStorage} />
           {reviewSaved ? <Notice icon="check-circle" text={t.member.reviewSaved} /> : null}
@@ -193,7 +193,7 @@ function MemberCaseBody({
               onChangeText={setHearingDate}
             />
           ) : null}
-          <TextField label={t.member.note} multiline value={note} onChangeText={setNote} />
+          <TextField voice label={t.member.note} multiline value={note} onChangeText={setNote} />
           {sent ? <Notice icon="check-circle" text={t.member.sent} /> : null}
           <Button label={t.member.sendUpdate} onPress={send} loading={busy} />
         </View>

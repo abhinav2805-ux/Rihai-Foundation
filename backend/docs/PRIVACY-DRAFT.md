@@ -8,6 +8,10 @@ Check this text and fill the [brackets] before it goes on rihaifoundation.com.
 - For advocates, Seva Sathi and interns: identity documents (such as Aadhaar, driving licence, Bar Council ID or college ID).
 - Location, only while you use the app, to arrange a home visit. During a visit, the Seva Sathi's location is shown to the family being visited.
 
+- Photos you take with the camera in the app: papers, ID and the photo on a Seva Sathi's ID card.
+- Training: which videos you watched, your test results, your certificate and ID card number.
+- When you fill a box by speaking, your phone's speech service (usually Google) turns the sound into text. The app does not save the sound or send it to us.
+
 ## Why we use it
 To verify your account, review and manage your case, arrange visits and contact you.
 
@@ -16,7 +20,9 @@ Authorised team members, and the advocate, Seva Sathi or intern assigned to your
 We do not sell your data or use it for advertising.
 
 ## Services that process it for us
-Cloud hosting and database providers, Google Drive and Google Sheets (file and record storage), Google Maps, and an SMS provider for one-time codes.
+Cloud hosting and database providers, Google Drive and Google Sheets (file and record storage), OpenStreetMap tiles (OpenFreeMap), YouTube for training videos, and an SMS provider for one-time codes.
+
+Anyone who scans the QR code on an ID card or certificate sees the name, district, state and whether it is valid.
 
 ## How long we keep it
 [Foundation to decide, for example: until the matter is closed and then N years.]

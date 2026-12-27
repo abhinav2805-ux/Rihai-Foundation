@@ -47,7 +47,21 @@
           "isAndroidBackgroundLocationEnabled": false
         }
       ],
-      "react-native-maps",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Rihai Foundation to use the camera to photograph your papers, ID and card photo.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow Rihai Foundation to use the microphone while you fill a box by speaking.",
+          "speechRecognitionPermission": "Allow Rihai Foundation to turn your speech into text."
+        }
+      ],
       "./plugins/with-release-shrinking-off"
     ],
     "extra": {

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 
+import { CameraButton } from "@/components/camera-button";
 import { AppText } from "@/components/ui/app-text";
 import { TextButton } from "@/components/ui/button";
 import { ErrorText } from "@/components/ui/display";
@@ -48,6 +49,12 @@ export function IdFileField({
           {file.name}
         </AppText>
       ) : null}
+      <CameraButton
+        onPhoto={(photo) => {
+          setError(null);
+          onChange(photo);
+        }}
+      />
       <TextButton label={chooseLabel} icon="paperclip" onPress={choose} />
       {file ? <TextButton label={t.family.removeFile(file.name)} icon="x" onPress={() => onChange(null)} /> : null}
       <ErrorText message={error} />

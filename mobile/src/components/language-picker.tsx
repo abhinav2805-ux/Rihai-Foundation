@@ -6,14 +6,10 @@ import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { BackHeader, Screen } from "@/components/ui/screen";
 import { RadioDot } from "@/components/ui/selection";
+import { LANGUAGES } from "@/constants/languages";
 import { useSession } from "@/context/session";
 import { colors } from "@/theme/colors";
 import type { Language } from "@/types";
-
-const LANGUAGES: { value: Language; glyph: string; title: string; subtitle: string }[] = [
-  { value: "hi", glyph: "अ", title: "हिन्दी", subtitle: "Hindi" },
-  { value: "en", glyph: "A", title: "English", subtitle: "अंग्रेज़ी" },
-];
 
 /** COM-03 */
 export function LanguagePicker({ onDone }: { onDone: () => void }) {
@@ -26,7 +22,11 @@ export function LanguagePicker({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <Screen header={<BackHeader />} languageSwitch={false}>
+    <Screen
+      header={<BackHeader />}
+      languageSwitch={false}
+      footer={<Button label="आगे बढ़ें / Continue" trailingIcon="arrow-right" onPress={confirm} />}
+    >
       <MaterialIcons name="translate" size={34} color={colors.ink} />
       <AppText size="title" className="mt-3" accessibilityRole="header">
         अपनी भाषा चुनें
@@ -39,26 +39,26 @@ export function LanguagePicker({ onDone }: { onDone: () => void }) {
         Continue in your preferred language.
       </AppText>
 
-      <View className="mt-7 gap-4">
+      <View className="mt-6 gap-2">
         {LANGUAGES.map((item) => {
-          const active = selected === item.value;
+          const active = selected === item.code;
           return (
             <Pressable
-              key={item.value}
+              key={item.code}
               accessibilityRole="radio"
               accessibilityState={{ checked: active }}
-              onPress={() => setSelected(item.value)}
-              className={`flex-row items-center rounded-xl border-2 p-5 ${
+              onPress={() => setSelected(item.code)}
+              className={`flex-row items-center rounded-xl border-2 px-4 py-2.5 ${
                 active ? "border-ink bg-subtle" : "border-line bg-white"
               }`}
             >
-              <AppText size="display" className="w-14">
+              <AppText size="title" className="w-14">
                 {item.glyph}
               </AppText>
               <View className="flex-1">
-                <AppText weight="semibold">{item.title}</AppText>
+                <AppText weight="semibold">{item.name}</AppText>
                 <AppText size="small" tone="muted">
-                  {item.subtitle}
+                  {item.english}
                 </AppText>
               </View>
               <RadioDot selected={active} />
@@ -67,12 +67,6 @@ export function LanguagePicker({ onDone }: { onDone: () => void }) {
         })}
       </View>
 
-      <Button
-        label="आगे बढ़ें / Continue"
-        trailingIcon="arrow-right"
-        onPress={confirm}
-        className="mt-10"
-      />
       <AppText size="small" tone="muted" className="mt-5 text-center">
         आप बाद में सेटिंग्स से भाषा बदल सकते हैं।
       </AppText>

@@ -167,7 +167,7 @@ async function fetchAndShow(path: string, name: string, mimeType: string) {
 }
 
 /** Opens the file in the phone's viewer. Sharing is only the fallback, and the way on iOS. */
-async function showFile(uri: string, name: string, mimeType: string) {
+export async function showFile(uri: string, name: string, mimeType: string) {
   if (Platform.OS === "android") {
     try {
       await IntentLauncher.startActivityAsync("android.intent.action.VIEW", {

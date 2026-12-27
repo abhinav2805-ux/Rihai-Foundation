@@ -6,6 +6,7 @@ import { DeleteAccount } from "@/components/delete-account";
 import { HelpContacts } from "@/components/help-contacts";
 import { SathiAgreement } from "@/components/sathi/agreement";
 import { SathiVisits } from "@/components/sathi/sathi-visits";
+import { TrainingLink } from "@/components/training/training-link";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorText, ListState, PageIntro } from "@/components/ui/display";
@@ -100,6 +101,7 @@ function SathiHome() {
         {account ? (
           <View className="gap-4">
             {account.agreed ? null : <SathiAgreement onAgreed={load} />}
+            <TrainingLink />
             {approved ? <SathiVisits /> : null}
             <View>
               <AppText size="caption" tone="muted">
@@ -145,6 +147,7 @@ export default function MemberHome() {
 
   return (
     <Screen>
+      <TrainingLink />
       <AssignedMatters />
       <Button label={t.common.signOut} onPress={signOut} variant="inverse" className="mt-6" />
     </Screen>

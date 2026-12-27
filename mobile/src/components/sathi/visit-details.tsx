@@ -64,7 +64,7 @@ export function VisitDetails({ visitId, papers, onSaved }: { visitId: string; pa
       <TextField label={t.family.caseNumber} value={form.courtCaseNo} onChangeText={set("courtCaseNo")} maxLength={100} />
       <TextField label={t.family.cnr} value={form.cnrNumber} onChangeText={set("cnrNumber")} maxLength={30} />
       <DateField label={t.family.nextDate} value={form.nextDate} onChange={set("nextDate")} />
-      <TextField label={t.family.whatHappened} value={form.description} onChangeText={set("description")} multiline maxLength={5000} />
+      <TextField voice label={t.family.whatHappened} value={form.description} onChangeText={set("description")} multiline maxLength={5000} />
       {saved ? <Notice icon="check-circle" text={t.sathiVisit.detailsSaved} /> : null}
       <ErrorText message={error} />
       <Button label={t.sathiVisit.detailsSave} loading={busy} disabled={!changed.length} onPress={save} />

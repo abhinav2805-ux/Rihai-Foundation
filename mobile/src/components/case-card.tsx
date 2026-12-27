@@ -50,7 +50,7 @@ export function CaseCard({ item }: { item: LegalCase }) {
         <StatusBadge status={item.status} hasAdvocate={!!item.advocate} />
       </View>
       <AppText weight="semibold" className="mt-2">
-        {language === "hi" && item.titleHi ? item.titleHi : item.title}
+        {language !== "en" && item.titleHi ? item.titleHi : item.title}
       </AppText>
       <AppText size="small" tone="secondary">
         {t.family.forPerson(item.beneficiaryName)}

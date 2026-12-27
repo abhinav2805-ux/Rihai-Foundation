@@ -7,6 +7,7 @@ import { PageIntro } from "@/components/ui/display";
 import { SelectField, TextField } from "@/components/ui/fields";
 import { BackHeader, Screen } from "@/components/ui/screen";
 import { CheckboxRow } from "@/components/ui/selection";
+import { LANGUAGE_OPTIONS } from "@/constants/languages";
 import { useOnboarding } from "@/context/onboarding";
 import { useT } from "@/i18n";
 import { peekRegisterProof } from "@/services/register-proof";
@@ -78,10 +79,7 @@ export default function InternDetails() {
         required
         value={trainingLanguage}
         placeholder={t.intern.trainingLanguage}
-        options={[
-          { value: "hi", label: t.intern.hindi },
-          { value: "en", label: t.intern.english },
-        ]}
+        options={LANGUAGE_OPTIONS}
         onChange={(value) => setTrainingLanguage(value as Language)}
       />
       <CheckboxRow checked={agree} onToggle={() => setAgree(!agree)} label={t.intern.agree} />

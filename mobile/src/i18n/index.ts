@@ -1,7 +1,7 @@
 import { PIN_MAX_LENGTH, PIN_MIN_LENGTH } from "@/constants/auth";
 import { useSession } from "@/context/session";
-import { en, type Messages } from "@/i18n/en";
-import { hi } from "@/i18n/hi";
+import type { Messages } from "@/i18n/en";
+import { messagesFor } from "@/i18n/more";
 import { ApiError } from "@/services/api";
 import type { PinProblem } from "@/utils/pin";
 
@@ -9,7 +9,7 @@ export type { Messages };
 
 /** Text in the saved language (Hindi until the user picks another). */
 export function useT(): Messages {
-  return useSession().language === "en" ? en : hi;
+  return messagesFor(useSession().language);
 }
 
 /** Turns a failed request into text in the user's language, using the server's error code, never its wording. */
@@ -91,6 +91,16 @@ export function errorText(t: Messages, error: unknown): string {
       return t.errors.visitLocked;
     case "bad_state":
       return t.errors.badState;
+    case "training_locked":
+      return t.errors.trainingLocked;
+    case "test_limit":
+      return t.errors.testLimit;
+    case "test_not_ready":
+      return t.errors.testNotReady;
+    case "answers_missing":
+      return t.errors.answersMissing;
+    case "video_link":
+      return t.teamTraining.badLink;
     case "not_approved":
       return t.errors.notApproved;
     default:

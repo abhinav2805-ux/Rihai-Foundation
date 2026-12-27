@@ -9,6 +9,9 @@ export default function MemberLayout() {
       <Stack.Screen name="home" />
       <Stack.Screen name="waiting" />
       <Stack.Screen name="case/[id]" />
+      <Stack.Screen name="training/index" />
+      <Stack.Screen name="training/day/[day]" />
+      <Stack.Screen name="training/test/[no]" />
       <Stack.Screen name="sathi-visits/nearby" />
       <Stack.Screen name="sathi-visits/[id]" />
     </Stack>

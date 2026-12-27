@@ -2,11 +2,12 @@ import { Feather } from "@expo/vector-icons";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
+import { CameraButton } from "@/components/camera-button";
 import { AppText } from "@/components/ui/app-text";
 import { TextButton } from "@/components/ui/button";
 import { ErrorText } from "@/components/ui/display";
 import { errorText, useT } from "@/i18n";
-import { MAX_FILES, pickDocuments } from "@/services/files";
+import { keepDraftFile, MAX_FILES, pickDocuments } from "@/services/files";
 import { colors } from "@/theme/colors";
 import type { Attachment } from "@/types";
 
@@ -32,6 +33,11 @@ export function AttachmentPicker({
     }
   }
 
+  async function addPhoto(photo: Attachment) {
+    setError(null);
+    onChange([...files, keepForDraft ? await keepDraftFile(photo) : photo].slice(0, MAX_FILES));
+  }
+
   return (
     <View>
       {files.map((file, index) => (
@@ -54,7 +60,10 @@ export function AttachmentPicker({
         </View>
       ))}
       {files.length < MAX_FILES ? (
-        <TextButton label={t.family.addFile} icon="paperclip" onPress={add} />
+        <View className="flex-row flex-wrap justify-center gap-x-6">
+          <CameraButton onPhoto={addPhoto} />
+          <TextButton label={t.family.addFile} icon="paperclip" onPress={add} />
+        </View>
       ) : null}
       <AppText size="caption" tone="muted" className="mb-3 text-center">
         {t.family.fileLimits(MAX_FILES)}

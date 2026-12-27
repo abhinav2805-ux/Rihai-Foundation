@@ -29,7 +29,7 @@ export function CaseFacts({ info }: { info: TeamCaseDetail["caseInfo"] }) {
       <FactRow label={t.team.guardian} value={info.guardianName} />
       <FactRow label={t.team.alternatePhone} value={info.alternatePhone} />
       <SectionLabel>{t.team.matter}</SectionLabel>
-      <FactRow label={t.team.caseType} value={language === "hi" ? info.caseTypeNameHi : info.caseTypeName} />
+      <FactRow label={t.team.caseType} value={language === "en" ? info.caseTypeName : info.caseTypeNameHi} />
       <FactRow label={t.family.district} value={`${info.district}, ${info.state}`} />
       <FactRow label={t.family.policeStation} value={info.policeStation} />
       <FactRow label={t.family.firNumber} value={info.firNumber} />

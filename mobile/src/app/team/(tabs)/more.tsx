@@ -16,6 +16,7 @@ export default function TeamMore() {
       <SectionLabel>{t.team.moreTitle}</SectionLabel>
       <View className="overflow-hidden rounded-xl border border-line">
         <ListRow icon="user" title={t.team.myName} subtitle={session?.profile?.fullName ?? ""} />
+        <ListRow icon="play-circle" title={t.training.title} onPress={() => router.push("/team/training")} />
         <ListRow icon="heart" title={t.team.donations} onPress={() => router.push("/team/donations")} />
         <ListRow icon="message-circle" title={t.team.messages} onPress={() => router.push("/team/messages")} />
         <ListRow icon="globe" title={t.team.language} onPress={() => router.push("/team/language")} />

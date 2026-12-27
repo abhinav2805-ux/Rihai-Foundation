@@ -44,7 +44,7 @@ export default function TeamNewEnquiry() {
       />
       <TextField label={t.family.fullName} value={name} onChangeText={setName} optional />
       <TextField label={t.family.mobileNumber} value={phone} onChangeText={setPhone} keyboardType="phone-pad" optional />
-      <TextField label={t.team.enquiryMessage} value={message} onChangeText={setMessage} multiline optional />
+      <TextField voice label={t.team.enquiryMessage} value={message} onChangeText={setMessage} multiline optional />
       <LocationFields state={state} district={district} onChange={(next) => { setState(next.state); setDistrict(next.district); }} />
       <ErrorText message={error ? errorText(t, error) : null} />
       <Button

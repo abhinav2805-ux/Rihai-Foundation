@@ -2,11 +2,11 @@ import type { Language } from "@/types";
 
 const INDIA_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 
-const DAYS: Record<Language, string[]> = {
+const DAYS: Record<"en" | "hi", string[]> = {
   en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
   hi: ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"],
 };
-const MONTHS: Record<Language, string[]> = {
+const MONTHS: Record<"en" | "hi", string[]> = {
   en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   hi: ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
 };
@@ -20,10 +20,13 @@ export const SLOT_HOURS = 1;
 /** YYYY-MM-DD in India, for grouping slots by day. */
 export const visitDayKey = (iso: string) => india(iso).toISOString().slice(0, 10);
 
+/** Dates are written in English or Hindi. */
+const written = (language: Language) => (language === "en" ? "en" : "hi");
+
 /** "Sat, 26 Dec" or "शनि, 26 दिसंबर". */
 export function visitDayLabel(iso: string, language: Language) {
   const at = india(iso);
-  return `${DAYS[language][at.getUTCDay()]}, ${at.getUTCDate()} ${MONTHS[language][at.getUTCMonth()]}`;
+  return `${DAYS[written(language)][at.getUTCDay()]}, ${at.getUTCDate()} ${MONTHS[written(language)][at.getUTCMonth()]}`;
 }
 
 /** "8:30 AM" or "सुबह 8:30", in India. */

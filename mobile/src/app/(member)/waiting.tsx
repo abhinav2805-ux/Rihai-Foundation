@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 
 import { DeleteAccount } from "@/components/delete-account";
+import { TrainingLink } from "@/components/training/training-link";
 import { Button } from "@/components/ui/button";
 import { ErrorText, Notice, PageIntro } from "@/components/ui/display";
 import { Screen } from "@/components/ui/screen";
@@ -53,6 +54,7 @@ export default function Waiting() {
         subtitle={rejected ? t.waiting.rejected : approved ? t.waiting.approved : t.waiting.subtitle}
       />
       {stillPending && !rejected && !approved ? <Notice icon="clock" text={t.waiting.stillWaiting} boxed /> : null}
+      <TrainingLink />
       <DeleteAccount />
     </Screen>
   );

@@ -35,7 +35,7 @@ export default function ReviewCase() {
   const t = useT();
   const { items: caseTypes } = useRemoteList(listCaseTypes);
   const chosen = caseTypes.find((type) => type.code === draft.incident?.caseType);
-  const caseTypeName = chosen ? (language === "hi" ? chosen.nameHi : chosen.nameEn) : "";
+  const caseTypeName = chosen ? (language === "en" ? chosen.nameEn : chosen.nameHi) : "";
   const [files, setFiles] = useState<Attachment[]>(draft.documents ?? []);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);

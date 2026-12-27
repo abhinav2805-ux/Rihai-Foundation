@@ -180,6 +180,38 @@
   {
    "key": "driveFileId",
    "value": ""
+  },
+  {
+   "key": "videoTitle",
+   "value": ""
+  },
+  {
+   "key": "videoLink",
+   "value": ""
+  },
+  {
+   "key": "videoId",
+   "value": ""
+  },
+  {
+   "key": "question",
+   "value": ""
+  },
+  {
+   "key": "optionA",
+   "value": ""
+  },
+  {
+   "key": "optionB",
+   "value": ""
+  },
+  {
+   "key": "questionId",
+   "value": ""
+  },
+  {
+   "key": "attemptId",
+   "value": ""
   }
  ],
  "item": [
@@ -955,83 +987,253 @@
      "name": "Visit slots",
      "request": {
       "method": "GET",
-      "url": { "raw": "{{baseUrl}}/visit-slots", "host": ["{{baseUrl}}"], "path": ["visit-slots"] },
+      "url": {
+       "raw": "{{baseUrl}}/visit-slots",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "visit-slots"
+       ]
+      },
       "header": [],
       "description": "Returns: `{slots, rules}`",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{familyToken}}", "type": "string" }] }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      }
      }
     },
     {
      "name": "Ask for a visit before a matter",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/visits", "host": ["{{baseUrl}}"], "path": ["visits"] },
-      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": {
+       "raw": "{{baseUrl}}/visits",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "visits"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
       "description": "JSON: lat, lng, accuracy, house, area, landmark, pinCode, slotStart. Returns `{id}`; put it in `visitId`.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{familyToken}}", "type": "string" }] },
-      "body": { "mode": "raw", "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67,\n  \"house\": \"12\",\n  \"area\": \"Civil Lines\",\n  \"pinCode\": \"281001\",\n  \"slotStart\": \"\"\n}" }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67,\n  \"house\": \"12\",\n  \"area\": \"Civil Lines\",\n  \"pinCode\": \"281001\",\n  \"slotStart\": \"\"\n}"
+      }
      }
     },
     {
      "name": "Open visit with no matter yet",
      "request": {
       "method": "GET",
-      "url": { "raw": "{{baseUrl}}/visits/current", "host": ["{{baseUrl}}"], "path": ["visits", "current"] },
+      "url": {
+       "raw": "{{baseUrl}}/visits/current",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "visits",
+        "current"
+       ]
+      },
       "header": [],
       "description": "Returns: `{visit}` or `{visit: null}`.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{familyToken}}", "type": "string" }] }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      }
      }
     },
     {
      "name": "One visit",
      "request": {
       "method": "GET",
-      "url": { "raw": "{{baseUrl}}/visits/{{visitId}}", "host": ["{{baseUrl}}"], "path": ["visits", "{{visitId}}"] },
+      "url": {
+       "raw": "{{baseUrl}}/visits/{{visitId}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "visits",
+        "{{visitId}}"
+       ]
+      },
       "header": [],
       "description": "Includes steps, familyLat and familyLng. `caseId` is null until the matter is registered.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{familyToken}}", "type": "string" }] }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      }
      }
     },
     {
      "name": "New code",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/visits/{{visitId}}/new-code", "host": ["{{baseUrl}}"], "path": ["visits", "{{visitId}}", "new-code"] },
+      "url": {
+       "raw": "{{baseUrl}}/visits/{{visitId}}/new-code",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "visits",
+        "{{visitId}}",
+        "new-code"
+       ]
+      },
       "header": [],
       "description": "Only while the Seva Sathi is at the door.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{familyToken}}", "type": "string" }] }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      }
      }
     },
     {
      "name": "Ask for a visit on a matter",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/cases/{{caseId}}/visit", "host": ["{{baseUrl}}"], "path": ["cases", "{{caseId}}", "visit"] },
-      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": {
+       "raw": "{{baseUrl}}/cases/{{caseId}}/visit",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "cases",
+        "{{caseId}}",
+        "visit"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
       "description": "JSON: lat, lng, accuracy, house, area, landmark, pinCode, slotStart. Use only your own test matter.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{familyToken}}", "type": "string" }] },
-      "body": { "mode": "raw", "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67,\n  \"house\": \"12\",\n  \"area\": \"Civil Lines\",\n  \"pinCode\": \"281001\",\n  \"slotStart\": \"\"\n}" }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67,\n  \"house\": \"12\",\n  \"area\": \"Civil Lines\",\n  \"pinCode\": \"281001\",\n  \"slotStart\": \"\"\n}"
+      }
      }
     },
     {
      "name": "Latest visit of a matter",
      "request": {
       "method": "GET",
-      "url": { "raw": "{{baseUrl}}/cases/{{caseId}}/visit", "host": ["{{baseUrl}}"], "path": ["cases", "{{caseId}}", "visit"] },
+      "url": {
+       "raw": "{{baseUrl}}/cases/{{caseId}}/visit",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "cases",
+        "{{caseId}}",
+        "visit"
+       ]
+      },
       "header": [],
       "description": "Family or team. Includes steps, familyLat and familyLng. `position` and `code` are null for now.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{familyToken}}", "type": "string" }] }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      }
      }
     },
     {
      "name": "Cancel a visit",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/visits/{{visitId}}/cancel", "host": ["{{baseUrl}}"], "path": ["visits", "{{visitId}}", "cancel"] },
-      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": {
+       "raw": "{{baseUrl}}/visits/{{visitId}}/cancel",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "visits",
+        "{{visitId}}",
+        "cancel"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
       "description": "JSON: `{reason}`. A registered matter stays registered.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{familyToken}}", "type": "string" }] },
-      "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Need a different day\"\n}" }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{familyToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"reason\": \"Need a different day\"\n}"
+      }
      }
     },
     {
@@ -2572,83 +2774,264 @@
      "name": "Home visits",
      "request": {
       "method": "GET",
-      "url": { "raw": "{{baseUrl}}/admin/visits?view=waiting", "host": ["{{baseUrl}}"], "path": ["admin", "visits"] },
+      "url": {
+       "raw": "{{baseUrl}}/admin/visits?view=waiting",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "visits"
+       ]
+      },
       "header": [],
       "description": "`view`: waiting, confirmed, missed or hold.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }] }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
      }
     },
     {
      "name": "One home visit",
      "request": {
       "method": "GET",
-      "url": { "raw": "{{baseUrl}}/admin/visits/{{visitId}}", "host": ["{{baseUrl}}"], "path": ["admin", "visits", "{{visitId}}"] },
+      "url": {
+       "raw": "{{baseUrl}}/admin/visits/{{visitId}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "visits",
+        "{{visitId}}"
+       ]
+      },
       "header": [],
       "description": "Address, family, offers and times. Never the code.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }] }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
      }
     },
     {
      "name": "Nearest Seva Sathis",
      "request": {
       "method": "GET",
-      "url": { "raw": "{{baseUrl}}/admin/visits/{{visitId}}/sathis", "host": ["{{baseUrl}}"], "path": ["admin", "visits", "{{visitId}}", "sathis"] },
+      "url": {
+       "raw": "{{baseUrl}}/admin/visits/{{visitId}}/sathis",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "visits",
+        "{{visitId}}",
+        "sathis"
+       ]
+      },
       "header": [],
       "description": "Nearest first. Only the distance, never the place.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }] }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
      }
     },
     {
      "name": "Confirm a Seva Sathi",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/admin/visits/{{visitId}}/confirm", "host": ["{{baseUrl}}"], "path": ["admin", "visits", "{{visitId}}", "confirm"] },
-      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": {
+       "raw": "{{baseUrl}}/admin/visits/{{visitId}}/confirm",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "visits",
+        "{{visitId}}",
+        "confirm"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
       "description": "Any approved Seva Sathi.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }] },
-      "body": { "mode": "raw", "raw": "{\n  \"accountId\": \"{{volunteerId}}\"\n}" }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"accountId\": \"{{volunteerId}}\"\n}"
+      }
      }
     },
     {
      "name": "Request for help handled",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/admin/visits/{{visitId}}/help-handled", "host": ["{{baseUrl}}"], "path": ["admin", "visits", "{{visitId}}", "help-handled"] },
+      "url": {
+       "raw": "{{baseUrl}}/admin/visits/{{visitId}}/help-handled",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "visits",
+        "{{visitId}}",
+        "help-handled"
+       ]
+      },
       "header": [],
       "description": "No body.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }] }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
      }
     },
     {
      "name": "Put a visit on hold",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/admin/visits/{{visitId}}/hold", "host": ["{{baseUrl}}"], "path": ["admin", "visits", "{{visitId}}", "hold"] },
-      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": {
+       "raw": "{{baseUrl}}/admin/visits/{{visitId}}/hold",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "visits",
+        "{{visitId}}",
+        "hold"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
       "description": "JSON: `{reason}`",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }] },
-      "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Family asked to wait\"\n}" }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"reason\": \"Family asked to wait\"\n}"
+      }
      }
     },
     {
      "name": "Resume a visit",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/admin/visits/{{visitId}}/resume", "host": ["{{baseUrl}}"], "path": ["admin", "visits", "{{visitId}}", "resume"] },
+      "url": {
+       "raw": "{{baseUrl}}/admin/visits/{{visitId}}/resume",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "visits",
+        "{{visitId}}",
+        "resume"
+       ]
+      },
       "header": [],
       "description": "No body.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }] }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
      }
     },
     {
      "name": "Cancel a visit (team)",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/admin/visits/{{visitId}}/cancel", "host": ["{{baseUrl}}"], "path": ["admin", "visits", "{{visitId}}", "cancel"] },
-      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": {
+       "raw": "{{baseUrl}}/admin/visits/{{visitId}}/cancel",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "visits",
+        "{{visitId}}",
+        "cancel"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
       "description": "JSON: `{reason}`",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }] },
-      "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Test\"\n}" }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"reason\": \"Test\"\n}"
+      }
      }
     },
     {
@@ -3042,149 +3425,497 @@
      "name": "Visits near a Seva Sathi",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/member/visits/nearby", "host": ["{{baseUrl}}"], "path": ["member", "visits", "nearby"] },
-      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": {
+       "raw": "{{baseUrl}}/member/visits/nearby",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "visits",
+        "nearby"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
       "description": "`km` is optional (1 to 10). Returns `{visits, rules}` with rough distance and time only.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
-      "body": { "mode": "raw", "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67,\n  \"km\": 4\n}" }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67,\n  \"km\": 4\n}"
+      }
      }
     },
     {
      "name": "Offer to go",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/offer", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "offer"] },
-      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": {
+       "raw": "{{baseUrl}}/member/visits/{{visitId}}/offer",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "visits",
+        "{{visitId}}",
+        "offer"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
       "description": "Returns `{offered: true}`. Only the rounded distance is saved.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
-      "body": { "mode": "raw", "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67\n}" }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67\n}"
+      }
      }
     },
     {
      "name": "Take the offer back",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/withdraw", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "withdraw"] },
+      "url": {
+       "raw": "{{baseUrl}}/member/visits/{{visitId}}/withdraw",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "visits",
+        "{{visitId}}",
+        "withdraw"
+       ]
+      },
       "header": [],
       "description": "Returns `{offered: false}`.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      }
      }
     },
     {
      "name": "My home visits",
      "request": {
       "method": "GET",
-      "url": { "raw": "{{baseUrl}}/member/visits", "host": ["{{baseUrl}}"], "path": ["member", "visits"] },
+      "url": {
+       "raw": "{{baseUrl}}/member/visits",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "visits"
+       ]
+      },
       "header": [],
       "description": "Visits confirmed for this Seva Sathi.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      }
      }
     },
     {
      "name": "One of my visits",
      "request": {
       "method": "GET",
-      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}"] },
+      "url": {
+       "raw": "{{baseUrl}}/member/visits/{{visitId}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "visits",
+        "{{visitId}}"
+       ]
+      },
       "header": [],
       "description": "Address, place and time. Never a phone number or the code.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      }
      }
     },
     {
      "name": "Leave for a visit",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/leave", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "leave"] },
+      "url": {
+       "raw": "{{baseUrl}}/member/visits/{{visitId}}/leave",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "visits",
+        "{{visitId}}",
+        "leave"
+       ]
+      },
       "header": [],
       "description": "From 90 minutes before the visit.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      }
      }
     },
     {
      "name": "Send my position",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/position", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "position"] },
-      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": {
+       "raw": "{{baseUrl}}/member/visits/{{visitId}}/position",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "visits",
+        "{{visitId}}",
+        "position"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
       "description": "Only on the way. Only the latest is kept.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
-      "body": { "mode": "raw", "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67\n}" }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67\n}"
+      }
      }
     },
     {
      "name": "Arrive",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/arrive", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "arrive"] },
-      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": {
+       "raw": "{{baseUrl}}/member/visits/{{visitId}}/arrive",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "visits",
+        "{{visitId}}",
+        "arrive"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
       "description": "Returns `{arrived, metres}`. `reason` accepts an arrival further than 150 m.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
-      "body": { "mode": "raw", "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67\n}" }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67\n}"
+      }
      }
     },
     {
      "name": "Check the family's code",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/code", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "code"] },
-      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": {
+       "raw": "{{baseUrl}}/member/visits/{{visitId}}/code",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "visits",
+        "{{visitId}}",
+        "code"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
       "description": "`{verified}`, with `state` and `triesLeft` when wrong. Never the code.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
-      "body": { "mode": "raw", "raw": "{\n  \"code\": \"123456\"\n}" }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"code\": \"123456\"\n}"
+      }
      }
     },
     {
      "name": "Papers and details of a visit",
      "request": {
       "method": "GET",
-      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/papers", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "papers"] },
+      "url": {
+       "raw": "{{baseUrl}}/member/visits/{{visitId}}/papers",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "visits",
+        "{{visitId}}",
+        "papers"
+       ]
+      },
       "header": [],
       "description": "After the code is right. Only the files this Seva Sathi added.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      }
      }
     },
     {
      "name": "Fill in missing details",
      "request": {
       "method": "PATCH",
-      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/details", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "details"] },
-      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": {
+       "raw": "{{baseUrl}}/member/visits/{{visitId}}/details",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "visits",
+        "{{visitId}}",
+        "details"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
       "description": "Empty values are ignored.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
-      "body": { "mode": "raw", "raw": "{\n  \"courtName\": \"District Court\"\n}" }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"courtName\": \"District Court\"\n}"
+      }
      }
     },
     {
      "name": "Finish a visit",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/finish", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "finish"] },
-      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": {
+       "raw": "{{baseUrl}}/member/visits/{{visitId}}/finish",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "visits",
+        "{{visitId}}",
+        "finish"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
       "description": "`reason` is needed when no paper was added.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
-      "body": { "mode": "raw", "raw": "{\n  \"reason\": \"The family has no papers\"\n}" }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"reason\": \"The family has no papers\"\n}"
+      }
      }
     },
     {
      "name": "Cannot go",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/cannot-go", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "cannot-go"] },
-      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": {
+       "raw": "{{baseUrl}}/member/visits/{{visitId}}/cannot-go",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "visits",
+        "{{visitId}}",
+        "cannot-go"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
       "description": "JSON: `{reason}`",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
-      "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Unwell\"\n}" }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"reason\": \"Unwell\"\n}"
+      }
      }
     },
     {
      "name": "Ask for help on a visit",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/member/visits/{{visitId}}/help", "host": ["{{baseUrl}}"], "path": ["member", "visits", "{{visitId}}", "help"] },
-      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": {
+       "raw": "{{baseUrl}}/member/visits/{{visitId}}/help",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "visits",
+        "{{visitId}}",
+        "help"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
       "description": "Shows on the team's home.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
-      "body": { "mode": "raw", "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67\n}" }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"lat\": 27.49,\n  \"lng\": 77.67\n}"
+      }
      }
     },
     {
@@ -3387,11 +4118,37 @@
      "name": "Accept the Seva Sathi agreement",
      "request": {
       "method": "POST",
-      "url": { "raw": "{{baseUrl}}/member/agreement", "host": ["{{baseUrl}}"], "path": ["member", "agreement"] },
-      "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": {
+       "raw": "{{baseUrl}}/member/agreement",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "agreement"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
       "description": "`user.agreed` in /auth/me is false until then.",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{volunteerToken}}", "type": "string" }] },
-      "body": { "mode": "raw", "raw": "{\n  \"agree\": true\n}" }
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"agree\": true\n}"
+      }
      }
     },
     {
@@ -3518,6 +4275,418 @@
          "key": "token",
          "value": "{{familyToken}}",
          "type": "string"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "8. Training",
+   "description": "See the Training part of API.md.",
+   "item": [
+    {
+     "name": "Team: training of one role",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/admin/training?role=volunteer",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "training"
+       ],
+       "query": [
+        {
+         "key": "role",
+         "value": "volunteer"
+        }
+       ]
+      },
+      "header": [],
+      "description": "",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Team: add a video",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/admin/training/videos",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "training",
+        "videos"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"role\": \"volunteer\",\n \"day\": 1,\n \"language\": \"hi\",\n \"title\": \"{{videoTitle}}\",\n \"link\": \"{{videoLink}}\",\n \"durationSeconds\": 1500\n}"
+      }
+     }
+    },
+    {
+     "name": "Team: remove a video",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/admin/training/videos/{{videoId}}/remove",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "training",
+        "videos",
+        "{{videoId}}",
+        "remove"
+       ]
+      },
+      "header": [],
+      "description": "",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Team: add a question",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/admin/training/questions",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "training",
+        "questions"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"role\": \"volunteer\",\n \"testNo\": 20,\n \"language\": \"hi\",\n \"question\": \"{{question}}\",\n \"options\": [\n  \"{{optionA}}\",\n  \"{{optionB}}\"\n ],\n \"answer\": 0\n}"
+      }
+     }
+    },
+    {
+     "name": "Team: remove a question",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/admin/training/questions/{{questionId}}/remove",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "admin",
+        "training",
+        "questions",
+        "{{questionId}}",
+        "remove"
+       ]
+      },
+      "header": [],
+      "description": "",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{staffToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "My training",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/member/training",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "training"
+       ]
+      },
+      "header": [],
+      "description": "",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Video of a day",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/member/training/days/1",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "training",
+        "days",
+        "1"
+       ]
+      },
+      "header": [],
+      "description": "",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Report the place in the video",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/member/training/days/1/progress",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "training",
+        "days",
+        "1",
+        "progress"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"position\": 15\n}"
+      }
+     }
+    },
+    {
+     "name": "Start a test",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/member/training/tests/20/start",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "training",
+        "tests",
+        "20",
+        "start"
+       ]
+      },
+      "header": [],
+      "description": "",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Hand in a test",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/member/training/attempts/{{attemptId}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "training",
+        "attempts",
+        "{{attemptId}}"
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "description": "",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n \"answers\": {\n  \"{{questionId}}\": 0\n }\n}"
+      }
+     }
+    },
+    {
+     "name": "My card photo",
+     "request": {
+      "method": "GET",
+      "url": {
+       "raw": "{{baseUrl}}/member/photo",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "photo"
+       ]
+      },
+      "header": [],
+      "description": "",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "Save my card photo",
+     "request": {
+      "method": "POST",
+      "url": {
+       "raw": "{{baseUrl}}/member/photo",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "member",
+        "photo"
+       ]
+      },
+      "header": [],
+      "description": "",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{volunteerToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "photo",
+         "type": "file",
+         "src": []
         }
        ]
       }

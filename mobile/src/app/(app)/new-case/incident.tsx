@@ -99,7 +99,7 @@ export default function IncidentDetails() {
           value={form.caseType}
           options={caseTypes.map((type) => ({
             value: type.code,
-            label: language === "hi" ? type.nameHi : type.nameEn,
+            label: language === "en" ? type.nameEn : type.nameHi,
           }))}
           onChange={(caseType) => set({ caseType })}
         />
@@ -117,6 +117,7 @@ export default function IncidentDetails() {
         required={criminal}
       />
       <TextField
+        voice
         label={t.family.whatHappened}
         required
         placeholder={t.family.describe}

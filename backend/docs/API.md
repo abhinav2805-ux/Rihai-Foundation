@@ -977,3 +977,24 @@ When the server cannot reach the database, including the first request after a s
 - `POST /api/account/deletion-request` (signed in): records the request in the team's enquiries. Nothing is deleted automatically. Answers `202 { "requested": true }`.
 - `GET|POST /account-deletion` (public web page, outside `/api`): the same request for someone without the app.
 
+## Training, certificate and ID card
+
+The plan (days, tests, pass mark, tries a day) is in `backend/src/config/training.ts`. Languages: hi, en, ur, pa, gu, mr, mai, bho, raj, bgc, hne, gbm. `trainingLanguage` in `/auth/register` takes the same codes.
+
+Seva Sathi or intern (also while waiting for approval):
+
+- `GET /api/member/training`: every day and test with its state, and `certificate` and `card` once the training is complete **and** the member is approved. Both are given automatically, once.
+- `GET /api/member/training/days/:day`: today's video, or one already finished. Otherwise 409 `training_locked`.
+- `POST /api/member/training/days/:day/progress` `{position}`: send every 15 seconds while the video plays. The answer `{watchedSeconds, done}` is the place the server accepts. It moves no faster than the clock, so skipping gains nothing. `done` at 95%.
+- `POST /api/member/training/tests/:no/start`: `{attemptId, questions}` without the answers. 409 `test_not_ready` until one language has 5 questions, 409 `test_limit` after 3 tries in a day.
+- `POST /api/member/training/attempts/:id` `{answers: {questionId: optionIndex}}`: `{score, total, passed, training}`.
+- `GET|POST /api/member/photo`: the photo printed on the ID card (form-data file `photo`).
+
+Team:
+
+- `GET /api/admin/training?role=volunteer|trainee`
+- `POST /api/admin/training/videos` `{role, day, language, title, link, durationSeconds, state?, district?}`: replaces the video already set for that day, language and district.
+- `POST /api/admin/training/questions` `{role, testNo, language, question, options, answer}`: `answer` counts from 0.
+- `POST /api/admin/training/videos/:id/remove`, `POST /api/admin/training/questions/:id/remove`: switched off, never deleted.
+
+Public page outside `/api`: `GET /verify/RF-VOL-0001` or `/verify/RF-CERT-VOL-00001`, opened by the QR code.

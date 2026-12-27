@@ -68,20 +68,23 @@ One subtask, one branch (see `AGENTS.md`). Mark `[x]` only after the owner says 
 ## 7. New features
 
 - [ ] Phone notification with the foundation logo when a matter is assigned
-- [ ] Training: Seva Sathi 15 days of video, certificate on day 16
-- [ ] Training: interns 27 days, a test every 8th day
-- [ ] A video cannot be skipped until 95% is watched; videos set by district
-- [ ] Seva Sathi ID card, only after training
-- [~] Visit booking, offered before the matter form: hourly slots, at least 3 hours ahead, ending by 6 pm. Family part built through `feature/70-visit-pin-keyboard`. Seva Sathi sees nearby visits and offers to go (`feature/71-sathi-nearby-visits`). Team confirms, holds or cancels (`feature/72-team-visit-confirm`). Leaving, live map, arrival and help (`feature/73-sathi-journey`). Code at the door (`feature/74-visit-code`). Papers, details and finish (`feature/75-visit-papers`).
+- [~] Training: Seva Sathi 20 days of video, test on day 21, then certificate (`feature/50-open-map-training`). The videos and questions still have to be added in the team panel.
+- [~] Training: interns 27 days, tests after days 8, 16, 24 and 27 (`feature/50-open-map-training`)
+- [~] A video cannot be skipped until 95% is watched; videos set by district (`feature/50-open-map-training`)
+- [~] Seva Sathi ID card, only after training and approval (`feature/50-open-map-training`)
+- [~] Camera inside the app, back and front (`feature/50-open-map-training`)
+- [~] 12 languages. The ten new ones cover the main screens and need a reader for each; the rest shows in Hindi (`feature/50-open-map-training`)
+- [~] Visit booking, offered before the matter form: hourly slots, at least 3 hours ahead, ending by 6 pm. Family part built through `feature/70-visit-pin-keyboard`. Seva Sathi sees nearby visits and offers to go (`feature/71-sathi-nearby-visits`). Team confirms, holds or cancels (`feature/72-team-visit-confirm`). Leaving, live map, arrival and help (`feature/73-sathi-journey`). Code at the door (`feature/74-visit-code`). Papers, details and finish (`feature/75-visit-papers`). Maps use OpenStreetMap, so no Google key is needed (`feature/83-open-map`).
 - [ ] In-app calling and recording, with personal numbers hidden
-- [ ] Voice input and section suggestions
+- [~] Voice input (`feature/50-open-map-training`). Works in the APK and the browser, not in Expo Go.
+- [ ] Section suggestions
 - [ ] New look (Fibe-style colours, phoenix logo)
 
 ## 8. Before release
 
 - [ ] PIN lock must not reveal that a number is registered
 - [ ] Forgot PIN must take the same time for known and unknown numbers
-- [ ] Account deletion in the app and on a web page
+- [x] Account deletion in the app and on a web page
 - [ ] Full privacy policy and final terms
 - [ ] Retry and offline view for weak networks
 - [ ] Test server without real people's records
