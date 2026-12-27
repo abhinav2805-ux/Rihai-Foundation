@@ -971,3 +971,9 @@ Returns: The file. Only for cases registered before this backend, with the Googl
 Returns: `{message}`
 
 When the server cannot reach the database, including the first request after a short pause, it retries the connection and then answers 503 `{code: "database", message: "The server cannot reach the database. Please try again."}` The health check and send-code request use the same retry.
+
+## Account deletion (required by Google Play)
+
+- `POST /api/account/deletion-request` (signed in): records the request in the team's enquiries. Nothing is deleted automatically. Answers `202 { "requested": true }`.
+- `GET|POST /account-deletion` (public web page, outside `/api`): the same request for someone without the app.
+

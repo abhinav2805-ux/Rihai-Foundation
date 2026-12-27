@@ -2,6 +2,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 
+import { DeleteAccount } from "@/components/delete-account";
 import { HelpContacts } from "@/components/help-contacts";
 import { SathiAgreement } from "@/components/sathi/agreement";
 import { SathiVisits } from "@/components/sathi/sathi-visits";
@@ -124,6 +125,7 @@ function SathiHome() {
             </View>
             {approved ? <AssignedMatters /> : null}
             <Button label={t.common.signOut} onPress={signOut} variant="inverse" className="mt-2" />
+            <DeleteAccount />
           </View>
         ) : (
           <ErrorText message={error} />

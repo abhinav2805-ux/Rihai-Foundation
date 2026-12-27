@@ -3,7 +3,9 @@ import * as cases from "../controllers/case.controller";
 import * as profile from "../controllers/profile.controller";
 import * as visits from "../controllers/visit.controller";
 import { requireRole, requireSession } from "../middleware/auth";
+import { publicWriteLimit } from "../middleware/rateLimit";
 import { manyFiles, oneFile } from "../middleware/upload";
+import { requestDeletion } from "../services/deletion.service";
 
 /** Everything a signed-in family, advocate, Seva Sathi or trainee uses. */
 const router = Router();
@@ -14,6 +16,10 @@ const member = [requireSession, requireRole("advocate", "volunteer", "trainee")]
 router.get("/profile", requireSession, profile.get);
 router.post("/profile", requireSession, profile.create);
 router.put("/profile", requireSession, profile.update);
+router.post("/account/deletion-request", publicWriteLimit, requireSession, async (req, res) => {
+  await requestDeletion({ phone: req.auth!.phone, source: "app" });
+  res.status(202).json({ requested: true });
+});
 router.get("/profile/whatsapp", client, profile.getWhatsapp);
 router.put("/profile/whatsapp", client, profile.setWhatsapp);
 

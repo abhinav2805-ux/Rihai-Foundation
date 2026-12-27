@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { ReactNode, Children } from "react";
 import { Alert, Platform, View } from "react-native";
 
+import { DeleteAccount } from "@/components/delete-account";
 import { AppText } from "@/components/ui/app-text";
 import { TextButton } from "@/components/ui/button";
 import { ListRow, PageIntro, SectionLabel } from "@/components/ui/display";
@@ -133,6 +134,7 @@ export default function Profile() {
       </Group>
 
       <TextButton label={t.family.logOut} icon="log-out" onPress={confirmLogout} className="mt-6" />
+      <DeleteAccount />
       <AppText size="caption" tone="muted" className="text-center">
         {t.family.version(Constants.expoConfig?.version ?? "")}
       </AppText>

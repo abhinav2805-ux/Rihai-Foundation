@@ -696,6 +696,15 @@ export const en = {
     cancel: "Cancel",
   },
 
+  deleteAccount: {
+    button: "Delete my account",
+    title: "Delete your account?",
+    message: "Your request to delete your account and data goes to our team. They will confirm it with you on your mobile number.",
+    confirm: "Send request",
+    cancel: "Cancel",
+    sent: "Your deletion request has been sent. Our team will contact you on your mobile number.",
+  },
+
   family: {
     home: "Home",
     myCases: "My Cases",
