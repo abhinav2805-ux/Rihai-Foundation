@@ -47,7 +47,6 @@
           "isAndroidBackgroundLocationEnabled": false
         }
       ],
-      "react-native-maps",
       "./plugins/with-release-shrinking-off"
     ],
     "extra": {
