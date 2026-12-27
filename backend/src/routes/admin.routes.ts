@@ -1,5 +1,6 @@
 import { Router } from "express";
 import * as c from "../controllers/admin.controller";
+import * as training from "../controllers/training.controller";
 import * as visits from "../controllers/admin-visit.controller";
 import { requireRole, requireSession } from "../middleware/auth";
 import { manyFiles, oneFile } from "../middleware/upload";
@@ -29,6 +30,11 @@ router.post("/members/:id/documents", oneFile("idCard"), c.addDocument);
 router.post("/members/:id/approval", c.approval);
 router.post("/members/:id/id-card", c.idCard);
 router.post("/id-documents/:id/review", c.reviewDocument);
+router.get("/training", training.team);
+router.post("/training/videos", training.addVideo);
+router.post("/training/videos/:id/remove", training.remove("videos"));
+router.post("/training/questions", training.addQuestion);
+router.post("/training/questions/:id/remove", training.remove("questions"));
 router.get("/leads", c.leads);
 router.post("/leads", c.createLead);
 router.get("/leads/:id", c.lead);

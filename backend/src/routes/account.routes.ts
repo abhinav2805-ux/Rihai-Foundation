@@ -1,6 +1,7 @@
 import { Router } from "express";
 import * as cases from "../controllers/case.controller";
 import * as profile from "../controllers/profile.controller";
+import * as training from "../controllers/training.controller";
 import * as visits from "../controllers/visit.controller";
 import { requireRole, requireSession } from "../middleware/auth";
 import { publicWriteLimit } from "../middleware/rateLimit";
@@ -12,6 +13,7 @@ const router = Router();
 const client = [requireSession, requireRole("client")];
 const signedIn = [requireSession, requireRole("client", "advocate", "volunteer", "trainee", "staff")];
 const member = [requireSession, requireRole("advocate", "volunteer", "trainee")];
+const learner = [requireSession, requireRole("volunteer", "trainee")];
 
 router.get("/profile", requireSession, profile.get);
 router.post("/profile", requireSession, profile.create);
@@ -45,6 +47,14 @@ router.get("/member/cases/:ref/review", member, cases.getReview);
 router.post("/member/cases/:ref/review", member, oneFile("review"), cases.saveReview);
 router.post("/member/agreement", member, profile.agreement);
 router.post("/member/id-document", member, oneFile("idCard"), profile.idDocument);
+
+router.get("/member/training", learner, training.mine);
+router.get("/member/training/days/:day", learner, training.day);
+router.post("/member/training/days/:day/progress", learner, training.progress);
+router.post("/member/training/tests/:no/start", learner, training.startTest);
+router.post("/member/training/attempts/:id", learner, training.submitTest);
+router.get("/member/photo", learner, training.getPhoto);
+router.post("/member/photo", learner, oneFile("photo"), training.savePhoto);
 
 router.get("/notifications", signedIn, cases.listNotifications);
 router.post("/notifications/read-all", signedIn, cases.readAll);

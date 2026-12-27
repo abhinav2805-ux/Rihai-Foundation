@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LANGUAGES } from "../config/training";
 import { VISIT } from "../config/visit";
 import { normalizePhone } from "../utils/phone";
 
@@ -66,7 +67,7 @@ export const register = z.object({
   batchYear: z.preprocess(blank, z.coerce.number().int().min(1950).max(2100).optional()),
   college: optionalText(120),
   course: optionalText(60),
-  trainingLanguage: z.preprocess(blank, z.enum(["hi", "en"]).optional()),
+  trainingLanguage: z.preprocess(blank, z.enum(LANGUAGES).optional()),
   occupation: optionalText(60),
   skills: z.preprocess(
     (v) => (typeof v === "string" ? v.split(";").map((s) => s.trim()).filter(Boolean) : v),

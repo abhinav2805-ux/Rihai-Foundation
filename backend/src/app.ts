@@ -8,6 +8,7 @@ import { notFound } from "./middleware/notFound";
 import { generalLimit } from "./middleware/rateLimit";
 import routes from "./routes";
 import deletionPage from "./routes/deletion-page.routes";
+import verifyPage from "./routes/verify-page.routes";
 
 const app = express();
 
@@ -23,6 +24,7 @@ morgan.token("path", (req) => (req as express.Request).originalUrl.split("?")[0]
 app.use(morgan(":method :path :status :response-time ms"));
 
 app.use("/account-deletion", generalLimit, deletionPage);
+app.use("/verify", generalLimit, verifyPage);
 app.use("/api", generalLimit, routes);
 
 app.use(notFound);

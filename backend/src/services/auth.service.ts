@@ -1,3 +1,4 @@
+import type { LanguageCode } from "../config/training";
 import { one, query, transaction } from "../config/db";
 import { AppError, badRequest, conflict, invalid } from "../utils/errors";
 import { hashPin, newCode, newToken, verifyPin } from "../utils/crypto";
@@ -187,7 +188,7 @@ export type RegisterInput = {
   batchYear?: number;
   college?: string;
   course?: string;
-  trainingLanguage?: "hi" | "en";
+  trainingLanguage?: LanguageCode;
   occupation?: string;
   skills?: string[];
   hours?: string;
