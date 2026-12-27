@@ -3,10 +3,12 @@
   "build": {
     "preview": {
       "distribution": "internal",
+      "environment": "preview",
       "android": { "buildType": "apk" },
       "env": { "EXPO_PUBLIC_API_URL": "https://rihai-backend.onrender.com/api" }
     },
     "production": {
+      "environment": "production",
       "autoIncrement": true,
       "android": { "buildType": "app-bundle" },
       "env": { "EXPO_PUBLIC_API_URL": "https://rihai-backend.onrender.com/api" }
