@@ -195,7 +195,7 @@ export function TeamCaseForm({
           required
           placeholder={t.family.selectCaseType}
           value={value.caseType}
-          options={caseTypes.map((type) => ({ value: type.code, label: language === "hi" ? type.nameHi : type.nameEn }))}
+          options={caseTypes.map((type) => ({ value: type.code, label: language === "en" ? type.nameEn : type.nameHi }))}
           onChange={(caseType) => set({ caseType })}
         />
       </ListState>

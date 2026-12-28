@@ -111,7 +111,7 @@ function Details({ data, onChanged }: { data: CaseDetail; onChanged: () => void 
         <StatusBadge status={caseInfo.appStatus} hasAdvocate={!!advocate} />
       </View>
       <AppText size="title" className="mb-5 mt-2" accessibilityRole="header">
-        {language === "hi" ? caseInfo.caseTypeNameHi : caseInfo.caseTypeName}
+        {language === "en" ? caseInfo.caseTypeName : caseInfo.caseTypeNameHi}
       </AppText>
       <CaseVisitCard caseInfo={caseInfo} />
 

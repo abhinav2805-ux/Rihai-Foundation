@@ -46,7 +46,8 @@ Please note: Rihai Foundation is not a law firm or a government body and does no
 
 ## Data safety answers (check once more before submitting)
 
-- Collected, linked to the person, for app functionality and account management: name, phone number, address of a home visit, precise location (only while the app is open), photos and files the user adds, ID documents, case details the user writes.
+- Collected, linked to the person, for app functionality and account management: name, phone number, address of a home visit, precise location (only while the app is open), photos and files the user takes or adds, ID documents, case details the user writes.
+- Camera: only while the person takes a photo in the app. Microphone: only while the person fills a box by speaking; the phone's own speech service turns it into text. The app does not save the sound or send it to our server.
 - Case details can include legal and other sensitive information. Declare them under "Other personal info" and "Other user-generated content".
 - Shared: case papers and details go to the advocate, Seva Sathi or intern given that matter. No sale, no advertising, no analytics SDK in the app.
 - Encrypted in transit: yes. Deletion can be requested: yes, in the app and on the web page.

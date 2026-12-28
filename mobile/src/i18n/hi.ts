@@ -13,8 +13,7 @@ export const hi: Messages = {
     cancel: "रद्द करें",
     done: "हो गया",
     clear: "हटाएँ",
-    switchLanguage: "English",
-    switchLanguageLabel: "अंग्रेज़ी में बदलें",
+    switchLanguageLabel: "भाषा बदलें",
   },
 
   date: {
@@ -797,8 +796,6 @@ export const hi: Messages = {
     stateDistrict: "राज्य और ज़िला",
     preferences: "पसंद",
     appLanguage: "ऐप की भाषा",
-    hindi: "हिन्दी (Hindi)",
-    english: "English",
     alerts: "मामले की सूचनाएँ",
     alertsUnset: "अभी सेट नहीं",
     supportPolicies: "सहायता और नीतियाँ",

@@ -7,6 +7,7 @@ Check this text and fill the [brackets] before it goes on rihaifoundation.com.
 - Case details you enter, and the documents and photos you upload.
 - For advocates, Seva Sathi and interns: identity documents (such as Aadhaar, driving licence, Bar Council ID or college ID).
 - Location, only while you use the app, to arrange a home visit. During a visit, the Seva Sathi's location is shown to the family being visited.
+- Camera and microphone, only when you press their buttons. The camera takes a photo you add. The microphone fills a box by speaking: your phone's own speech service turns it into text, and it may send the sound to its maker, for example Google. We do not keep the sound.
 
 ## Why we use it
 To verify your account, review and manage your case, arrange visits and contact you.

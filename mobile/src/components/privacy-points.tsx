@@ -7,7 +7,7 @@ import { PRIVACY_POINTS, PRIVACY_POINTS_HI } from "@/constants/legal";
 import { colors } from "@/theme/colors";
 
 export function PrivacyPoints() {
-  const points = useSession().language === "hi" ? PRIVACY_POINTS_HI : PRIVACY_POINTS;
+  const points = useSession().language === "en" ? PRIVACY_POINTS : PRIVACY_POINTS_HI;
   return (
     <View className="gap-5">
       {points.map((point) => (

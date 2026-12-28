@@ -11,8 +11,7 @@ export const en = {
     cancel: "Cancel",
     done: "Done",
     clear: "Clear",
-    switchLanguage: "हिन्दी",
-    switchLanguageLabel: "Switch to Hindi",
+    switchLanguageLabel: "Change language",
   },
 
   date: {
@@ -795,8 +794,6 @@ export const en = {
     stateDistrict: "State & District",
     preferences: "Preferences",
     appLanguage: "Application language",
-    hindi: "हिन्दी (Hindi)",
-    english: "English",
     alerts: "Case notification alerts",
     alertsUnset: "Not set up yet",
     supportPolicies: "Support & foundation policies",

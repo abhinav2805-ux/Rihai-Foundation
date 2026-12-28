@@ -3,7 +3,9 @@
  * Build the API and database models to match these.
  */
 
-export type Language = "hi" | "en";
+import type { LanguageCode } from "@/constants/languages";
+
+export type Language = LanguageCode;
 
 export type Role = "client" | "advocate" | "volunteer" | "trainee" | "staff";
 

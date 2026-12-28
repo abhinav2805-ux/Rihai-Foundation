@@ -10,6 +10,7 @@ import { TextButton } from "@/components/ui/button";
 import { ListRow, PageIntro, SectionLabel } from "@/components/ui/display";
 import { VerifiedBadge } from "@/components/ui/fields";
 import { Screen } from "@/components/ui/screen";
+import { languageOf } from "@/constants/languages";
 import { useSession } from "@/context/session";
 import { useT } from "@/i18n";
 import { colors } from "@/theme/colors";
@@ -101,7 +102,7 @@ export default function Profile() {
         <ListRow
           icon="globe"
           title={t.family.appLanguage}
-          subtitle={language === "hi" ? t.family.hindi : t.family.english}
+          subtitle={languageOf(language).name}
           onPress={() => router.push("/app-language")}
         />
         <ListRow

@@ -1,5 +1,5 @@
 /**
- * Languages of the states the foundation works in. The server knows the same codes (backend/src/config/training.ts).
+ * Languages of the states the foundation works in. The choice is kept on the phone; the server is not told.
  * `speech`: what the phone listens in. Where phones have no listener for a language, Hindi is used.
  */
 export const LANGUAGES = [
@@ -20,6 +20,3 @@ export const LANGUAGES = [
 export type LanguageCode = (typeof LANGUAGES)[number]["code"];
 
 export const languageOf = (code: string) => LANGUAGES.find((item) => item.code === code) ?? LANGUAGES[0];
-
-/** For lists in forms. */
-export const LANGUAGE_OPTIONS = LANGUAGES.map((item) => ({ value: item.code as string, label: `${item.name} (${item.english})` }));
