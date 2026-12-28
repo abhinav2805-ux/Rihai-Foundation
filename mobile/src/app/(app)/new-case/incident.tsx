@@ -117,6 +117,7 @@ export default function IncidentDetails() {
         required={criminal}
       />
       <TextField
+        voice
         label={t.family.whatHappened}
         required
         placeholder={t.family.describe}

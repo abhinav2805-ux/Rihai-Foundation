@@ -207,7 +207,7 @@ export function TeamCaseForm({
         onChange={(policeStation) => set({ policeStation })}
         required={!!criminal}
       />
-      <TextField label={t.family.whatHappened} required multiline value={value.description} onChangeText={(description) => set({ description })} />
+      <TextField voice label={t.family.whatHappened} required multiline value={value.description} onChangeText={(description) => set({ description })} />
       <TextField label={t.family.firNumber} optional value={value.firNumber} onChangeText={(firNumber) => set({ firNumber })} />
       <TextField label={t.family.sections} optional value={value.sections} onChangeText={(sections) => set({ sections })} />
       <TextField label={t.family.courtName} optional value={value.courtName} onChangeText={(courtName) => set({ courtName })} />

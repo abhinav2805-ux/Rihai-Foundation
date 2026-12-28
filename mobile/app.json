@@ -60,6 +60,13 @@
           "barcodeScannerEnabled": false
         }
       ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow Rihai Foundation to use the microphone while you fill a box by speaking.",
+          "speechRecognitionPermission": "Allow Rihai Foundation to turn your speech into text."
+        }
+      ],
       "./plugins/with-release-shrinking-off"
     ],
     "extra": {

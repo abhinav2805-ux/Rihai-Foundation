@@ -9,7 +9,7 @@ export function ReasonBox({ label, action, busy, onSend }: { label: string; acti
   const [reason, setReason] = useState("");
   return (
     <View>
-      <TextField label={label} value={reason} onChangeText={setReason} maxLength={300} />
+      <TextField voice label={label} value={reason} onChangeText={setReason} maxLength={300} />
       <Button label={action} loading={busy} disabled={!reason.trim()} onPress={() => onSend(reason.trim())} />
     </View>
   );

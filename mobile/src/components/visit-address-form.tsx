@@ -107,9 +107,9 @@ export function VisitAddressForm({
             loading={locating}
             className="mb-4 border border-ink"
           />
-          <TextField label={t.family.visitHouse} required value={house} onChangeText={setHouse} />
-          <TextField label={t.family.visitArea} required value={area} onChangeText={setArea} />
-          <TextField label={t.family.visitLandmark} optional value={landmark} onChangeText={setLandmark} />
+          <TextField voice label={t.family.visitHouse} required value={house} onChangeText={setHouse} />
+          <TextField voice label={t.family.visitArea} required value={area} onChangeText={setArea} />
+          <TextField voice label={t.family.visitLandmark} optional value={landmark} onChangeText={setLandmark} />
           <TextField label={t.family.visitPin} required value={pinCode} onChangeText={setPinCode} keyboardType="number-pad" maxLength={6} />
         </View>
       ) : null}

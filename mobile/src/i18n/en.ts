@@ -711,6 +711,15 @@ export const en = {
     failed: "The photo could not be taken. Please try again.",
   },
 
+  voice: {
+    start: "Fill by speaking",
+    stop: "Stop listening",
+    denied: "Microphone permission was refused. Allow it in the settings.",
+    network: "Speaking needs the internet. Check your connection.",
+    nothing: "Nothing was heard. Press the microphone and speak again.",
+    failed: "Speaking does not work on this phone. Please type.",
+  },
+
   deleteAccount: {
     button: "Delete my account",
     title: "Delete your account?",

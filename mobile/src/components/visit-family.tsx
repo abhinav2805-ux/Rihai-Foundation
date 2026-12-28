@@ -129,7 +129,7 @@ export function VisitFamily({ visit, onChanged }: { visit: HomeVisit; onChanged:
       ) : null}
       {canCancel ? (
         <View className="mt-4">
-          <TextField label={t.family.visitCancelReason} value={reason} onChangeText={setReason} />
+          <TextField voice label={t.family.visitCancelReason} value={reason} onChangeText={setReason} />
           <ErrorText message={error} />
           <Button label={t.family.visitCancel} onPress={() => void cancel()} loading={busy} disabled={!reason.trim()} />
         </View>

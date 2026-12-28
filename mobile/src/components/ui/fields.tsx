@@ -4,7 +4,9 @@ import { FlatList, Modal, Platform, Pressable, TextInput, TextInputProps, View }
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText } from "@/components/ui/app-text";
+import { VoiceButton } from "@/components/voice-button";
 import { useT } from "@/i18n";
+import type { ListenProblem } from "@/services/speech";
 import { colors } from "@/theme/colors";
 
 type LabelProps = { label: string; required?: boolean; optional?: boolean };
@@ -34,6 +36,8 @@ type TextFieldProps = TextInputProps &
     helperRight?: string;
     error?: string;
     locked?: boolean;
+    /** Adds a microphone, so the box can be filled by speaking. */
+    voice?: boolean;
   };
 
 export function TextField({
@@ -46,8 +50,12 @@ export function TextField({
   helperRight,
   error,
   locked,
+  voice,
   ...input
 }: TextFieldProps) {
+  const t = useT();
+  const [voiceProblem, setVoiceProblem] = useState<ListenProblem | null>(null);
+  const help = voiceProblem ? t.voice[voiceProblem] : helper;
   const [focused, setFocused] = useState(false);
   const border = error ? "border-danger" : focused ? "border-ink" : "border-line";
 
@@ -80,11 +88,14 @@ export function TextField({
           ]}
         />
         {trailing}
+        {voice && !locked && input.onChangeText ? (
+          <VoiceButton value={input.value ?? ""} maxLength={input.maxLength} onChange={input.onChangeText} onProblem={setVoiceProblem} />
+        ) : null}
       </View>
-      {error || helper || helperRight ? (
+      {error || help || helperRight ? (
         <View className="mt-2 flex-row justify-between">
           <AppText size="caption" tone={error ? "danger" : "muted"} className="flex-1">
-            {error ?? helper}
+            {error ?? help}
           </AppText>
           {helperRight ? (
             <AppText size="caption" tone="muted">
