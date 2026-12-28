@@ -52,6 +52,14 @@
           "isAndroidBackgroundLocationEnabled": false
         }
       ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Rihai Foundation to use the camera to photograph your papers and ID.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
       "./plugins/with-release-shrinking-off"
     ],
     "extra": {

@@ -696,6 +696,21 @@ export const en = {
     cancel: "Cancel",
   },
 
+  camera: {
+    take: "Take a photo",
+    why: "The camera is needed to photograph your papers or ID.",
+    denied: "Camera permission was refused. Allow it in the settings.",
+    allow: "Allow the camera",
+    check: "Is everything clear and readable?",
+    use: "Use this photo",
+    again: "Take it again",
+    turn: "Turn the camera",
+    front: "Front",
+    back: "Back",
+    light: "Light",
+    failed: "The photo could not be taken. Please try again.",
+  },
+
   deleteAccount: {
     button: "Delete my account",
     title: "Delete your account?",
