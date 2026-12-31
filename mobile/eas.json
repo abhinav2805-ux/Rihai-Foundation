@@ -7,6 +7,12 @@
       "android": { "buildType": "apk" },
       "env": { "EXPO_PUBLIC_API_URL": "https://rihai-backend.onrender.com/api" }
     },
+    "release-apk": {
+      "environment": "production",
+      "autoIncrement": true,
+      "android": { "buildType": "apk" },
+      "env": { "EXPO_PUBLIC_API_URL": "https://rihai-backend.onrender.com/api" }
+    },
     "production": {
       "environment": "production",
       "autoIncrement": true,
