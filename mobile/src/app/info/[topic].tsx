@@ -1,12 +1,14 @@
 import { Feather } from "@expo/vector-icons";
 import { useLocalSearchParams } from "expo-router";
-import { View } from "react-native";
+import { Linking, View } from "react-native";
 
 import { HelpContacts } from "@/components/help-contacts";
 import { PrivacyPoints } from "@/components/privacy-points";
 import { AppText } from "@/components/ui/app-text";
+import { Button } from "@/components/ui/button";
 import { EmptyState, PageIntro } from "@/components/ui/display";
 import { BackHeader, Screen } from "@/components/ui/screen";
+import { PRIVACY_POLICY_URL } from "@/constants/legal";
 import { useT } from "@/i18n";
 import { colors } from "@/theme/colors";
 
@@ -19,7 +21,6 @@ export default function Info() {
     "privacy-policy": {
       title: t.family.privacyPolicy,
       subtitle: t.family.privacySummary,
-      pending: t.family.privacyPending,
     },
     "legal-awareness": {
       title: t.family.legalAwareness,
@@ -68,8 +69,13 @@ export default function Info() {
       ) : null}
 
       {topic === "privacy-policy" ? (
-        <View className="mb-6">
+        <View className="mb-6 gap-6">
           <PrivacyPoints />
+          <Button
+            label={t.privacy.readPolicy}
+            icon="external-link"
+            onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)}
+          />
         </View>
       ) : null}
 

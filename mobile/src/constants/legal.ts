@@ -49,6 +49,7 @@ export const PRIVACY_POINTS_HI = [
   },
 ] as const;
 
+export const PRIVACY_POLICY_URL = "https://www.rihaifoundation.com/privacy-policy";
 export const TERMS_VERSION = "1.0";
 export const TERMS_EFFECTIVE_DATE = "October 24, 2024";
 
