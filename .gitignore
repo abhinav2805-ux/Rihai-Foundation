@@ -7,3 +7,4 @@ dist
 .expo
 web-build
 client_secret*.json
+*.keystore
