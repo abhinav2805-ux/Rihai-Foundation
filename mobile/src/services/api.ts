@@ -18,7 +18,7 @@ export class ApiError extends Error {
   }
 }
 
-const TIMEOUT_MS = 15000;
+const TIMEOUT_MS = 35000;
 const UPLOAD_TIMEOUT_MS = 90000;
 
 let authToken: string | null = null;
@@ -102,7 +102,7 @@ export async function apiRequest<T>(
   if (!response.ok) {
     if (response.status === 401 && authToken) onUnauthorized?.();
     const code = typeof data?.code === "string" ? data.code : "unknown";
-    if (code === "database" && !retried) return apiRequest<T>(path, options, true);
+    if (code === "database" && method === "GET" && !retried) return apiRequest<T>(path, options, true);
     throw new ApiError(
       data?.message ?? "Something went wrong. Please try again.",
       response.status,
